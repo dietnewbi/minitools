@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: ; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>표 한 번에 — 표 열어 보기 · 첫자리 검사 · 올리지 않고 브라우저에서</title><meta name="description" content="표 하나를 넣으면 결과 2개를 한 화면에서 고릅니다 — 한글이 안 깨지게 연 표(처음 100줄 · 엑셀에서 바로 열리는 CSV) · 숫자 칸의 첫 자리가 벤포드 분포에서 얼마나 먼지(카이제곱) 잰 검사 보고서. 서버에 올리지 않고 브라우저 안에서만 처리합니다."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/table/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/table/ko/"><link rel="manifest" href="/table/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/table/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/table/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><meta name="robots" content="noindex"><link rel="stylesheet" href="/table/app.css"><script src="/assets/pwa.js" data-sw="/table/sw.js" data-lang="ko"></script></head><body><a class="mt-skip" href="#main">본문으로</a><header class="mt-top"><a class="mt-home" href="/ko/">표 한 번에</a><a class="mt-lang" href="/table/" hreflang="en" lang="en" data-set-lang="en">English</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow mx">
+  <h1 class="mx-sr">표 한 번에</h1>
+  <label class="mx-drop panel" id="mx-drop" for="mx-in">
+    <svg class="mx-art" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="doc" d="M18 8h20l10 10v36a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/>
+      <path class="doc" d="M38 8v10h10"/>
+      <path class="arr" d="M32 27v17M25 37l7 7 7-7"/>
+    </svg>
+    <b>표 파일(CSV · TSV)을 끌어다 놓거나 눌러서 고르세요</b>
+    <input id="mx-in" type="file" accept=".csv,.tsv,.tab,.txt,.psv,text/csv,text/plain,text/tab-separated-values">
+  </label>
+  <p class="mx-err" id="mx-err" role="alert" hidden></p>
+
+  <div class="mx-gets" role="group" aria-label="표 한 번에">
+    <button class="mx-get" id="mx-get-csv" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 9h14M8 4v14"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L22 22"/></svg>
+      <span class="mx-gn">표 열어 보기</span><span class="mx-n" id="mx-n-csv"></span>
+    </button>
+    <button class="mx-get" id="mx-get-benford" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6 17V9M10 17V5M14 17v-6M18 17v-3"/></svg>
+      <span class="mx-gn">첫자리 검사</span><span class="mx-n" id="mx-n-benford"></span>
+    </button>
+  </div>
+  <p class="mut small mx-state" id="mx-state" aria-live="polite"></p>
+
+  <section class="mx-res" id="mx-res" hidden>
+    <div class="mx-file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg>
+      <b id="mx-name"></b>
+      <button class="mx-ic ghost" id="mx-clear" type="button" aria-label="비우기" data-tip="비우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <section class="panel mx-card" id="mx-c-csv" aria-label="표 열어 보기">
+      <h2 class="mx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 9h14M8 4v14"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L22 22"/></svg>표 열어 보기</h2>
+      <p class="mx-csv-info" id="mx-csv-info"></p>
+      <div class="mx-grid" id="mx-csv-grid"></div>
+      <p class="mut small" id="mx-csv-cut"></p>
+    </section>
+
+    <section class="panel mx-card" id="mx-c-benford" aria-label="첫자리 검사">
+      <h2 class="mx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6 17V9M10 17V5M14 17v-6M18 17v-3"/></svg>첫자리 검사</h2>
+      <div id="mx-benford-box"></div>
+    </section>
+
+    <p class="mut small mx-scope">표 파일(CSV · TSV · 글)만 받습니다 — 엑셀(xlsx)은 받지 않습니다. 표는 200MB 까지 엽니다 — 1,234 · -1,200.50 처럼 쓴 칸만 수로 읽고, 앞이 0 인 번호와 16자리 넘는 번호는 글로 둡니다. 받는 CSV 에서 = + - @ 로 시작하는 글 칸은 앞에 ' 를 붙여 수식으로 돌지 않게 합니다. 첫자리 검사는 숫자가 든 칸을 스스로 골라 첫 자리(1~9) 분포를 잽니다 — 첫자리 카이제곱 검정만 하고 MAD 적합도 · 첫 두 자리 검정은 아직 없습니다. 첫자리가 20개 미만이면 판단하지 않습니다.</p>
+    <p class="mut small">엔진(SQLite · 첫자리 검사)은 이 사이트에서 받고, 넣은 파일과 결과는 어디에도 저장하지 않습니다.</p>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"clear":"비우기","loading":"엔진을 싣는 중…","reading":"읽는 중…","working":"만드는 중…","saved":"받았습니다 — {name}","e_type":"받지 않는 파일입니다","e_bad":"파일이 깨졌거나 읽을 수 없는 꼴입니다","e_fail":"만들지 못했습니다 — 다시 눌러 보세요","e_locked":"암호가 걸린 PDF 는 열 수 없습니다 — 암호를 푼 PDF 를 넣어 주세요","skip":"이 파일 갈래는 이 결과를 안 만듭니다","go_csv":"표 열어 보기","cv_n":"{n}줄","cv_rows":"{n}줄","cv_cols":"{n}칸","cv_cut":"앞 {m}줄만 보입니다 — 받기에는 {n}줄 전부","cv_big":"200MB 넘는 표는 아직 못 엽니다","cv_empty":"빈 표입니다","cv_enc_utf-8":"UTF-8","cv_enc_utf-8-bom":"UTF-8(BOM)","cv_enc_cp949":"한국 엑셀(CP949)","cv_enc_utf-16le":"유니코드 텍스트(UTF-16)","cv_enc_utf-16be":"UTF-16(BE)","cv_enc_utf-8?":"UTF-8(깨진 글자 있음)","cv_d_comma":"쉼표","cv_d_tab":"탭","cv_d_semicolon":"쌍반점","cv_d_pipe":"세로줄","cv_t_INTEGER":"정수","cv_t_REAL":"수","cv_t_TEXT":"글","go_benford":"첫자리 검사","bf_head":"전체 — {s} · 카이제곱 {x}(문턱 {t}) · 첫자리 {n}개","bf_meta":"잰 칸 {cols} · 잰 줄 {rows}","bf_nocol":"잴 칸이 없습니다 — 수가 든 칸이 보이지 않습니다","bf_nonum":"고른 칸에 수가 없습니다","bf_none":"잴 칸 없음","bf_d":"첫자리","bf_seen":"관측","bf_exp":"벤포드 기대","bf_st_의심":"의심","bf_st_보통":"보통","bf_st_표본부족":"표본부족","bf_big":"{mb}MB 넘는 파일은 첫자리 검사를 하지 않습니다","bf_done":"검사 보고서를 받았습니다","bf_note":"판정은 정해 둔 통계 규칙(카이제곱 문턱)일 뿐이다 — «의심» 은 더 볼 자리라는 뜻이지 조작의 증거가 아니다.","name":"표 한 번에","h1":"표 한 번에","one":"열어 보고, 세고, 숫자가 이상한지까지","drop":"표 파일(CSV · TSV)을 끌어다 놓거나 눌러서 고르세요","tags":"표|2가지 한 번에|밖으로 안 나감","title":"표 한 번에 — 표 열어 보기 · 첫자리 검사 · 올리지 않고 브라우저에서 · burbielab","desc":"표 하나를 넣으면 결과 2개를 한 화면에서 고릅니다 — 한글이 안 깨지게 연 표(처음 100줄 · 엑셀에서 바로 열리는 CSV) · 숫자 칸의 첫 자리가 벤포드 분포에서 얼마나 먼지(카이제곱) 잰 검사 보고서. 서버에 올리지 않고 브라우저 안에서만 처리합니다.","scope":"표 파일(CSV · TSV · 글)만 받습니다 — 엑셀(xlsx)은 받지 않습니다. 표는 200MB 까지 엽니다 — 1,234 · -1,200.50 처럼 쓴 칸만 수로 읽고, 앞이 0 인 번호와 16자리 넘는 번호는 글로 둡니다. 받는 CSV 에서 = + - @ 로 시작하는 글 칸은 앞에 ' 를 붙여 수식으로 돌지 않게 합니다. 첫자리 검사는 숫자가 든 칸을 스스로 골라 첫 자리(1~9) 분포를 잽니다 — 첫자리 카이제곱 검정만 하고 MAD 적합도 · 첫 두 자리 검정은 아직 없습니다. 첫자리가 20개 미만이면 판단하지 않습니다.","safe":"엔진(SQLite · 첫자리 검사)은 이 사이트에서 받고, 넣은 파일과 결과는 어디에도 저장하지 않습니다."}</script><script type="module" src="/table/app.js"></script></main><footer class="mt-foot"><span>무료 · 광고 없음 · 기기 밖으로 나가지 않음</span> · <a href="/ko/">도구 모두</a> · <a href="https://burbielab.com/ko/">burbielab</a></footer></body></html>

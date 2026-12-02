@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: ; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Table in One — Open the table, First-digit check · in your browser, no upload</title><meta name="description" content="Drop one Table and pick from 2 results on one screen — the table opened without broken Korean (first 100 rows · a CSV that opens straight in Excel), a check report on how far the first digits of the number columns are from Benford's distribution (chi-square). Runs entirely in your browser with no upload."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/table/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/table/ko/"><link rel="manifest" href="/table/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/table/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/table/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><meta name="robots" content="noindex"><link rel="stylesheet" href="/table/app.css"><script src="/assets/pwa.js" data-sw="/table/sw.js" data-lang="en"></script></head><body><a class="mt-skip" href="#main">Skip to content</a><header class="mt-top"><a class="mt-home" href="/">Table in One</a><a class="mt-lang" href="/table/ko/" hreflang="ko" lang="ko" data-set-lang="ko">한국어</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow mx">
+  <h1 class="mx-sr">Table in One</h1>
+  <label class="mx-drop panel" id="mx-drop" for="mx-in">
+    <svg class="mx-art" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="doc" d="M18 8h20l10 10v36a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/>
+      <path class="doc" d="M38 8v10h10"/>
+      <path class="arr" d="M32 27v17M25 37l7 7 7-7"/>
+    </svg>
+    <b>Drop a table file (CSV · TSV) here or click to choose</b>
+    <input id="mx-in" type="file" accept=".csv,.tsv,.tab,.txt,.psv,text/csv,text/plain,text/tab-separated-values">
+  </label>
+  <p class="mx-err" id="mx-err" role="alert" hidden></p>
+
+  <div class="mx-gets" role="group" aria-label="Table in One">
+    <button class="mx-get" id="mx-get-csv" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 9h14M8 4v14"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L22 22"/></svg>
+      <span class="mx-gn">Open the table</span><span class="mx-n" id="mx-n-csv"></span>
+    </button>
+    <button class="mx-get" id="mx-get-benford" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6 17V9M10 17V5M14 17v-6M18 17v-3"/></svg>
+      <span class="mx-gn">First-digit check</span><span class="mx-n" id="mx-n-benford"></span>
+    </button>
+  </div>
+  <p class="mut small mx-state" id="mx-state" aria-live="polite"></p>
+
+  <section class="mx-res" id="mx-res" hidden>
+    <div class="mx-file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg>
+      <b id="mx-name"></b>
+      <button class="mx-ic ghost" id="mx-clear" type="button" aria-label="Clear" data-tip="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <section class="panel mx-card" id="mx-c-csv" aria-label="Open the table">
+      <h2 class="mx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 9h14M8 4v14"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L22 22"/></svg>Open the table</h2>
+      <p class="mx-csv-info" id="mx-csv-info"></p>
+      <div class="mx-grid" id="mx-csv-grid"></div>
+      <p class="mut small" id="mx-csv-cut"></p>
+    </section>
+
+    <section class="panel mx-card" id="mx-c-benford" aria-label="First-digit check">
+      <h2 class="mx-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6 17V9M10 17V5M14 17v-6M18 17v-3"/></svg>First-digit check</h2>
+      <div id="mx-benford-box"></div>
+    </section>
+
+    <p class="mut small mx-scope">Table files only (CSV · TSV · text) — Excel files (xlsx) are not taken. Tables open up to 200MB — only cells written like 1,234 or -1,200.50 are read as numbers; IDs with a leading zero and numbers longer than 15 digits stay text. In the saved CSV, text cells starting with = + - @ get a leading ' so spreadsheets do not run them as formulas. The first-digit check picks the columns that hold numbers by itself and measures the first-digit (1–9) distribution — it runs the first-digit chi-square test only; MAD fit and first-two-digit tests are not there yet. Under 20 first digits it does not judge.</p>
+    <p class="mut small">The engines (SQLite · first-digit check) load from this site, and your file and results are not stored anywhere.</p>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"clear":"Clear","loading":"Loading the engines…","reading":"Reading…","working":"Making…","saved":"Saved — {name}","e_type":"This kind of file is not taken here","e_bad":"The file is damaged or in a form we can't read","e_fail":"Could not make the file. Press again","e_locked":"Locked (encrypted) PDFs can't be opened. Add an unlocked copy","skip":"This result is not made for this kind of file","go_csv":"Open the table","cv_n":"{n} rows","cv_rows":"{n} rows","cv_cols":"{n} columns","cv_cut":"Showing the first {m} rows — the saved file has all {n}","cv_big":"Tables over 200MB can't be opened yet","cv_empty":"The table is empty","cv_enc_utf-8":"UTF-8","cv_enc_utf-8-bom":"UTF-8 (BOM)","cv_enc_cp949":"Korean Excel (CP949)","cv_enc_utf-16le":"Unicode text (UTF-16)","cv_enc_utf-16be":"UTF-16 (BE)","cv_enc_utf-8?":"UTF-8 (some broken characters)","cv_d_comma":"comma","cv_d_tab":"tab","cv_d_semicolon":"semicolon","cv_d_pipe":"pipe","cv_t_INTEGER":"integer","cv_t_REAL":"number","cv_t_TEXT":"text","go_benford":"First-digit check","bf_head":"Overall — {s} · chi-square {x} (threshold {t}) · {n} first digits","bf_meta":"Columns {cols} · rows {rows}","bf_nocol":"No column to check — no column with numbers was found","bf_nonum":"The picked columns have no numbers","bf_none":"No column","bf_d":"First digit","bf_seen":"Seen","bf_exp":"Benford","bf_st_의심":"Flagged","bf_st_보통":"Normal","bf_st_표본부족":"Too few","bf_big":"Files over {mb}MB are not checked","bf_done":"Check report saved","bf_note":"The verdict is only a fixed statistical rule (a chi-square threshold) — «flagged» means a place to look closer, not evidence of manipulation.","name":"Table in One","h1":"Table in One","one":"Open it, count it, and see whether the numbers look odd","drop":"Drop a table file (CSV · TSV) here or click to choose","tags":"Table|2 in one|Stays on device","title":"Table in One — Open the table, First-digit check · in your browser, no upload · burbielab","desc":"Drop one Table and pick from 2 results on one screen — the table opened without broken Korean (first 100 rows · a CSV that opens straight in Excel), a check report on how far the first digits of the number columns are from Benford's distribution (chi-square). Runs entirely in your browser with no upload.","scope":"Table files only (CSV · TSV · text) — Excel files (xlsx) are not taken. Tables open up to 200MB — only cells written like 1,234 or -1,200.50 are read as numbers; IDs with a leading zero and numbers longer than 15 digits stay text. In the saved CSV, text cells starting with = + - @ get a leading ' so spreadsheets do not run them as formulas. The first-digit check picks the columns that hold numbers by itself and measures the first-digit (1–9) distribution — it runs the first-digit chi-square test only; MAD fit and first-two-digit tests are not there yet. Under 20 first digits it does not judge.","safe":"The engines (SQLite · first-digit check) load from this site, and your file and results are not stored anywhere."}</script><script type="module" src="/table/app.js"></script></main><footer class="mt-foot"><span>Free · no ads · nothing leaves your device</span> · <a href="/">All tools</a> · <a href="https://burbielab.com/">burbielab</a></footer></body></html>

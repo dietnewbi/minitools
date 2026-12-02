@@ -1,0 +1,83 @@
+/* 표 한 번에 — 지붕 base.css 위에 이 묶음 것만 (mix-kit 틀 · pdf-one app.css 꼴: 줄 대신 면 색 · 쉬는 것엔 그림자 없음 · 그라데이션 없음 · 단추 완전 원형 · 글자 다섯 단 12 · 14 · 16 · 20 · 32)
+   첫 화면은 넣는 자리 하나와 결과 단추뿐 — 글은 그 자리 한 줄과 단추 이름 */
+.mx { padding-top: 40px; padding-bottom: 8px; }
+.mx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.mx-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 48px 24px; cursor: pointer; color: var(--fg); margin: 0; }
+.mx-drop b { font-size: 20px; }
+.mx-art { width: 64px; height: 64px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mx-art .doc { stroke: var(--mut); }
+.mx-art .arr { stroke: var(--acc); transition: transform .25s ease; }
+.mx-drop:hover .mx-art .arr, .mx-drop.on .mx-art .arr { transform: translateY(3px); }
+.mx-drop:hover, .mx-drop.on { background: var(--hover); }
+.mx-drop:focus-within { outline: 3px solid var(--acc); outline-offset: 2px; }
+.mx-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.mx-err { margin: 12px 0 0; background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+
+.mx-gets { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }   /* 단추 수만큼 같은 폭 */
+.mx-get { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 18px 8px 12px; border: 0; border-radius: 999px; background: var(--acc); color: var(--acc-fg); font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.mx-get svg { flex: 0 0 32px; width: 32px; height: 32px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--acc-fg) 18%, transparent); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.mx-gn { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.mx-n { flex: 0 0 auto; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mx-n:empty { display: none; }
+.mx-n:not(:empty) { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--acc-fg) 22%, transparent); }
+.mx-get:hover:not(:disabled) svg { transform: translateY(2px); }
+.mx-get:hover:not(:disabled) { filter: brightness(1.08); }
+.mx-get:disabled { background: var(--band); color: var(--mut); cursor: default; }
+.mx-get:disabled svg { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.mx-get:disabled .mx-n:not(:empty) { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.mx-get:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.mx-state { min-height: 20px; margin: 8px 0 0; }
+
+.mx-res { margin-top: 8px; }
+.mx-file { display: flex; align-items: center; gap: 10px; padding: 0 4px 12px; }
+.mx-file > svg { width: 24px; height: 24px; flex: 0 0 24px; fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mx-file b { flex: 1 1 auto; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.mx-card { margin-top: 12px; padding: 20px 24px; }
+.mx-h { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 16px; }
+.mx-h svg { width: 22px; height: 22px; flex: 0 0 22px; fill: none; stroke: var(--acc); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mx-skip { margin: 0; }
+
+.mx-ic { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; padding: 0; border: 0; border-radius: 999px; background: var(--acc); color: var(--acc-fg); cursor: pointer; }
+.mx-ic.ghost { background: var(--band); color: var(--fg); }
+.mx-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mx-ic:hover { filter: brightness(1.05); }
+.mx-ic:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.mx-ic::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 22px; padding: 0 10px; border-radius: 999px; background: var(--fg); color: var(--bg); opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
+.mx-ic:hover::after, .mx-ic:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 10px; border-radius: 999px; background: var(--band); color: var(--fg); font-size: 12px; line-height: 20px; overflow-wrap: anywhere; }
+.chip i { font-style: normal; color: var(--mut); }
+.chip.r-red { background: #fde4e1; color: #8a1c12; }
+.chip.r-orange { background: #fdecd3; color: #7a4100; }
+.chip.r-gray { background: var(--band); }
+.chip.r-keep { background: var(--ok-bg); color: var(--ok-fg); font-weight: 600; }
+.mx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mx-scope { margin-top: 20px; }
+
+@media (max-width: 640px) {
+  .mx { padding-top: 24px; }
+  .mx-gets { grid-auto-flow: row; grid-template-columns: 1fr; gap: 8px; }
+  .mx-drop { padding: 36px 16px; }
+  .mx-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .mx-art .arr, .mx-get svg, .mx-ic::after { transition: none; } }
+/* 재료 csv */
+.mx-csv-info { margin: 0 0 8px; font-size: 14px; }
+.mx-grid { max-height: 360px; overflow: auto; border-radius: 12px; background: var(--band); }
+.mx-grid table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.mx-grid th, .mx-grid td { padding: 4px 8px; text-align: left; white-space: nowrap; }
+.mx-grid thead th { position: sticky; top: 0; background: var(--card); }
+.mx-grid tbody tr:nth-child(even) { background: color-mix(in srgb, var(--fg) 3%, transparent); }
+.mx-grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mx-grid td.nul { color: var(--mut); }
+
+/* 재료 benford */
+.mx-bf-head { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.mx-bf-head[data-state="의심"] { color: #8a1c12; }
+.mx-bf-head[data-state="표본부족"] { color: #7a4100; }
+.mx-bf-tab { border-collapse: collapse; margin: 8px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mx-bf-tab th, .mx-bf-tab td { padding: 2px 12px 2px 0; text-align: right; }
+.mx-bf-tab th:first-child, .mx-bf-tab td:first-child { text-align: left; }
+.mx-bf-note { margin: 8px 0 0; }
+
