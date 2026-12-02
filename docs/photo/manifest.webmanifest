@@ -1,0 +1,41 @@
+{
+ "id": "/photo/",
+ "start_url": "/photo/",
+ "scope": "/photo/",
+ "name": "Photo Shrink",
+ "short_name": "Photo Shrink",
+ "description": "Resize many photos at once and convert to JPEG or WebP. Your photos never leave the browser.",
+ "lang": "en",
+ "dir": "ltr",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "categories": [
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+/* shell.css — 미니앱 판 머리 · 바닥 · 첫 쪽 카드(지붕 eq.css · base.css 위 얇은 덧층) */
+body { margin: 0; background: var(--bg); color: var(--fg); }
+.mt-skip { position: absolute; left: 8px; top: -48px; padding: 8px 12px; background: var(--acc); color: var(--acc-fg); border-radius: 8px; z-index: 10; }
+.mt-skip:focus { top: 8px; }
+.mt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; margin: 0 auto; padding: 14px 20px; }
+.mt-home { font-weight: 700; font-size: 18px; color: var(--fg); text-decoration: none; }
+.mt-lang { font-size: 15px; color: var(--link); padding: 8px 4px; min-height: 24px; }
+.mt-foot { max-width: 760px; margin: 32px auto 0; padding: 20px; font-size: 14px; color: var(--mut); }
+.mt-foot a { color: var(--link); }
+.mt-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.mt-card { display: flex; gap: 14px; align-items: center; padding: 16px; color: var(--fg); text-decoration: none; }
+.mt-card:hover { background: var(--hover); }
+.mt-card img { border-radius: 12px; flex: 0 0 48px; }
+.mt-card > span { display: flex; flex-direction: column; gap: 2px; }
+.mt-card b { font-size: 18px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>사진 줄이기 — 올리지 않고 브라우저에서 사진 용량 줄이기</title><meta name="description" content="사진 여러 장을 한 번에 줄이고 JPEG · WebP · PNG 로 바꾸는 무료 도구. 서버에 올리지 않고 브라우저 안에서만 처리하며 촬영 위치 정보도 지워집니다."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/photo/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/photo/ko/"><link rel="manifest" href="/photo/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/photo/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/photo/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><link rel="stylesheet" href="/photo/app.css"><script src="/assets/pwa.js" data-sw="/photo/sw.js" data-lang="ko"></script></head><body><a class="mt-skip" href="#main">본문으로</a><header class="mt-top"><a class="mt-home" href="/ko/">사진 줄이기</a><a class="mt-lang" href="/photo/" hreflang="en" lang="en" data-set-lang="en">English</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow hero">
+  <h1>사진 줄이기</h1>
+  <p>사진을 끌어다 놓으면 크기와 용량을 한 번에 줄입니다. 사진은 이 브라우저 밖으로 나가지 않습니다.</p>
+</div>
+<div class="wrap narrow">
+  <label class="ps-drop panel" id="ps-drop" for="ps-in">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <b>사진을 여기에 끌어다 놓거나 눌러서 고르세요</b>
+    <span class="mut small">여러 장 한 번에 · JPEG · PNG · WebP · GIF(첫 장면) · AVIF</span>
+    <input id="ps-in" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple>
+  </label>
+  <section class="panel sec-gap">
+    <div class="row">
+      <div><label for="ps-max">긴 변 최대</label>
+        <select id="ps-max"><option value="0">그대로</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1280">1280 px</option><option value="1024">1024 px</option><option value="800">800 px</option></select></div>
+      <div><label for="ps-fmt">형식</label>
+        <select id="ps-fmt"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div>
+      <div><label for="ps-q">화질 <b id="ps-qv">82</b></label><input id="ps-q" type="range" min="40" max="95" value="82"></div>
+    </div>
+    <p class="mut small">다시 그려 저장하므로 촬영 위치 · 기기 정보(EXIF)는 남지 않습니다. 사진 방향은 지킵니다. PNG 는 화질 칸을 쓰지 않습니다.</p>
+  </section>
+  <section class="sec-gap" id="ps-res" hidden>
+    <div class="ps-sum panel">
+      <p id="ps-total" aria-live="polite" role="status" class="ps-total"></p>
+      <div class="ps-acts"><button class="btn" id="ps-zip" type="button">모두 받기(zip)</button><button class="btn ghost" id="ps-clear" type="button">비우기</button></div>
+    </div>
+    <ul class="ps-list" id="ps-list"></ul>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"name":"사진 줄이기","one":"사진 여러 장을 한 번에 줄이고 JPEG · WebP 로 바꿉니다. 사진은 브라우저 밖으로 나가지 않습니다.","tags":"사진|밖으로 안 나감","title":"사진 줄이기 — 올리지 않고 브라우저에서 사진 용량 줄이기 · burbielab","desc":"사진 여러 장을 한 번에 줄이고 JPEG · WebP · PNG 로 바꾸는 무료 도구. 서버에 올리지 않고 브라우저 안에서만 처리하며 촬영 위치 정보도 지워집니다.","h1":"사진 줄이기","lead":"사진을 끌어다 놓으면 크기와 용량을 한 번에 줄입니다. 사진은 이 브라우저 밖으로 나가지 않습니다.","drop":"사진을 여기에 끌어다 놓거나 눌러서 고르세요","drop_sub":"여러 장 한 번에 · JPEG · PNG · WebP · GIF(첫 장면) · AVIF","max":"긴 변 최대","max_keep":"그대로","fmt":"형식","quality":"화질","meta_note":"다시 그려 저장하므로 촬영 위치 · 기기 정보(EXIF)는 남지 않습니다. 사진 방향은 지킵니다. PNG 는 화질 칸을 쓰지 않습니다.","zip":"모두 받기(zip)","clear":"비우기","save":"받기","total":"{n}장 · {a} → {b} ({p}% 줄임)","bigger":"원본보다 커졌습니다 — 화질을 낮추거나 WebP 로 바꿔 보세요","fail":"열 수 없는 형식입니다(HEIC 는 아이폰 설정 › 카메라 › 포맷 › «높은 호환성» 으로 찍거나 JPEG 로 바꿔 주세요)","working":"줄이는 중…"}</script><script type="module" src="/photo/app.js"></script></main><footer class="mt-foot"><span>무료 · 광고 없음 · 기기 밖으로 나가지 않음</span> · <a href="/ko/">도구 모두</a> · <a href="https://burbielab.com/ko/">burbielab</a></footer></body></html>

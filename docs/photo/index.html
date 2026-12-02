@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Photo Shrink — resize and compress photos in your browser, no upload</title><meta name="description" content="Free tool to resize and compress many photos at once and convert to JPEG, WebP or PNG. Runs entirely in your browser with no upload, and strips location data."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/photo/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/photo/ko/"><link rel="manifest" href="/photo/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/photo/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/photo/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><link rel="stylesheet" href="/photo/app.css"><script src="/assets/pwa.js" data-sw="/photo/sw.js" data-lang="en"></script></head><body><a class="mt-skip" href="#main">Skip to content</a><header class="mt-top"><a class="mt-home" href="/">Photo Shrink</a><a class="mt-lang" href="/photo/ko/" hreflang="ko" lang="ko" data-set-lang="ko">한국어</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow hero">
+  <h1>Photo Shrink</h1>
+  <p>Drop photos to shrink their size and file weight in one go. Your photos never leave this browser.</p>
+</div>
+<div class="wrap narrow">
+  <label class="ps-drop panel" id="ps-drop" for="ps-in">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <b>Drop photos here or click to choose</b>
+    <span class="mut small">Many at once · JPEG · PNG · WebP · GIF (first frame) · AVIF</span>
+    <input id="ps-in" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple>
+  </label>
+  <section class="panel sec-gap">
+    <div class="row">
+      <div><label for="ps-max">Max long side</label>
+        <select id="ps-max"><option value="0">Keep</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px</option><option value="1280">1280 px</option><option value="1024">1024 px</option><option value="800">800 px</option></select></div>
+      <div><label for="ps-fmt">Format</label>
+        <select id="ps-fmt"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div>
+      <div><label for="ps-q">Quality <b id="ps-qv">82</b></label><input id="ps-q" type="range" min="40" max="95" value="82"></div>
+    </div>
+    <p class="mut small">Photos are redrawn, so location and camera data (EXIF) are not kept. Orientation is preserved. PNG ignores the quality slider.</p>
+  </section>
+  <section class="sec-gap" id="ps-res" hidden>
+    <div class="ps-sum panel">
+      <p id="ps-total" aria-live="polite" role="status" class="ps-total"></p>
+      <div class="ps-acts"><button class="btn" id="ps-zip" type="button">Download all (zip)</button><button class="btn ghost" id="ps-clear" type="button">Clear</button></div>
+    </div>
+    <ul class="ps-list" id="ps-list"></ul>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"name":"Photo Shrink","one":"Resize many photos at once and convert to JPEG or WebP. Your photos never leave the browser.","tags":"Photos|Stays on device","title":"Photo Shrink — resize and compress photos in your browser, no upload · burbielab","desc":"Free tool to resize and compress many photos at once and convert to JPEG, WebP or PNG. Runs entirely in your browser with no upload, and strips location data.","h1":"Photo Shrink","lead":"Drop photos to shrink their size and file weight in one go. Your photos never leave this browser.","drop":"Drop photos here or click to choose","drop_sub":"Many at once · JPEG · PNG · WebP · GIF (first frame) · AVIF","max":"Max long side","max_keep":"Keep","fmt":"Format","quality":"Quality","meta_note":"Photos are redrawn, so location and camera data (EXIF) are not kept. Orientation is preserved. PNG ignores the quality slider.","zip":"Download all (zip)","clear":"Clear","save":"Save","total":"{n} photos · {a} → {b} ({p}% smaller)","bigger":"Bigger than the original — try lower quality or WebP","fail":"Can't open this format (for HEIC, set iPhone Settings › Camera › Formats › Most Compatible, or convert to JPEG first)","working":"Shrinking…"}</script><script type="module" src="/photo/app.js"></script></main><footer class="mt-foot"><span>Free · no ads · nothing leaves your device</span> · <a href="/">All tools</a> · <a href="https://burbielab.com/">burbielab</a></footer></body></html>

@@ -1,0 +1,51 @@
+/* base.css — 지붕 앱 · 법 문서 · 404 쪽의 얇은 덧층 (2026-11-01 — 머리 · 바닥 · 글자 결은 Equalook 틀 서식 /assets/eq.css 가 진다. 이 파일은 그 뒤에 실려
+   앱 본문(앱 저장소 body.html · app.css)이 기대는 낱말(--bg · --card · --band · --fg · --mut · --acc …)과 칸(.wrap · .panel · .btn · input …)만 남긴다.
+   낱말 값은 eq.css 의 --eq-* 에서 뽑는다 — 틀을 바꾸면(tools/home_tpl.py --tpl) 앱 쪽 색도 따라간다.
+   쪽마다 html[data-theme=light] — 첫 쪽(eq.css)이 밝은 판 하나뿐이라 같은 집안으로 맞춘다(앱 app.css 의 어두운 판 덮기도 이것으로 쉰다).
+   감싸는 칸 :where(.bl-app) · :where(.bl-page) 는 무게 0 — 옛 base.css 와 같은 무게라 app.css 가 그대로 이긴다. */
+:root {
+  --bg: var(--eq-bg); --card: var(--eq-card); --fg: var(--eq-text);
+  --band: color-mix(in srgb, var(--eq-text) 8%, var(--eq-bg));
+  --mut: color-mix(in srgb, var(--eq-muted) 45%, var(--eq-text));
+  --acc: var(--eq-accent); --acc-fg: var(--eq-bg); --link: var(--eq-accent);
+  --hover: color-mix(in srgb, var(--eq-accent) 9%, var(--eq-bg));
+  --warn-bg: #fff1d6; --warn-fg: #7a4d00; --up: #b42318; --down: #1a5bd0; --ok-bg: #e3f4e8; --ok-fg: #14532d;
+  --r: var(--eq-radius-max, 6px); --gap: 16px;
+  color-scheme: light;
+}
+html:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 쪽 몸 — 틀의 pl-nav 와 pl-footer 사이 */
+.bl-page { padding: 8px 0 48px; }
+.bl-app { background: color-mix(in srgb, var(--eq-text) 4%, var(--eq-bg)); }   /* 앱 쪽은 옅은 면 — 흰 .panel 이 떠 보이게(옛 --bg · --card 짝) */
+:where(.bl-page) p { max-width: none; }   /* 틀의 줄 길이(45ch)는 첫 쪽 글 몫 — 앱 · 법 문서는 .narrow 가 폭을 진다 */
+:where(.bl-page) a { color: var(--link); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.narrow { max-width: 720px; }
+.hero { padding-top: 40px; padding-bottom: 24px; }
+.hero p { margin: 0; color: var(--mut); }
+.sec { padding-top: 24px; padding-bottom: 24px; }   /* 옆 여백은 .wrap 몫 — 옛 «padding: 24px 0» 은 법 문서의 .wrap 옆 여백을 지워 폰에서 글이 가장자리에 붙었다 */
+.pg-sec .pl-footer p { max-width: none; }   /* 바닥 한 줄(후원 고리까지)이 45ch 에서 꺾이지 않게 */
+.mut { color: var(--mut); }
+small, .small { font-size: 12px; }
+@media (max-width: 480px) { :where(.bl-page) h1 { font-size: 32px; } :where(.bl-page) h2 { font-size: 22px; } }
+
+/* 앱 칸 — 앱 body.html · app.js 가 쓴다 */
+.panel { background: var(--card); border-radius: var(--r); padding: 24px; }
+.band { background: var(--band); border-radius: var(--r); padding: 24px; }
+:where(.bl-app) .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--acc); color: var(--acc-fg); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+:where(.bl-app) .btn.ghost { background: var(--band); color: var(--fg); border: 0; border-radius: 999px; }   /* 틀의 .btn.ghost(무게 같음 · 먼저 실림)가 테두리 · 모서리를 주므로 되돌린다 */
+:where(.bl-app) .btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+:where(.bl-app) label { display: block; font-size: 14px; color: var(--mut); margin: 0 0 4px; }
+:where(.bl-app) :is(input, select) { width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--band); color: var(--fg); font: inherit; }
+:where(.bl-app) input[type=range] { padding: 0; background: transparent; accent-color: var(--acc); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.row > * { flex: 1 1 140px; }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.ok { background: var(--ok-bg); color: var(--ok-fg); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+
+/* 법 문서 */
+.doc h2 { margin-top: 32px; }
+.doc ul { padding-left: 20px; }
+.doc li { margin: 4px 0; }
