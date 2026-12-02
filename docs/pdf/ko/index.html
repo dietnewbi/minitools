@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PDF 한 번에 — 글자 꺼내기 · 숨은 정보 지우기 · 이름과 번호 가리기를 올리지 않고 브라우저에서</title><meta name="description" content="PDF 하나를 넣으면 세 결과를 한 화면에서 고릅니다. 글자를 꺼낸 .txt, 작성자 · 프로그램 같은 숨은 정보를 지운 사본, 주민번호 · 전화 · 메일과 직접 넣은 낱말을 찾아 가린 자리 아래 글자까지 지운 사본. 서버에 올리지 않고 브라우저 안에서만 처리합니다."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/pdf/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/pdf/ko/"><link rel="manifest" href="/pdf/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/pdf/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/pdf/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><meta name="robots" content="noindex"><link rel="stylesheet" href="/pdf/app.css"><script src="/assets/pwa.js" data-sw="/pdf/sw.js" data-lang="ko"></script></head><body><a class="mt-skip" href="#main">본문으로</a><header class="mt-top"><a class="mt-home" href="/ko/">PDF 한 번에</a><a class="mt-lang" href="/pdf/" hreflang="en" lang="en" data-set-lang="en">English</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow po">
+  <h1 class="po-sr">PDF 한 번에</h1>
+  <label class="po-drop panel" id="po-drop" for="po-in">
+    <svg class="po-art" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="doc" d="M18 8h20l10 10v36a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/>
+      <path class="doc" d="M38 8v10h10"/>
+      <path class="arr" d="M32 27v17M25 37l7 7 7-7"/>
+    </svg>
+    <b>PDF 를 끌어다 놓거나 눌러서 고르세요</b>
+    <input id="po-in" type="file" accept="application/pdf,.pdf">
+  </label>
+  <p class="po-err" id="po-err" role="alert" hidden></p>
+
+  <div class="po-gets" role="group" aria-label="PDF 한 번에">
+    <button class="po-get" id="po-get-text" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      <span class="po-gn">글자 꺼내기</span><span class="po-n" id="po-n-text"></span>
+    </button>
+    <button class="po-get" id="po-get-clean" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/></svg>
+      <span class="po-gn">숨은 정보 지우기</span><span class="po-n" id="po-n-clean"></span>
+    </button>
+    <button class="po-get" id="po-get-redact" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><rect x="8.5" y="11" width="7" height="3.5" rx=".8"/><path d="M8.5 17.5h4"/></svg>
+      <span class="po-gn">이름 · 번호 가리기</span><span class="po-n" id="po-n-redact"></span>
+    </button>
+  </div>
+  <p class="mut small po-state" id="po-state" aria-live="polite"></p>
+
+  <section class="po-res" id="po-res" hidden>
+    <div class="po-file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg>
+      <b id="po-name"></b>
+      <button class="po-ic ghost" id="po-clear" type="button" aria-label="비우기" data-tip="비우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <section class="panel po-card" id="po-c-text" aria-label="글자 꺼내기">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>글자 꺼내기</h2>
+      <textarea id="po-out" rows="7" spellcheck="false" aria-label="글자 꺼내기"></textarea>
+      <div class="po-acts">
+        <button class="po-ic ghost" id="po-copy" type="button" aria-label="복사" data-tip="복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+        <span class="mut small" id="po-tmsg" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="panel po-card" id="po-c-clean" aria-label="숨은 정보 지우기">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/></svg>숨은 정보 지우기</h2>
+      <div id="po-list"></div>
+    </section>
+
+    <section class="panel po-card" id="po-c-redact" aria-label="이름 · 번호 가리기">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><rect x="8.5" y="11" width="7" height="3.5" rx=".8"/><path d="M8.5 17.5h4"/></svg>이름 · 번호 가리기</h2>
+      <input class="po-words" id="po-words" type="text" autocomplete="off" spellcheck="false" placeholder="이름 · 회사 이름 (쉼표로 여럿)" aria-label="직접 찾을 낱말">
+      <ul class="po-hits" id="po-hits"></ul>
+      <p class="mut small po-why">가린 쪽을 그림으로 굽습니다 · 그 쪽의 글자 층이 통째로 없어져 가장 안전 · 대신 그 쪽은 글자 검색 · 복사가 안 되고 파일이 커집니다.</p>
+      <ul class="po-chk" id="po-chk"></ul>
+    </section>
+
+    <p class="mut small po-scope">PDF 만 받습니다 — HEIC 사진 · 영상은 받지 않습니다. 글자는 앞 20쪽까지 꺼내고, 가리기는 60쪽까지이며 암호 걸린 PDF 는 열지 못합니다. 가린 사본은 새로 지은 PDF 라 목차(북마크) · 첨부 파일 · 입력 양식 · 자바스크립트가 빠지고, 가린 쪽의 메모도 빠집니다. 숨은 정보 지우기는 쪽 속 글과 그림을 건드리지 않습니다.</p>
+    <p class="mut small">엔진(pdf.js · pdf-lib · 글자 읽는 엔진)은 이 사이트에서 받고, 넣은 파일과 결과는 어디에도 저장하지 않습니다.</p>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"name":"PDF 한 번에","one":"PDF 하나를 넣으면 글자 꺼내기 · 숨은 정보 지우기 · 이름과 번호 가리기를 한 화면에서 고릅니다. 파일은 브라우저 밖으로 나가지 않습니다.","tags":"PDF|세 가지 한 번에|밖으로 안 나감","title":"PDF 한 번에 — 글자 꺼내기 · 숨은 정보 지우기 · 이름과 번호 가리기를 올리지 않고 브라우저에서 · burbielab","desc":"PDF 하나를 넣으면 세 결과를 한 화면에서 고릅니다. 글자를 꺼낸 .txt, 작성자 · 프로그램 같은 숨은 정보를 지운 사본, 주민번호 · 전화 · 메일과 직접 넣은 낱말을 찾아 가린 자리 아래 글자까지 지운 사본. 서버에 올리지 않고 브라우저 안에서만 처리합니다.","h1":"PDF 한 번에","drop":"PDF 를 끌어다 놓거나 눌러서 고르세요","go_text":"글자 꺼내기","go_clean":"숨은 정보 지우기","go_redact":"이름 · 번호 가리기","clear":"비우기","loading":"엔진을 싣는 중…","reading":"읽는 중…","working":"만드는 중…","t_loading":"글자 읽는 엔진 받는 중…","t_page":"글자 읽는 중 {i} / {n} 쪽","t_n":"{n}자","t_ocr":"그림 {k}쪽","t_wait":"그림으로 된 쪽이 {k}쪽 있습니다 — «글자 꺼내기»를 누르면 읽습니다(읽는 엔진 약 4MB 를 이때 이 사이트에서 받습니다)","t_empty":"글자를 못 찾았습니다. 더 또렷한 PDF 로 해 보세요.","pages_cut":"PDF {n}쪽 중 앞 {m}쪽만 읽습니다","copy":"복사","copied":"복사했습니다","copy_fail":"복사가 막혔습니다 — 글을 눌러 직접 고르세요","c_n":"{n}가지","c_none":"없음","r_n":"{n}곳","r_none":"없음","words_l":"직접 찾을 낱말","words_ph":"이름 · 회사 이름 (쉼표로 여럿)","rule_rrn":"주민번호","rule_phone":"전화","rule_email":"메일","rule_word":"낱말","hits_none":"주민번호 · 전화 · 메일 꼴이 보이지 않습니다 — 이름은 위에 넣어 찾으세요","why_burn":"가린 쪽을 그림으로 굽습니다 · 그 쪽의 글자 층이 통째로 없어져 가장 안전 · 대신 그 쪽은 글자 검색 · 복사가 안 되고 파일이 커집니다.","why_precise":"상자에 닿은 글자만 빼고 나머지 글자는 그대로 두는 길(글자 남김)은 «PDF 가리기» 에 있습니다 · 검색 · 복사가 남는 대신 글꼴 속 글자 모양 목록 · 선과 도형은 남습니다.","c_boxes":"가린 자리 {n}곳 — 낸 파일에서 그 자리를 다시 읽은 글자 {g}","c_left":"찾은 글 {m}개 — 낸 파일 글에 남은 것 {k}","c_stale":"원본 쪽 내용이 파일 안에 남은 곳 {s}","c_meta_clear":"문서 정보 칸 {i}개 (비움)","c_meta_keep":"문서 정보 칸 {i}개 (남김)","c_pages":"구움 {b}쪽 · 글자 남김 {q}쪽 · 그대로 옮김 {c}쪽","c_fall":"글자 남김을 고른 쪽 중 {f}쪽은 굽기로 바꿈 — {why}","c_widen":"다시 읽어 남은 글이 보여 상자를 넓혀 한 번 더 지었습니다({w}곳)","none":"숨은 정보가 보이지 않습니다","kept":"남김","kept_why":"색 · 방향이 바뀌지 않게","notice":"지우지 않음 · 알림","notice_why":"본문을 고치는 일이라 이 도구는 손대지 않습니다. 원본 프로그램에서 정리하세요.","recheck":"다시 읽음 · 지울 것 {n}","rights_keep":"남김 · 저작권 표시","rights_warn":"남의 사진 · 문서의 저작권 표시(작가 · 권리 문구)를 지우면 저작권법 제104조의3(권리관리정보의 제거 · 변경 금지)에 걸릴 수 있어 남깁니다. 내 저작물이면 «숨은 정보 지우기» 에서 직접 골라 지울 수 있습니다.","b_rights":"저작권 표시","f_rights":"권리","b_macro":"남음 · 매크로","f_macro":"매크로","n_macro":"매크로(vbaProject.bin)는 사본에도 그대로 들어 있습니다. 이 도구는 매크로를 건드리지 않습니다.","f_gps":"위치","f_place":"장소","f_serial":"일련번호","f_uid":"고유 번호","f_person":"사람 이름","f_owner":"기기 주인","f_company":"회사","f_history":"수정 이력","f_maker":"제조사 메모","f_device":"기기","f_date":"날짜","f_software":"프로그램","f_text":"글","f_custom":"사용자 칸","f_other":"그 밖","f_thumb":"작은 미리보기","f_id":"문서 번호","f_count":"개수","f_orient":"방향","f_color":"색","f_rev":"저장 횟수","b_exif":"사진 정보(EXIF)","b_xmp":"XMP","b_iptc":"IPTC","b_com":"주석","b_other":"그 밖 꼬리표","b_thumb":"작은 미리보기","b_trailer":"끝 뒤에 붙은 자료","b_text":"글 꼬리표","b_time":"저장 시각","b_core":"문서 속성","b_app":"프로그램 · 회사","b_custom":"사용자 속성","b_info":"PDF 정보","b_icc":"색 프로필","b_revisions":"변경 추적","b_comments":"메모","b_hidden":"숨은 시트 · 슬라이드","b_body":"본문 쪽","e_type":"PDF 가 아닙니다","e_locked":"암호가 걸린 PDF 는 열 수 없습니다 — 암호를 푼 PDF 를 넣어 주세요","e_many":"60쪽 넘는 PDF 는 가리기를 아직 못 합니다","e_bad":"PDF 가 깨졌거나 읽을 수 없는 꼴입니다","e_big":"너무 큰 묶음이라 못 엽니다","e_zip":"PDF 가 아닌 압축 파일입니다","e_small":"파일이 너무 작습니다","e_unknown":"모르는 형식입니다","e_fail":"만들지 못했습니다 — 다시 눌러 보세요","saved":"받았습니다 — {name}","scope":"PDF 만 받습니다 — HEIC 사진 · 영상은 받지 않습니다. 글자는 앞 20쪽까지 꺼내고, 가리기는 60쪽까지이며 암호 걸린 PDF 는 열지 못합니다. 가린 사본은 새로 지은 PDF 라 목차(북마크) · 첨부 파일 · 입력 양식 · 자바스크립트가 빠지고, 가린 쪽의 메모도 빠집니다. 숨은 정보 지우기는 쪽 속 글과 그림을 건드리지 않습니다.","safe":"엔진(pdf.js · pdf-lib · 글자 읽는 엔진)은 이 사이트에서 받고, 넣은 파일과 결과는 어디에도 저장하지 않습니다."}</script><script type="module" src="/pdf/app.js"></script></main><footer class="mt-foot"><span>무료 · 광고 없음 · 기기 밖으로 나가지 않음</span> · <a href="/ko/">도구 모두</a> · <a href="https://burbielab.com/ko/">burbielab</a></footer></body></html>

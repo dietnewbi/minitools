@@ -1,0 +1,42 @@
+{
+ "id": "/pdf/",
+ "start_url": "/pdf/",
+ "scope": "/pdf/",
+ "name": "PDF in One",
+ "short_name": "PDF in One",
+ "description": "Drop one PDF and pick from three results on one screen: lifted text, a copy with hidden info removed, and a copy with names and numbers blacked out. Files never leave your browser.",
+ "lang": "en",
+ "dir": "ltr",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "categories": [
+  "productivity",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ; worker-src 'self' ; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PDF in One — lift text, remove hidden info and black out names in your browser, no upload</title><meta name="description" content="Drop one PDF and pick from three results on one screen: the text as a .txt, a copy with hidden info such as author and software removed, and a copy where Korean ID numbers, phone numbers, emails and your own words are blacked out with the text underneath removed. Runs entirely in your browser with no upload."><link rel="alternate" hreflang="en" href="https://tools.burbielab.com/pdf/"><link rel="alternate" hreflang="ko" href="https://tools.burbielab.com/pdf/ko/"><link rel="manifest" href="/pdf/manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="icon" href="/pdf/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/pdf/icon-192.png"><link rel="stylesheet" href="/assets/eq.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/shell.css"><meta name="robots" content="noindex"><link rel="stylesheet" href="/pdf/app.css"><script src="/assets/pwa.js" data-sw="/pdf/sw.js" data-lang="en"></script></head><body><a class="mt-skip" href="#main">Skip to content</a><header class="mt-top"><a class="mt-home" href="/">PDF in One</a><a class="mt-lang" href="/pdf/ko/" hreflang="ko" lang="ko" data-set-lang="ko">한국어</a></header><main id="main"><div class="bl-page bl-app"><div class="wrap narrow po">
+  <h1 class="po-sr">PDF in One</h1>
+  <label class="po-drop panel" id="po-drop" for="po-in">
+    <svg class="po-art" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="doc" d="M18 8h20l10 10v36a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/>
+      <path class="doc" d="M38 8v10h10"/>
+      <path class="arr" d="M32 27v17M25 37l7 7 7-7"/>
+    </svg>
+    <b>Drop a PDF here or click to choose</b>
+    <input id="po-in" type="file" accept="application/pdf,.pdf">
+  </label>
+  <p class="po-err" id="po-err" role="alert" hidden></p>
+
+  <div class="po-gets" role="group" aria-label="PDF in One">
+    <button class="po-get" id="po-get-text" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      <span class="po-gn">Lift text</span><span class="po-n" id="po-n-text"></span>
+    </button>
+    <button class="po-get" id="po-get-clean" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/></svg>
+      <span class="po-gn">Remove hidden info</span><span class="po-n" id="po-n-clean"></span>
+    </button>
+    <button class="po-get" id="po-get-redact" type="button" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><rect x="8.5" y="11" width="7" height="3.5" rx=".8"/><path d="M8.5 17.5h4"/></svg>
+      <span class="po-gn">Black out names · numbers</span><span class="po-n" id="po-n-redact"></span>
+    </button>
+  </div>
+  <p class="mut small po-state" id="po-state" aria-live="polite"></p>
+
+  <section class="po-res" id="po-res" hidden>
+    <div class="po-file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></svg>
+      <b id="po-name"></b>
+      <button class="po-ic ghost" id="po-clear" type="button" aria-label="Clear" data-tip="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <section class="panel po-card" id="po-c-text" aria-label="Lift text">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Lift text</h2>
+      <textarea id="po-out" rows="7" spellcheck="false" aria-label="Lift text"></textarea>
+      <div class="po-acts">
+        <button class="po-ic ghost" id="po-copy" type="button" aria-label="Copy" data-tip="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+        <span class="mut small" id="po-tmsg" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="panel po-card" id="po-c-clean" aria-label="Remove hidden info">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/></svg>Remove hidden info</h2>
+      <div id="po-list"></div>
+    </section>
+
+    <section class="panel po-card" id="po-c-redact" aria-label="Black out names · numbers">
+      <h2 class="po-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><rect x="8.5" y="11" width="7" height="3.5" rx=".8"/><path d="M8.5 17.5h4"/></svg>Black out names · numbers</h2>
+      <input class="po-words" id="po-words" type="text" autocomplete="off" spellcheck="false" placeholder="Names, company names (comma separated)" aria-label="Words to find">
+      <ul class="po-hits" id="po-hits"></ul>
+      <p class="mut small po-why">Covered pages are turned into images, so their whole text layer is gone. Safest, but those pages can't be searched or copied and the file gets bigger.</p>
+      <ul class="po-chk" id="po-chk"></ul>
+    </section>
+
+    <p class="mut small po-scope">PDF only — no HEIC photos or video. Text is lifted from the first 20 pages, black-out works up to 60 pages, and locked (encrypted) PDFs can't be opened. The blacked-out copy is a newly built PDF, so bookmarks, attachments, form fields and JavaScript are left out, and comments on covered pages too. Removing hidden info leaves the text and images on the pages alone.</p>
+    <p class="mut small">The engines (pdf.js, pdf-lib and the reading engine) load from this site, and your file and results are not stored anywhere.</p>
+  </section>
+</div>
+</div><script type="application/json" id="i18n">{"name":"PDF in One","one":"Drop one PDF and pick from three results on one screen: lifted text, a copy with hidden info removed, and a copy with names and numbers blacked out. Files never leave your browser.","tags":"PDF|Three in one|Stays on device","title":"PDF in One — lift text, remove hidden info and black out names in your browser, no upload · burbielab","desc":"Drop one PDF and pick from three results on one screen: the text as a .txt, a copy with hidden info such as author and software removed, and a copy where Korean ID numbers, phone numbers, emails and your own words are blacked out with the text underneath removed. Runs entirely in your browser with no upload.","h1":"PDF in One","drop":"Drop a PDF here or click to choose","go_text":"Lift text","go_clean":"Remove hidden info","go_redact":"Black out names · numbers","clear":"Clear","loading":"Loading the engines…","reading":"Reading…","working":"Making…","t_loading":"Fetching the reading engine…","t_page":"Reading text, page {i} of {n}","t_n":"{n} chars","t_ocr":"{k} image page(s)","t_wait":"{k} page(s) are images. Press Lift text to read them (the reading engine, about 4 MB, is fetched from this site then).","t_empty":"No text found. Try a sharper PDF.","pages_cut":"Reading the first {m} of {n} pages","copy":"Copy","copied":"Copied","copy_fail":"Copy was blocked — select the text yourself","c_n":"{n} found","c_none":"None","r_n":"{n} found","r_none":"None","words_l":"Words to find","words_ph":"Names, company names (comma separated)","rule_rrn":"ID number (KR)","rule_phone":"Phone","rule_email":"Email","rule_word":"Word","hits_none":"No ID number, phone or email pattern seen. Type names above to find them.","why_burn":"Covered pages are turned into images, so their whole text layer is gone. Safest, but those pages can't be searched or copied and the file gets bigger.","why_precise":"Removing only the characters touching a box (Keep text) is in PDF Redact. Text stays searchable there, but font glyph lists and lines or shapes remain.","c_boxes":"{n} covered areas. Characters read back from those areas in the saved file: {g}","c_left":"{m} found items. Still in the saved file's text: {k}","c_stale":"Original page content left inside the file: {s}","c_meta_clear":"Document info fields: {i} (cleared)","c_meta_keep":"Document info fields: {i} (kept)","c_pages":"Flattened {b} · text kept {q} · copied as is {c} (pages)","c_fall":"{f} page(s) picked for keep text were flattened instead: {why}","c_widen":"Text was still there on re-read, so boxes were widened and the file built again ({w})","none":"No hidden info found","kept":"Kept","kept_why":"so colors and orientation stay the same","notice":"Not removed · heads-up","notice_why":"These are part of the document body, so this tool leaves them alone. Tidy them up in the original app.","recheck":"Re-read · {n} left to remove","rights_keep":"Kept · copyright notice","rights_warn":"Taking a copyright notice (author, rights statement) off someone else's photo or document can be illegal, e.g. Korean Copyright Act Article 104-3, so it is kept. For your own work you can pick it in Meta Clean.","b_rights":"Copyright notice","f_rights":"Rights","b_macro":"Kept · macros","f_macro":"Macros","n_macro":"Macros (vbaProject.bin) stay in the copy as they are. This tool does not touch macros.","f_gps":"Location","f_place":"Place","f_serial":"Serial number","f_uid":"Unique ID","f_person":"Person","f_owner":"Device owner","f_company":"Company","f_history":"Edit history","f_maker":"Maker notes","f_device":"Device","f_date":"Date","f_software":"Software","f_text":"Text","f_custom":"Custom field","f_other":"Other","f_thumb":"Thumbnail","f_id":"Document ID","f_count":"Count","f_orient":"Orientation","f_color":"Color","f_rev":"Save count","b_exif":"Photo info (EXIF)","b_xmp":"XMP","b_iptc":"IPTC","b_com":"Comment","b_other":"Other tags","b_thumb":"Thumbnail","b_trailer":"Data after the end","b_text":"Text tags","b_time":"Save time","b_core":"Document properties","b_app":"App · company","b_custom":"Custom properties","b_info":"PDF info","b_icc":"Color profile","b_revisions":"Tracked changes","b_comments":"Comments","b_hidden":"Hidden sheets · slides","b_body":"Pages","e_type":"This is not a PDF","e_locked":"Locked (encrypted) PDFs can't be opened. Add an unlocked copy","e_many":"Black-out doesn't work on PDFs over 60 pages yet","e_bad":"The PDF is damaged or in a form we can't read","e_big":"Too large to open","e_zip":"This is a zip, not a PDF","e_small":"The file is too small","e_unknown":"Unknown format","e_fail":"Could not make the file. Press again","saved":"Saved — {name}","scope":"PDF only — no HEIC photos or video. Text is lifted from the first 20 pages, black-out works up to 60 pages, and locked (encrypted) PDFs can't be opened. The blacked-out copy is a newly built PDF, so bookmarks, attachments, form fields and JavaScript are left out, and comments on covered pages too. Removing hidden info leaves the text and images on the pages alone.","safe":"The engines (pdf.js, pdf-lib and the reading engine) load from this site, and your file and results are not stored anywhere."}</script><script type="module" src="/pdf/app.js"></script></main><footer class="mt-foot"><span>Free · no ads · nothing leaves your device</span> · <a href="/">All tools</a> · <a href="https://burbielab.com/">burbielab</a></footer></body></html>

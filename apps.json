@@ -7,7 +7,16 @@
    "src": "../photo-shrink/release/open",
    "color": "#0b78cb",
    "glyph": "<path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3\"/>",
-   "a11y": { "ps-total": "aria-live=\"polite\" role=\"status\"" }
+   "a11y": { "ps-total": "aria-live=\"polite\" role=\"status\"" },
+   "categories": ["photo", "utilities"]
+  },
+  {
+   "id": "pdf",
+   "src": "../pdf-one/release/open",
+   "color": "#b42318",
+   "glyph": "<path d=\"M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 13h6M9 17h4\"/>",
+   "lazy": ["^vendor/tesseract-core", "^vendor/.*\\.traineddata\\.gz$", "^vendor/tesseract\\.esm", "^vendor/worker\\.min\\.js$", "^vendor/licenses/", "^vendor/LICENSES"],
+   "categories": ["productivity", "utilities"]
   }
  ]
 }

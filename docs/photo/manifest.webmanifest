@@ -12,6 +12,7 @@
  "background_color": "#ffffff",
  "theme_color": "#ffffff",
  "categories": [
+  "photo",
   "utilities"
  ],
  "icons": [

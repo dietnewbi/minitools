@@ -101,7 +101,8 @@ function build() {
       const data = `<script type="application/json" id="i18n">${JSON.stringify(AS).replace(/<\//g, '<\\/')}</script>`;
       const extra = cfg.css ? `<link rel="stylesheet" href="/${a.id}/${cfg.css}">` : '';
       const js = `<script${cfg.module ? ' type="module"' : ' defer'} src="/${a.id}/${cfg.script}"></script>`;
-      const html = head(lang, AS.title.replace(/ · burbielab$/, ''), AS.desc, a.id, pol, extra) + top(lang, AS.name, a.id, lang === 'ko' ? '/ko/' : '/') +
+      const robots = cfg.noindex ? '<meta name="robots" content="noindex">' : '';   // 앱이 첫 공개를 검색에서 뺀다고 선언(app.json noindex)하면 따른다
+      const html = head(lang, AS.title.replace(/ · burbielab$/, ''), AS.desc, a.id, pol, robots + extra) + top(lang, AS.name, a.id, lang === 'ko' ? '/ko/' : '/') +
         `<div class="bl-page bl-app">${inner}</div>` + data + js + foot(lang);
       wr(`${a.id}/${lang === 'ko' ? 'ko/' : ''}index.html`, html);
       cards[lang].push(`<li><a class="mt-card panel" href="/${a.id}/${lang === 'ko' ? 'ko/' : ''}"><img src="/${a.id}/icon.svg" alt="" width="48" height="48"><span><b>${E(AS.name)}</b><span class="mut">${E(AS.one)}</span></span></a></li>`);
@@ -120,8 +121,10 @@ function build() {
       ...(a.manifest || {}),
     };
     wr(`${a.id}/manifest.webmanifest`, JSON.stringify(man, null, 1) + '\n');
-    // 미리 담을 것 = 이 앱 폴더 전부 + 공용 서식 · pwa.js
-    const files = [...listFiles(path.join(OUT, a.id)).map((f) => `/${a.id}/${f.replace(/(^|\/)index\.html$/, '$1')}`), '/assets/eq.css', '/assets/base.css', '/assets/shell.css', '/assets/pwa.js'];
+    // 미리 담을 것 = 이 앱 폴더 전부 + 공용 서식 · pwa.js — lazy(정규식)에 걸린 큰 파일은 빼고 처음 쓸 때 담는다(fetch 가 담음)
+    const lazy = (a.lazy || []).map((r) => new RegExp(r));
+    const files = [...listFiles(path.join(OUT, a.id)).filter((f) => !lazy.some((r) => r.test(f))).map((f) => `/${a.id}/${f.replace(/(^|\/)index\.html$/, '$1')}`),
+      '/assets/eq.css', '/assets/base.css', '/assets/shell.css', '/assets/pwa.js'];
     const h = crypto.createHash('sha256');
     for (const f of files) h.update(f).update(fs.readFileSync(path.join(OUT, f.endsWith('/') ? f + 'index.html' : f)));
     wr(`${a.id}/sw.js`, swSource(`${a.id}@${h.digest('hex').slice(0, 10)}`, files, `/${a.id}/`));
