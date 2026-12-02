@@ -1,0 +1,15 @@
+Copyright (c) 2026 dietnewbi. All rights reserved.
+© 2026 dietnewbi. 모든 권리 보유.
+
+This repository is public so that the site can be served, not as an open-source release.
+No permission is granted to copy, modify, distribute, or republish this code or its apps,
+in whole or in part, beyond viewing and forking on GitHub as GitHub's Terms of Service allow.
+이 저장소는 사이트를 띄우려고 공개한 것이지 오픈소스로 내놓은 것이 아닙니다. GitHub 약관이 허락하는
+보기 · 포크 말고는, 코드나 앱의 전부 또는 일부를 베끼기 · 고치기 · 다시 배포하기 · 다시 출시하기를 허락하지 않습니다.
+
+Third-party libraries bundled under docs/ keep their own licenses (notices are shipped next to them):
+함께 실린 남의 라이브러리는 각자의 라이선스를 따릅니다(고지는 옆에 함께 실려 있습니다):
+- pdf.js and its standard fonts — Apache-2.0 / Foxit, Liberation font licenses (docs/pdf/vendor/licenses/)
+- pdf-lib — MIT (docs/pdf/vendor/licenses/)
+- tesseract.js, tesseract.js-core, tessdata_fast — Apache-2.0 (docs/pdf/vendor/licenses/)
+- sql.js — MIT (docs/table/vendor/licenses/)
