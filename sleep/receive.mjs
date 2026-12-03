@@ -15,8 +15,8 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const PORT = Number(opt('port', 8790));
 const DATA = opt('data', 'D:/workspace/sleep-data');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const INBOX = path.join(DATA, 'inbox'), SONGS = path.join(DATA, 'songs');
-for (const d of [INBOX, SONGS]) fs.mkdirSync(d, { recursive: true });
+const INBOX = path.join(DATA, 'inbox'), SONGS = path.join(DATA, 'songs'), LIVE = path.join(DATA, 'live');
+for (const d of [INBOX, SONGS, LIVE]) fs.mkdirSync(d, { recursive: true });
 const KEYF = path.join(DATA, 'key.txt');
 if (!fs.existsSync(KEYF)) fs.writeFileSync(KEYF, crypto.randomBytes(18).toString('base64url'));
 const KEY = fs.readFileSync(KEYF, 'utf8').trim();
@@ -40,6 +40,13 @@ http.createServer((req, res) => {
   req.on('data', c => { size += c.length; if (size > 32 * 1024 * 1024) req.destroy(); else chunks.push(c); });
   req.on('end', () => {
     let p; try { p = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { log('JSON 아님', size); return send(400, { ok: false }); }
+    if (req.url === '/live') {   // 워치 watchrec 실시간 심박 {t, bpm} — 한 줄씩 live/<날짜>.jsonl 에 붙인다
+      if (!Number.isFinite(p.t) || !Number.isFinite(p.bpm)) return send(400, { ok: false });
+      const f = path.join(LIVE, new Date(p.t).toISOString().slice(0, 10) + '.jsonl');
+      if (!fs.existsSync(f)) log('실시간 심박 시작', path.basename(f));
+      fs.appendFileSync(f, JSON.stringify({ t: p.t, bpm: p.bpm }) + '\n');
+      return send(200, { ok: true });
+    }
     const name = new Date().toISOString().replace(/[:.]/g, '-') + '.json';
     fs.writeFileSync(path.join(INBOX, name), JSON.stringify(p));
     const kinds = Object.entries(p).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `${k}:${v.length}`).join(' ');
