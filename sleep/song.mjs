@@ -1,7 +1,7 @@
 // sleep/song.mjs — 갤럭시 워치 수면 값으로 노래(WAV)를 만든다. 의존성 없음.
-// 입력 = 삼성 헬스 «개인 데이터 다운로드» 폴더(com.samsung.health.*.csv). 읽는 꼴은 실물 내보내기(첫 줄 앞머리 · 둘째 줄 머리)와
+// 입력 = 삼성 헬스 «개인 데이터 다운로드» 폴더(com.samsung.health.*.csv) 또는 HC Webhook 이 보낸 JSON 이 쌓인 폴더(receive.mjs). 읽는 꼴은 실물 내보내기(첫 줄 앞머리 · 둘째 줄 머리)와
 // davidmosiah/samsung-health-mcp(MIT) summary.ts 의 단계 코드(40001 깸 · 40002 얕음 · 40003 깊음 · 40004 렘)를 갖다 씀.
-// 쓰는 법: node song.mjs <내보내기 폴더> [--minutes 3] [--out night.wav] [--night 0(가장 긴 밤) | YYYY-MM-DD]
+// 쓰는 법: node song.mjs <내보내기 폴더> [--minutes 3] [--out night.wav] [--night 0(가장 긴 밤) | last(마지막 밤) | YYYY-MM-DD]
 //   하룻밤을 --minutes 로 줄여 들려준다. 단계 → 화음 · 높이 · 잡음 크기 / 심박 → 맥박 빠르기 · 크기.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,17 +47,41 @@ function t(s) { // «05/04/2024, 7:13:00 PM» · «2026-05-01 08:05:00.000» · 
 }
 const STAGE = { '40001': 'awake', '40002': 'light', '40003': 'deep', '40004': 'rem' };
 
-// ── 값 목록(이 폴더에서 수면 쪽으로 나오는 것) ────────────
-const KINDS = ['sleep', 'sleep_stage', 'heart_rate', 'hrv', 'oxygen_saturation', 'respiratory_rate', 'skin_temperature', 'stress', 'snoring'];
-console.log('값 목록 (파일 · 줄 수)');
-for (const k of KINDS) {
-  const has = fs.readdirSync(dir).some(n => fileRe(k).test(n));
-  console.log(`  ${k.padEnd(18)} ${has ? table(k).length + '줄' : '없음'}`);
+// HC Webhook(mcnaveen/health-connect-webhook) 이 보낸 JSON — 폴더에 *.json 이 있으면 이쪽. 단계는 Health Connect 숫자
+// (androidx SleepSessionRecord: 1 깸 · 2 잠 · 3 침대 밖 · 4 얕음 · 5 깊음 · 6 렘 · 7 침대 위 깸), 시각은 ISO(시차 붙음)
+const HC_STAGE = { 1: 'awake', 2: 'light', 3: 'awake', 4: 'light', 5: 'deep', 6: 'rem', 7: 'awake' };
+const isoOff = s => { const m = String(s).match(/([+-])(\d{2}):?(\d{2})$/); return m ? `UTC${m[1]}${m[2]}${m[3]}` : 'UTC+0000'; };
+function loadHC() {
+  const seen = new Set(), stages = [], hrAll = [], count = {};
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.json')).sort()) {
+    let p; try { p = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
+    for (const [k, v] of Object.entries(p)) if (Array.isArray(v) && k !== 'deleted') count[k] = (count[k] || 0) + v.length;
+    for (const s of p.sleep || []) for (const g of s.stages || []) {
+      const key = g.start_time + g.stage; if (seen.has(key)) continue; seen.add(key);
+      stages.push({ a: Date.parse(g.start_time), b: Date.parse(g.end_time), s: HC_STAGE[+g.stage], id: s.session_end_time, off: isoOff(g.start_time) });
+    }
+    for (const h of p.heart_rate || []) hrAll.push({ at: Date.parse(h.time), v: +(h.avg ?? h.bpm) });
+  }
+  return { stages, hrAll, count };
 }
+function loadSamsung() {
+  const count = {};
+  for (const k of ['sleep', 'sleep_stage', 'heart_rate', 'hrv', 'oxygen_saturation', 'respiratory_rate', 'skin_temperature', 'stress', 'snoring'])
+    if (fs.readdirSync(dir).some(n => fileRe(k).test(n))) count[k] = table(k).length;
+  return {
+    count,
+    stages: table('sleep_stage').map(r => ({ a: t(r.start_time), b: t(r.end_time), s: STAGE[String(r.stage).trim()], id: r.sleep_id, off: r.time_offset })),
+    hrAll: table('heart_rate').map(r => ({ at: t(r.start_time), v: parseFloat(r.heart_rate) })),
+  };
+}
+const src = fs.readdirSync(dir).some(n => n.endsWith('.json')) ? loadHC() : loadSamsung();
+
+// ── 값 목록(이 폴더에서 수면 쪽으로 나오는 것) ────────────
+console.log('값 목록 (종류 · 줄 수)');
+for (const [k, n] of Object.entries(src.count)) console.log(`  ${k.padEnd(24)} ${n}줄`);
 
 // ── 밤 고르기 ─────────────────────────────────────────
-const stages = table('sleep_stage').map(r => ({ a: t(r.start_time), b: t(r.end_time), s: STAGE[String(r.stage).trim()], id: r.sleep_id, off: r.time_offset }))
-  .filter(x => x.s && x.b > x.a).sort((x, y) => x.a - y.a);
+const stages = src.stages.filter(x => x.s && x.b > x.a).sort((x, y) => x.a - y.a);
 if (!stages.length) throw new Error('sleep_stage 가 없다 — 워치를 차고 잔 밤이 있어야 한다');
 const nights = [];
 for (const x of stages) { // sleep_id 가 있으면 그것으로, 없으면 2시간 넘게 비면 새 밤
@@ -65,11 +89,11 @@ for (const x of stages) { // sleep_id 가 있으면 그것으로, 없으면 2시
   if (last && (x.id ? x.id === last.id : x.a - last.at(-1).b < 2 * 3600e3)) last.push(x); else { const n = [x]; n.id = x.id; nights.push(n); }
 }
 const pick = opt('night', '0');
-const night = /^\d{4}-/.test(pick) ? nights.find(n => new Date(n[0].a).toISOString().startsWith(pick))
+const night = pick === 'last' ? nights.at(-1) : /^\d{4}-/.test(pick) ? nights.find(n => new Date(n[0].a).toISOString().startsWith(pick))
   : [...nights].sort((p, q) => (q.at(-1).b - q[0].a) - (p.at(-1).b - p[0].a))[+pick];
 if (!night) throw new Error('그 밤이 없다');
 const A = night[0].a, B = night.at(-1).b;
-const hr = table('heart_rate').map(r => ({ at: t(r.start_time), v: parseFloat(r.heart_rate) })).filter(x => x.at >= A && x.at <= B && x.v > 20).sort((p, q) => p.at - q.at);
+const hr = src.hrAll.filter(x => x.at >= A && x.at <= B && x.v > 20).sort((p, q) => p.at - q.at);
 // 내보내기 시각은 UTC, time_offset 이 현지 시차(ms 수 또는 «UTC+0900») — 보여 줄 때만 더한다
 const off = (s => { if (/^-?\d+$/.test(s || '')) return +s; const m = (s || '').match(/UTC([+-])(\d{2})(\d{2})/); return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60e3 : 0; })(night[0].off);
 const fmt = ms => new Date(ms + off).toISOString().slice(0, 16).replace('T', ' ');
