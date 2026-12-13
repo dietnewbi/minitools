@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>수면 음악</title>
+<!-- gal-2rz · 설계 «글 위주 한 화면 — 노래 이름 · 수면 단계 글 요약 · 재생 / 멈춤 단추 하나 · 잠금 화면 Media Session».
+     수면 값은 이 브라우저 안에서만 읽는다(밖 서버 · 밖 자원 없음). 합성은 core.mjs(song.mjs 와 같은 셈). -->
+<style>
+:root{--bg:#14161c;--ink:#e9ebf0;--sub:#8a90a0;--line:#2a2e38;--acc:#8fa8ff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:40px 24px calc(32px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column;gap:28px}
+.kicker{font-size:13px;color:var(--sub);letter-spacing:.02em}
+h1{font-size:28px;line-height:1.3;margin:6px 0 0;font-weight:700}
+.sum{font-size:16px;line-height:1.75;color:var(--ink)}.sum p{margin:0}.sum .dim{color:var(--sub);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub)}
+select,.pick{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.pick{cursor:pointer;display:inline-block}.pick input{display:none}
+.play{margin-top:auto;width:100%;border:0;border-radius:18px;padding:22px;font:inherit;font-size:20px;font-weight:700;background:var(--acc);color:#0d1020;cursor:pointer}
+.play:disabled{background:var(--line);color:var(--sub);cursor:default}
+.foot{font-size:12px;color:var(--sub);text-align:center}.foot a{color:var(--sub)}
+</style></head>
+<body><main>
+  <div><div class="kicker" id="kicker">수면 음악</div><h1 id="title">워치로 잔 밤을 노래로</h1></div>
+  <div class="sum" id="sum"><p>삼성 헬스 «개인 데이터 다운로드» 폴더의 파일(com.samsung.health.*.csv)이나, 폰이 보낸 수면 JSON 을 고르면 그 밤을 몇 분짜리 노래로 들려줍니다.</p><p class="dim">파일은 이 기기 안에서만 읽습니다.</p></div>
+  <div class="row">
+    <label class="pick">파일 고르기<input type="file" id="files" multiple accept=".csv,.json"></label>
+    <select id="night" hidden></select>
+    <select id="min" aria-label="길이"><option value="1">1분</option><option value="3" selected>3분</option><option value="10">10분</option><option value="30">30분</option></select>
+  </div>
+  <button class="play" id="play" disabled>재생</button>
+  <audio id="au" preload="auto"></audio>
+  <div class="foot"><a id="dl" hidden download="night.wav">WAV 내려받기</a></div>
+</main>
+<script type="module">
+import { load, pickNight, synth, wav } from './core.mjs';
+const $ = (i) => document.getElementById(i);
+const 이름 = { deep: '깊은 잠', light: '얕은 잠', rem: '렘 수면', awake: '깸' };
+let src = null, url = '';
+
+async function 읽기(list) {
+  const files = await Promise.all([...list].filter((f) => /\.(csv|json)$/i.test(f.name)).map(async (f) => ({ name: f.name, text: await f.text() })));
+  src = load(files);
+  const 밤들 = pickNight(src, '0').nights; // 밤이 없으면 여기서 던진다
+  $('night').innerHTML = 밤들.map((n, i) => { const q = pickNight(src, { index: i }); return `<option value="${i}">${q.fmt(q.A).slice(5, 10).split('-').map(Number).join('월 ')}일 밤</option>`; }).reverse().join('');
+  $('night').hidden = 밤들.length < 2;
+  // 기본은 가장 긴 밤(song.mjs --night 0 과 같게)
+  const 긴 = 밤들.indexOf([...밤들].sort((p, q) => (q.at(-1).b - q[0].a) - (p.at(-1).b - p[0].a))[0]);
+  $('night').value = String(긴);
+  만들기();
+}
+
+function 만들기() {
+  if (!src) return;
+  const p = pickNight(src, { index: +$('night').value || 0 });
+  const 날 = p.fmt(p.A).slice(5, 10).split('-').map(Number).join('월 ') + '일';
+  $('kicker').textContent = `${p.fmt(p.A).slice(11)} → ${p.fmt(p.B).slice(11)} · ${((p.B - p.A) / 3600e3).toFixed(1)}시간`;
+  $('title').textContent = `${날} 밤의 노래`;
+  const 순 = ['deep', 'light', 'rem', 'awake'].filter((k) => p.sum[k]);
+  $('sum').innerHTML = `<p>${순.map((k) => `${이름[k]} ${Math.round(p.sum[k])}분`).join(' · ')}</p>`
+    + `<p class="dim">깊은 잠은 낮은 화음, 렘은 높은 줄, 깬 때는 빗소리가 커집니다. 맥박은 그날 심박${p.hr.length ? '' : '(기록 없음 · 평균 60)'}을 따라갑니다.</p>`;
+  $('play').disabled = true; $('play').textContent = '만드는 중…';
+  setTimeout(() => {
+    const bytes = wav(synth(p, +$('min').value));
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    $('au').src = url; $('dl').href = url; $('dl').hidden = false; $('dl').download = `${p.fmt(p.A).slice(0, 10)}.wav`;
+    $('play').disabled = false; $('play').textContent = '재생';
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${날} 밤의 노래`, artist: '수면 음악', artwork: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] });
+  }, 30);
+}
+
+$('files').onchange = (e) => 읽기(e.target.files).catch((err) => { $('sum').innerHTML = `<p>${err.message}</p>`; });
+$('night').onchange = 만들기; $('min').onchange = 만들기;
+$('play').onclick = () => ($('au').paused ? $('au').play() : $('au').pause());
+$('au').onplay = () => { $('play').textContent = '멈춤'; };
+$('au').onpause = $('au').onended = () => { $('play').textContent = '재생'; };
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('play', () => $('au').play());
+  navigator.mediaSession.setActionHandler('pause', () => $('au').pause());
+}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
