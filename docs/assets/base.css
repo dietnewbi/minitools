@@ -1,3 +1,4 @@
+/*! © 2026 burbielab — All rights reserved. 무단 복제 · 재배포 금지 · 전시 그림 © 작가(버비맘) */
 /* base.css — 지붕 앱 · 법 문서 · 404 쪽의 얇은 덧층 (2026-11-01 — 머리 · 바닥 · 글자 결은 Equalook 틀 서식 /assets/eq.css 가 진다. 이 파일은 그 뒤에 실려
    앱 본문(앱 저장소 body.html · app.css)이 기대는 낱말(--bg · --card · --band · --fg · --mut · --acc …)과 칸(.wrap · .panel · .btn · input …)만 남긴다.
    낱말 값은 eq.css 의 --eq-* 에서 뽑는다 — 틀을 바꾸면(tools/home_tpl.py --tpl) 앱 쪽 색도 따라간다.

@@ -4,7 +4,7 @@ import { fitSize, outName, saved, zip } from './shrink.mjs';
 
 const T = JSON.parse(document.getElementById('i18n').textContent);
 const $ = (id) => document.getElementById(id);
-const el = { drop: $('ps-drop'), inp: $('ps-in'), max: $('ps-max'), fmt: $('ps-fmt'), q: $('ps-q'), qv: $('ps-qv'), res: $('ps-res'), list: $('ps-list'), total: $('ps-total'), zip: $('ps-zip'), clear: $('ps-clear') };
+const el = { drop: $('ps-drop'), inp: $('ps-in'), max: $('ps-max'), fmt: $('ps-fmt'), q: $('ps-q'), qv: $('ps-qv'), res: $('ps-res'), skip: $('ps-skip'), list: $('ps-list'), total: $('ps-total'), zip: $('ps-zip'), clear: $('ps-clear') };
 let items = [], run = 0;   // { file, out: Blob|null, name, url, thumb, err, w, h }
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem('ps.' + k); localStorage.setItem('ps.' + k, v); } catch (e) { return null; } return null; }
@@ -67,6 +67,8 @@ function paint() {
 
 function add(files) {
   const imgs = [...files].filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name));
+  const n = files.length - imgs.length;   // 그림 아닌 파일 — 말없이 버리지 않고 몇 개 뺐는지 알린다(gal-kn1x)
+  el.skip.hidden = !n; el.skip.textContent = n ? T.skip.replace('{n}', n) : '';
   for (const f of imgs) items.push({ file: f, thumb: URL.createObjectURL(f), state: 'wait' });
   if (imgs.length) process();
 }
