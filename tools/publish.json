@@ -1,0 +1,5 @@
+[
+  { "이름": "방해 당구", "dir": "D:/workspace/heckle-pool", "repo": "dietnewbi/heckle-pool", "확인": [] },
+  { "이름": "심박 질주", "dir": "D:/workspace/heart-dash", "repo": "dietnewbi/heart-dash", "확인": [] },
+  { "이름": "tools(사진 · PDF · 표 · 수면)", "dir": "D:/workspace/minitools", "repo": "dietnewbi/minitools", "확인": [{ "url": "https://dietnewbi.github.io/minitools/photo/", "바라는": [200, 301] }] }
+]
