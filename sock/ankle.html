@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 발목 뒤가 늘어나는 이유</title>
+<!-- gal-q5pk3 3b · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 ankle.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}
+.bar{height:10px;background:#000;display:inline-block}small{color:#555}</style>
+</head><body>
+<h1>발목 뒤가 늘어나는 이유</h1>
+<p>옆에서 본 발(가는 선)과 양말(굵은 선). 날을 밀면 발목 뒤가 앞보다 많이 늘어나 남고, 고무단이 덜 조여 내려온다.</p>
+<p><input type="range" id="d" min="0" max="730" value="365"><br><b id="dl"></b></p>
+<canvas id="c" width="560" height="330"></canvas>
+<h2>사슬</h2>
+<table id="t"></table>
+<h2>발목 뒤가 늘어난 원인 몫</h2>
+<table id="w"></table>
+<p><small>확인 = 출처 글에서 읽음 · 추론 = 적은 전제 위 계산 · <b>추정</b> = 공개 값이 없어 맞춘 숫자. 출처는 TFT <code>고증.md</code> · <code>trunk_sock.md</code>. <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a></small></p>
+<script type="module">
+import { 사슬 } from './ankle.mjs';
+const $ = (i) => document.getElementById(i), g = $('c').getContext('2d');
+// 옆모습 발 윤곽(cm · x 앞 · z 위). 뒤꿈치 뒤 = x 0.
+const 발 = [[1.2, 24], [1.4, 14], [1.8, 9], [0.6, 6], [-0.4, 3.5], [0.4, 0.6], [2, 0], [24, 0], [26.5, 0.6], [27, 1.8], [24, 3], [16, 5.5], [9, 8.5], [6.2, 11], [6.4, 24]];
+const X = (x) => 40 + x * 17, Y = (z) => 300 - z * 11;
+function 선(p, w) { g.lineWidth = w; g.beginPath(); p.forEach(([x, z], i) => (i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z)))); g.stroke(); }
+function draw() {
+  const d = +$('d').value, s = 사슬(d);
+  $('dl').textContent = `${d}일째`;
+  g.clearRect(0, 0, 560, 330); g.strokeStyle = '#000';
+  선(발, 1);
+  // 양말: 뒤(x 작은 쪽, 발목 뒤 z 3~14)는 뒤 남은 늘어남만큼, 앞은 앞만큼 바깥으로 부풂. 고무단 윗선은 조임이 줄면 내려옴.
+  const 위 = 22 - (1 - s.고무단조임) * 5;
+  const 양말 = 발.map(([x, z]) => {
+    const 뒤쪽 = x < 3, 부풂 = 뒤쪽 ? (z > 2.5 && z < 15 ? s.뒤.합 * 3 * Math.sin(((z - 2.5) / 12.5) * Math.PI) : 0) : (z > 7 ? s.앞.합 * 1.2 : 0);
+    return [x + (뒤쪽 ? -0.3 - 부풂 : 0.3 + 부풂), Math.min(z, 위)];
+  });
+  선([...양말, 양말[0]], 3); // 위 끝을 이어 고무단 윗선
+  g.font = '13px sans-serif'; g.fillStyle = '#000';
+  g.fillText(`고무단 윗선 ${위.toFixed(1)} cm (새것 22)`, X(8), Y(위) - 4);
+  g.fillText('발목 뒤', X(-1.8), Y(9));
+  const p = (v) => (v * 100).toFixed(1) + '%';
+  $('t').innerHTML = '<tr><th>고리</th><th>지금 값</th><th>근거</th></tr>' + [
+    ['① 걸을 때마다 발목 뒤가 늘어남 (앞은 접힘)', '한 걸음 뒤 18% · 앞 0%', '추론 — 발목 각 약 30° × 뒤 반지름 3.5 cm'],
+    ['② 신고 벗을 때 입구 뒤를 당김', '한 번 뒤 80% · 앞 40%', '<b>추정</b>'],
+    ['③ 신발 뒤축에 쓸려 실이 얇아짐', `뒤꿈치 마찰 중 뒤축 몫 0.55`, '<b>추정</b> (전단 0.45 는 확인값 비례)'],
+    ['④ 반복할수록 스판이 덜 돌아옴 → 늘어난 채 남음', `뒤 ${p(s.뒤.합)} · 앞 ${p(s.앞.합)}`, '확인(방향 · PMC9570736) · 크기 <b>추정</b>'],
+    ['⑤ 뒤꿈치 주머니가 커짐', `둘레 +${p(s.주머니커짐)}`, '확인(방향 · US 3217336) · 크기 <b>추정</b>'],
+    ['⑥ 고무단이 덜 조여 내려옴 → 발–양말 접촉 감소', `조임 ${Math.round(s.고무단조임 * 100)}% (새것 100%)`, '추론(②④ 위) — 3c 벗겨짐으로 이어짐'],
+  ].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  const 합 = s.뒤.합 || 1;
+  $('w').innerHTML = [['걸음(발목 굽힘)', s.뒤.걸음], ['신고 벗기', s.뒤.신고벗기], ['뒤축 쓸림으로 얇아짐', s.뒤.닳음]]
+    .map(([k, v]) => `<tr><td>${k}</td><td>${p(v)}</td><td><span class="bar" style="width:${(v / 합) * 200}px"></span> ${Math.round((v / 합) * 100)}%</td></tr>`).join('');
+}
+$('d').oninput = draw; draw();
+</script>
+</body></html>
