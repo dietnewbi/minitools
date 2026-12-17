@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 신발 속에서 벗겨지는 이유</title>
+<!-- gal-eegc3 3c · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 slip.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+input[type=range]{width:100%}select{font-size:14px}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}
+.bar{height:10px;background:#000;display:inline-block}.bar.o{background:#fff;border:1px solid #000;box-sizing:border-box}small{color:#555}</style>
+</head><body>
+<h1>신발 속에서 양말이 벗겨지는 이유</h1>
+<p>걸음마다 뒤꿈치를 들 때 신발 뒤축이 양말을 아래로 끈다. 발이 양말을 잡는 힘(뒤꿈치 주머니가 감싼 만큼)과 고무단 조임이 버틴다. 끄는 힘이 이기면 조금씩 내려가고, 뒤꿈치 주머니 높이만큼 쌓이면 주머니가 뒤꿈치 밑으로 빠진다.</p>
+<p><input type="range" id="d" min="0" max="730" value="365"><br><b id="dl"></b></p>
+<p>신발 안감 <select id="s"><option value="매끈">매끈</option><option value="보통" selected>보통</option><option value="거침">거침</option></select>
+ · 뒤꿈치 주머니 어긋남 <select id="o"><option value="0" selected>맞음</option><option value="1">1 cm 낮음</option><option value="2">2 cm 낮음</option></select></p>
+<h2>한 걸음 힘 겨루기</h2>
+<table id="f"></table>
+<p id="r"></p>
+<h2>언제부터 벗겨지나</h2>
+<table id="n"></table>
+<h2>잡는 힘이 줄어든 원인 몫</h2>
+<table id="w"></table>
+<p><small>사슬: 3b <a href="ankle.html">발목 뒤가 늘어나는 이유</a> ⑤ 주머니 커짐 · ⑥ 고무단 덜 조임 → 여기. 뒤꿈치를 끄는 힘이 신발 뒤축 쓸림이라는 방향 = TFT 고증 전달(trunk_sock.md §6) · 고무단이 미끄러져 뒤꿈치에 천이 남음 = TFT 고증 전달(US 3217336 · 미니앱은 원문 안 열어 봄). 감쌈 = 1 − 2.5 × 주머니 커짐 − 어긋남 몫은 추론. <b>추정</b>(공개 값 없어 맞춘 숫자): 누름 힘 N · 마찰 계수 · 한 걸음 내려감 · 주머니 높이 40 mm. <a href="wear.html">구역별 헤짐</a> · <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="index.html">설계도</a></small></p>
+<script type="module">
+import { 겨루기, 벗겨지는날, 원인몫, 신발 } from './slip.mjs';
+import { 하루걸음 } from './wear.mjs';
+const $ = (i) => document.getElementById(i);
+const N = (v) => v.toFixed(2) + ' N';
+const 막대 = (v, 빈) => `<span class="bar${빈 ? ' o' : ''}" style="width:${Math.round(v * 40)}px"></span>`;
+const 날말 = (v) => (v === null ? '2년 넘어도 안 벗겨짐' : `${v}일째`);
+function draw() {
+  const d = +$('d').value, μ = 신발[$('s').value], o = +$('o').value, g = 겨루기(d, μ, o);
+  $('dl').textContent = `${d}일째`;
+  $('f').innerHTML = '<tr><th>힘</th><th>크기</th><th></th></tr>' + [
+    ['신발 뒤축이 아래로 끔', g.끔, true],
+    ['발이 잡음(뒤꿈치 주머니 감쌈)', g.발],
+    ['고무단 조임', g.고무단],
+    ['잡는 힘 합', g.잡음],
+  ].map(([k, v, 빈]) => `<tr><td>${k}</td><td>${N(v)}</td><td>${막대(v, 빈)}</td></tr>`).join('');
+  $('r').innerHTML = g.여유 >= 0
+    ? `잡는 힘이 <b>${N(g.여유)}</b> 더 큼 → 안 내려감.`
+    : `끄는 힘이 <b>${N(-g.여유)}</b> 더 큼 → 한 걸음에 ${(g.걸음당 * 1000).toFixed(1)} µm 내려감 · <b>${g.벗겨질걸음.toLocaleString()} 걸음</b>이면 벗겨짐 (하루 ${하루걸음.toLocaleString()} 걸음 — ${g.하루에벗겨짐 ? '하루 안에 벗겨짐' : '하루 안엔 안 벗겨짐'}).`;
+  $('n').innerHTML = '<tr><th>신발 안감</th><th>내려가기 시작</th><th>하루 안에 벗겨짐</th></tr>' + Object.entries(신발)
+    .map(([k, v]) => { const b = 벗겨지는날(v, o, 730); return `<tr><td>${k}${v === μ ? ' ◀' : ''}</td><td>${날말(b.시작)}</td><td>${날말(b.다)}</td></tr>`; }).join('');
+  const w = 원인몫(d, o);
+  $('w').innerHTML = d === 0 && o === 0 ? '<tr><td>새것 — 줄어든 힘 없음</td></tr>' : [['뒤꿈치 주머니 커짐 · 어긋남 (발이 덜 잡음)', w.주머니], ['고무단 덜 조임', w.고무단]]
+    .map(([k, v]) => `<tr><td>${k}</td><td><span class="bar" style="width:${Math.round(v * 200)}px"></span> ${Math.round(v * 100)}%</td></tr>`).join('');
+}
+for (const i of ['d', 's', 'o']) $(i).oninput = draw;
+draw();
+</script>
+</body></html>

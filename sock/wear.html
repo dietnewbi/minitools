@@ -12,20 +12,22 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 <p><input type="range" id="d" min="0" max="730" value="90"><br><b id="dl"></b></p>
 <table id="t"></table>
 <p id="rib"></p>
-<h2>구멍까지 날</h2>
+<h2>구멍까지 날 (<b>추정</b>)</h2>
 <table id="h"></table>
-<p><small>닳음 = 걸음 × 그 구역 마찰 몫 × 늘어남² ÷ 실 버팀. 뒤꿈치 · 발가락 · 발바닥 앞이 먼저 닳고 나일론 보강실이 늦춘다는 순서만 출처(Emerald 2009 · 특허 5321960)로 확인 — 마찰 몫 · 버팀 · 구멍 문턱 · 고무단 곡선 숫자는 추론, 고증은 TFT. <a href="index.html">설계도</a> · <a href="fit.html">신발 속 발</a> · <a href="stitch.html">코 하나가 망가지는 과정</a></small></p>
+<p><small>닳음 = 걸음 × 그 구역 마찰 몫 × 늘어남² ÷ 실 버팀. 뒤꿈치 · 발가락 · 발바닥 앞이 먼저 닳고 나일론 보강실이 늦춘다는 순서만 출처(Emerald 2009 · 특허 5321960)로 확인 — 마찰 몫 · 버팀은 추론. <b>추정</b>(공개 값 없어 맞춘 숫자): 구멍 문턱(구멍까지 회전 수 · 고증.md §2 절벽) · 뒤꿈치 마찰 중 뒤축 쓸림 0.55(전단 0.45 와 합 1 로 맞춤) · 고무단 조임 곡선. <a href="index.html">설계도</a> · <a href="fit.html">신발 속 발</a> · <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="slip.html">벗겨지는 이유</a></small></p>
 <script type="module">
 import { 날, 구멍날, 하루걸음 } from './wear.mjs';
+import { 사슬 } from './ankle.mjs';
+import { 겨루기 } from './slip.mjs';
 const $ = (i) => document.getElementById(i);
 $('steps').textContent = 하루걸음.toLocaleString();
 const 말 = (v) => (v >= 1 ? '구멍' : v > 0.7 ? '얇아져 비침' : v > 0.4 ? '보풀 · 얇아짐' : v > 0.1 ? '조금 닳음' : '새것 같음');
 function draw() {
-  const d = +$('d').value, r = 날(d);
+  const d = +$('d').value, r = 날(d), 조임 = 사슬(d).고무단조임;
   $('dl').textContent = `${d}일째 (${(d * 하루걸음).toLocaleString()} 걸음)`;
   $('t').innerHTML = '<tr><th>구역</th><th>닳음</th><th></th><th>모습</th></tr>' + r.구역.map((z) =>
     `<tr><td>${z.이름}</td><td>${Math.round(z.닳음 * 100)}%</td><td><div class="box"><div class="bar" style="width:${z.닳음 * 100}%"></div></div></td><td>${말(z.닳음)}</td></tr>`).join('');
-  $('rib').innerHTML = `고무단 잡는 힘: <b>${Math.round(r.고무단힘 * 100)}%</b> (새것 100%) — ${r.고무단힘 > 0.8 ? '잘 잡음' : r.고무단힘 > 0.65 ? '조금 흘러내림' : '흘러내림'}`;
+  $('rib').innerHTML = `고무단 잡는 힘: <b>${Math.round(조임 * 100)}%</b> (새것 100% · <b>추정</b> · <a href="ankle.html">발목 뒤</a> 와 같은 모델) — ${((m) => (m > 0.5 ? '잘 잡음' : m >= 0 ? '버팀(여유 작음)' : '흘러내림'))(겨루기(d).여유)} (보통 신발 · <a href="slip.html">벗겨지는 이유</a>)`;
 }
 $('h').innerHTML = '<tr><th>구역</th><th>날</th></tr>' + Object.entries(구멍날()).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<tr><td>${k}</td><td>${v}일</td></tr>`).join('');
 $('d').oninput = draw; draw();
