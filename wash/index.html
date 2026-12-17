@@ -11,13 +11,13 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p>
 <label>물 <select id="온도"><option>30</option><option>40</option><option>60</option></select>℃</label>
 <label>코스 <select id="코스"><option>울</option><option selected>표준</option><option>강력</option></select></label>
-<label>탈수 <select id="rpm"><option>400</option><option selected>800</option><option>1000</option><option>1400</option></select>rpm</label>
+<label>탈수 <select id="rpm"><option>400</option><option selected>740</option><option>950</option></select>rpm</label>
 <label>말리기 <select id="건조"><option>자연</option><option>건조기 저온</option><option>건조기 고온</option></select></label>
 </p>
 <p>탈수 힘: <b id="g"></b></p>
 <p><input type="range" id="n" min="0" max="200" value="50"><br><b id="nl"></b></p>
 <table id="t"></table>
-<p><small>닳음 = 기계력(코스 × √탈수 힘 × 건조기 문지름) ÷ 섬유 버팀. 탄성 = 스판 · 실리콘이 되돌아오는 힘(물 온도 · 건조기 열에 약해짐). 길이 = 탄성 잃어 늘어남 − 면이 처음 몇 번 줄어듦. 탈수 힘(ω²r)만 물리로 확인 · 드럼 반지름 0.25 m 와 나머지 숫자는 추론, 고증은 TFT. 양말 섞음은 <a href="../sock/index.html">양말 설계도</a> 몸실 그대로.</small></p>
+<p><small>닳음 = 기계력((날개 rpm/150)² × √(탈수 힘/740 rpm 기준) × 건조기 문지름) ÷ 섬유 버팀. 탄성 = 스판 · 실리콘이 되돌아오는 힘(물 온도 · 건조기 열에 약해짐). 길이 = 탄성 잃어 늘어남 − 면이 처음 몇 번 줄어듦. 탈수 힘 ω²r · 통 반지름 0.25 m · 날개 rpm · 피지 남음은 출처 [C], 닳음 크기는 추론 — 근거 표 trunk_wash.md. 양말 섞음은 <a href="../sock/index.html">양말 설계도</a> 몸실 그대로.</small></p>
 <script type="module">
 import { 옷, 빨래, 탈수g } from './wash.mjs';
 const $ = (i) => document.getElementById(i);
@@ -26,9 +26,9 @@ function draw() {
   const s = { 온도: +$('온도').value, 코스: $('코스').value, rpm: +$('rpm').value, 건조: $('건조').value }, n = +$('n').value;
   $('g').textContent = `중력의 ${Math.round(탈수g(s.rpm))}배`;
   $('nl').textContent = `${n}번 빤 뒤`;
-  $('t').innerHTML = '<tr><th>옷</th><th>닳음</th><th>탄성 남음</th><th>길이</th><th>모습</th></tr>' + Object.entries(옷).map(([k, o]) => {
+  $('t').innerHTML = '<tr><th>옷</th><th>닳음</th><th>탄성 남음</th><th>길이</th><th>모습</th><th>피지 남음(1번)</th></tr>' + Object.entries(옷).map(([k, o]) => {
     const r = 빨래(o, s, n);
-    return `<tr><td>${k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td></tr>`;
+    return `<tr><td>${k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
   }).join('');
 }
 for (const id of ['온도', '코스', 'rpm', '건조', 'n']) $(id).oninput = draw;
