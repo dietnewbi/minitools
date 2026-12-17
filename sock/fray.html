@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>One yarn wearing through</title>
+<style>body{font:14px sans-serif;margin:12px;max-width:960px}canvas{border:1px solid #ccc;display:block}.줄{display:flex;gap:12px;align-items:center;margin:6px 0}details{margin-top:8px}</style></head><body>
+<h1 style="font-size:18px;margin:0 0 6px">One yarn wearing through — fibres break, ends fray, pills form</h1>
+<div class="줄"><button id="go">Pause</button><label>Day <input id="d" type="range" min="0" max="100" step="0.1" value="0" style="width:420px"></label><b id="dl"></b><label>Speed <select id="sp"><option value="4">fast</option><option value="1.5" selected>normal</option><option value="0.5">slow</option></select></label></div>
+<canvas id="v" width="900" height="420"></canvas>
+<p id="info"></p>
+<details><summary>Method</summary><small>Fibre states per day come from the yarn model (yarn.mjs: 24 fibres sharing the load, wear makes them break one by one; cotton wears faster than nylon). Hairs and pills come from stitch.mjs (4 broken fibres tangle into one pill; cotton pills break off, nylon-anchored pills stay). View: 3 mm of yarn, diameter about 0.2 mm (Ne 30 cotton), one twist about 1.25 mm. A breaking fibre end springs back about 0.3 mm (cotton) or 1 mm (nylon) in about 2 µs — far too fast to see, so it is shown in slow motion. Broken ends open into a brush, not a curl: the tails are only millimetres long. Pill size: cotton about 0.4 mm, nylon about 0.6 mm. Sources and confidence: TFT §13 (trunk_sock).</small></details>
+<script type="module">
+import { 과정, 되튐mm, 보풀mm } from './fray.mjs';
+const q = new URLSearchParams(location.search), r = +(q.get('r') ?? 343), c0 = +(q.get('c') ?? 41);
+const P = 과정(r, c0), N = P.섬유.length, 끝날 = P.날들.length - 1;
+const V = document.getElementById('v'), c = V.getContext('2d'), Wd = V.width, H = V.height, 길이mm = 3, s = Wd / 길이mm, cy = 190, Rmm = 0.1, 꼬임mm = 1.25, x0 = Wd / 2;
+const D = document.getElementById('d'); D.max = 끝날;
+const 색 = { 면: [196, 168, 120], 나일론: [92, 120, 160], 스판: [150, 90, 150] };
+const 씨 = (i, k = 1) => { const t = Math.sin(i * 12.9898 * k + 78.233) * 43758.5453; return t - Math.floor(t); }; // 섬유마다 고정 흔들림
+const 반경 = P.섬유.map((_, i) => Rmm * Math.sqrt((i + 0.5) / N)), 위상 = P.섬유.map((_, i) => i * 2.399), 끊는x = P.섬유.map((_, i) => x0 + (씨(i) - 0.5) * 0.3 * s);
+const 섬y = (i, x) => cy + 반경[i] * s * Math.sin((2 * Math.PI * (x / s)) / 꼬임mm + 위상[i]), 앞 = (i, x) => Math.cos((2 * Math.PI * (x / s)) / 꼬임mm + 위상[i]) > 0;
+function 선(i, xa, xb) { // 섬유 한 가닥 xa → xb (앞 = 진하게 · 뒤 = 옅게)
+  const [R, G, B] = 색[P.섬유[i]] || 색.면; c.lineWidth = 1.6;
+  for (let x = xa; x < xb; x += 3) { c.strokeStyle = `rgba(${R},${G},${B},${앞(i, x) ? 1 : 0.35})`; c.beginPath(); c.moveTo(x, 섬y(i, x)); c.lineTo(Math.min(xb, x + 3), 섬y(i, Math.min(xb, x + 3))); c.stroke(); }
+}
+function 솔(i, x, 쪽, 펼) { // 끊긴 끝 = 솔(가는 섬유 끝이 풀려 퍼짐)
+  const [R, G, B] = 색[P.섬유[i]] || 색.면, y = 섬y(i, x); c.strokeStyle = `rgba(${R},${G},${B},0.9)`; c.lineWidth = 0.7;
+  for (let k = 0; k < 5; k++) { const a = (k - 2) * 0.22 * 펼 + (씨(i, k + 2) - 0.5) * 0.3, L = (7 + 9 * 씨(i, k + 7)) * (0.4 + 0.6 * 펼); c.beginPath(); c.moveTo(x, y); c.lineTo(x + 쪽 * L * Math.cos(a), y + L * Math.sin(a)); c.stroke(); }
+}
+function 털뭉치(x, y, mm, 진하기) { const R = (mm / 2) * s; c.strokeStyle = `rgba(150,130,100,${진하기})`; c.lineWidth = 0.6; for (let k = 0; k < 40; k++) { const a = k * 2.4, b = k * 1.3; c.beginPath(); c.arc(x + Math.cos(b) * R * 0.3, y + Math.sin(b) * R * 0.3, R * (0.5 + 0.5 * 씨(k, 3)), a, a + 1.6); c.stroke(); } }
+let d = 0, 재생 = true, 앞시각 = performance.now();
+function 그림() {
+  const 오늘 = P.날들[Math.min(끝날, Math.floor(d))], 앞날 = P.날들[Math.max(0, Math.floor(d) - 2)];
+  c.clearRect(0, 0, Wd, H);
+  const gr = c.createRadialGradient(x0, cy, 0, x0, cy, 0.5 * s); gr.addColorStop(0, 'rgba(120,90,60,0.10)'); gr.addColorStop(1, 'rgba(120,90,60,0)'); c.fillStyle = gr; c.fillRect(x0 - 0.5 * s, cy - 0.5 * s, s, s); // 닳는 자리
+  let 슬로 = false;
+  for (let i = 0; i < N; i++) {
+    const b = P.끊긴날[i];
+    if (b === null || d < b) { 선(i, 0, Wd); continue; }
+    const t = Math.min(1, (d - b) / 1.2), e = 1 - (1 - t) ** 3, 되 = (되튐mm[P.섬유[i]] ?? 0.3) * s * e; // 끊긴 뒤 1.2일 = 되튐 장면(슬로모션)
+    if (t < 1) 슬로 = true;
+    const 왼끝 = 끊는x[i] - 2 - 되 / 2, 오끝 = 끊는x[i] + 2 + 되 / 2;
+    선(i, 0, 왼끝); 선(i, 오끝, Wd); 솔(i, 왼끝, 1, e); 솔(i, 오끝, -1, e);
+  }
+  for (let k = 0; k < 오늘.털 * 3; k++) { const x = x0 + (씨(k, 5) - 0.5) * 0.9 * s, y = cy - Rmm * s - 2, L = 10 + 14 * 씨(k, 9); c.strokeStyle = 'rgba(150,130,100,0.7)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8 * (씨(k, 4) - 0.5), y - L * 0.6, x + 12 * (씨(k, 6) - 0.5), y - L); c.stroke(); } // 일어선 털
+  for (let k = 0; k < 오늘.공; k++) 털뭉치(x0 - 0.35 * s + k * 0.45 * s, cy - Rmm * s - 0.3 * s, 보풀mm.면, 0.85); // 붙은 보풀
+  for (let k = 0; k < 오늘.떨어진; k++) { const 새 = k >= 앞날.떨어진, 낙 = 새 ? Math.min(1, (d - 앞날.날) / 2) : 1; 털뭉치(90 + (k % 12) * 64, H - 45 - (1 - 낙) * 140, 보풀mm.면 * 0.45, 0.55); } // 떨어진 면 보풀
+  c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineWidth = 1; c.font = '13px sans-serif';
+  c.fillText('fallen cotton pills', 70, H - 82);
+  c.beginPath(); c.moveTo(4, cy + 0.36 * s); c.lineTo(s, cy + 0.36 * s); c.stroke(); c.fillText('1 mm', s - 34, cy + 0.36 * s - 4);
+  if (슬로) { c.font = 'bold 15px sans-serif'; c.fillStyle = '#b00'; c.fillText('Slow motion — the real spring-back takes about 2 µs', 14, 26); c.fillStyle = '#000'; }
+  if (P.구멍날 !== null && d >= P.구멍날) { c.font = 'bold 16px sans-serif'; c.fillText('Hole: the last fibres have broken', x0 - 130, cy + 0.42 * s); }
+  const 남 = (면) => P.섬유.filter((f, i) => (f === '면') === 면 && (P.끊긴날[i] === null || d < P.끊긴날[i])).length;
+  document.getElementById('dl').textContent = `Day ${Math.floor(d)}`;
+  document.getElementById('info').textContent = `Fibres left at the worn spot: ${남(true) + 남(false)} of ${N} (cotton ${남(true)} · nylon ${남(false)}) · loose hairs ${오늘.털} · pills ${오늘.공} · pills fallen off ${오늘.떨어진}`;
+}
+function 돌기(t) {
+  const dt = Math.max(0, Math.min(0.1, (t - 앞시각) / 1000)); 앞시각 = t; // rAF 시각이 앞시각보다 앞설 수 있음 → 음수 막음
+  if (재생) {
+    const 순간 = P.끊긴날.some((b) => b !== null && d >= b && d - b < 1.2);
+    d += dt * +document.getElementById('sp').value * (순간 ? 0.6 : 3); // 끊기는 순간엔 느리게
+    if (d > 끝날) d = 0; D.value = d;
+  }
+  그림(); requestAnimationFrame(돌기);
+}
+document.getElementById('go').onclick = (e) => { 재생 = !재생; e.target.textContent = 재생 ? 'Pause' : 'Play'; };
+D.oninput = () => { d = +D.value; 그림(); };
+requestAnimationFrame(돌기);
+</script></body></html>
