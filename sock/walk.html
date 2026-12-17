@@ -4,28 +4,28 @@
 .판{display:flex;gap:10px;align-items:flex-start}.옆{width:362px}#zt{font-weight:bold;margin:2px 0}details{margin:6px 0;border-top:1px solid #ccc;padding-top:4px}summary{cursor:pointer}iframe{width:100%;height:860px;border:1px solid #ccc}</style></head>
 <body>
 <p>
-  <label>속도 <select id="sp"><option value="1">1배</option><option value="0.5">0.5배</option><option value="0.25" selected>0.25배</option><option value="0.1">0.1배</option></select></label>
-  <button id="go">멈춤</button>
-  <label>주기 <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:200px"> <b id="pl"></b></label>
-  <label>날 <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
-  <button id="dp">▶ 날</button>
-  <label>재질 <select id="mt"><option>면</option><option>나일론</option><option>폴리에스터</option><option>울</option></select></label>
-  <label><input type="checkbox" id="rd" checked> 양말 렌더</label>
+  <label>Speed <select id="sp"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25" selected>0.25×</option><option value="0.1">0.1×</option></select></label>
+  <button id="go">Pause</button>
+  <label>Gait cycle <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:200px"> <b id="pl"></b></label>
+  <label>Day <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
+  <button id="dp">▶ Days</button>
+  <label>Material <select id="mt"><option value="면">Cotton</option><option value="나일론">Nylon</option><option value="폴리에스터">Polyester</option><option value="울">Wool</option></select></label>
+  <label><input type="checkbox" id="rd" checked> Render sock</label>
 </p>
 <div class="판">
   <canvas id="v" width="740" height="470"></canvas>
-  <div class="옆"><p id="zt">부위를 누르세요</p><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
+  <div class="옆"><p id="zt">Tap a spot on the sock</p><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
 <canvas id="g" width="740" height="200"></canvas>
-<details><summary>근거</summary><small>점 = 지금 닿는 세기 · 빗금 = 그날까지 닳은 몫 · 굵은 고리 = 구멍 · 오른쪽 = 누른 부위에서 가장 센 코의 올(yarn.mjs). 걷기: 정강 · 발 · 엄지 각도 키프레임 + 넘침 없는 3차 보간 · 뒤꿈치 · 앞발 밑 둥근 원(로커)이 미끄럼 없이 구름 · 흔들기는 발 뗄 때 속도를 이어받음. 정강이 39.44 cm = 수영 rig_proportions.json(확인) · 발 26 cm · 보폭 1.4 m · 로커 반지름 3~3.5 cm · 각도 꼴 = 보행 교과서(추정) · 엄지 최대 48°(TFT §12). 발톱 크기 = 사용자 관찰. 날 = life 현실 맞춤(땀 보통) · 오른쪽 올은 같은 날을 이론 날(× 역산 배율)로 바꿔 넣음.</small></details>
-<details><summary>코 판 — 양말 전체 코가 닳는 지도</summary><iframe loading="lazy" src="stitch.html"></iframe></details>
-<details><summary>실 속 올 — 섬유 곡선 · 24가닥</summary><iframe loading="lazy" src="yarn.html"></iframe></details>
-<details><summary>하루 사이클 · 부위별 수명 · 세탁 · 발톱 검사</summary><iframe loading="lazy" src="life.html"></iframe></details>
-<details><summary>구역별 헤짐</summary><iframe loading="lazy" src="wear.html"></iframe></details>
-<details><summary>발목 고무단 조임</summary><iframe loading="lazy" src="ankle.html"></iframe></details>
-<details><summary>발에 맞음(늘어남)</summary><iframe loading="lazy" src="fit.html"></iframe></details>
-<details><summary>벗겨짐(미끄러짐)</summary><iframe loading="lazy" src="slip.html"></iframe></details>
-<details><summary>펜 스케치</summary><iframe loading="lazy" src="sketch.html"></iframe></details>
+<details><summary>Method</summary><small>Dot = contact force right now · hatching = wear up to that day · thick ring = hole · right panel = fibres of the most stressed stitch at the spot you tapped (yarn.mjs). Walking: shin · foot · big-toe angle keyframes with overshoot-free cubic interpolation · round rockers under heel and forefoot roll without slipping · swing carries the toe-off speed. Shin 39.44 cm (swim rig, checked) · foot 26 cm · stride 1.4 m · rocker radius 3–3.5 cm · angle shapes from gait textbooks (estimate) · big toe max 48° (TFT §12). Toenail share = user observation. Days = real-world fit (average sweat); the right panel converts the same day to theory days (× back-solved multiplier).</small></details>
+<details><summary>Stitch map: wear across every stitch</summary><iframe loading="lazy" src="stitch.html"></iframe></details>
+<details><summary>Inside the yarn: 24 fibres</summary><iframe loading="lazy" src="yarn.html"></iframe></details>
+<details><summary>Daily cycle · life by zone · washing · toenail test</summary><iframe loading="lazy" src="life.html"></iframe></details>
+<details><summary>Wear by zone</summary><iframe loading="lazy" src="wear.html"></iframe></details>
+<details><summary>Ankle cuff grip</summary><iframe loading="lazy" src="ankle.html"></iframe></details>
+<details><summary>Fit (stretch)</summary><iframe loading="lazy" src="fit.html"></iframe></details>
+<details><summary>Slipping off</summary><iframe loading="lazy" src="slip.html"></iframe></details>
+<details><summary>Pen sketch</summary><iframe loading="lazy" src="sketch.html"></iframe></details>
 <script type="module">
 import rough from './vendor/rough.esm.js';
 import { 자세, 세계, 접촉, 보폭, 디딤끝, 국면, 뒤원 } from './gait.mjs';
@@ -131,25 +131,27 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
     점자리[이름] = [cx, cy, R];
     if (이름 === 고른부위) { c.lineWidth = 1.6; c.setLineDash([5, 3]); c.beginPath(); c.arc(cx, cy, R + 5, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 1; }
   }
-  c.font = '15px sans-serif'; c.fillText(`${p.toFixed(1)}% · ${z.국면}`, 14, 24);
-  c.font = '12px sans-serif'; c.fillText(`발목 ${z.발목굽힘.toFixed(0)}° · 엄지 ${z.엄지.toFixed(0)}° · ${날}일째 닳음: ` + ['발가락', '발바닥앞', '뒤꿈치', '발'].map((q) => `${q} ${Math.round(Math.min(1, 닳음(q, 날)) * 100)}%`).join(' · '), 14, 44);
+  c.font = '15px sans-serif'; c.fillText(`${p.toFixed(1)}% · ${EN[z.국면] || z.국면}`, 14, 24);
+  c.font = '12px sans-serif'; c.fillText(`Ankle ${z.발목굽힘.toFixed(0)}° · Big toe ${z.엄지.toFixed(0)}° · Day ${날} wear: ` + ['발가락', '발바닥앞', '뒤꿈치', '발'].map((q) => `${EN[q]} ${Math.round(Math.min(1, 닳음(q, 날)) * 100)}%`).join(' · '), 14, 44);
   그래프(p);
   document.getElementById('pl').textContent = p.toFixed(1) + '%';
 }
 
+// 화면 글은 영어(사용자 «모든 건 베이스가 영어가 돼야 돼») — 코드 키는 그대로, 보이는 글만 바꿈
+const EN = { 발톱: 'Toenail', 발가락: 'Toes', 발바닥앞: 'Forefoot', 뒤꿈치: 'Heel', 뒤축: 'Heel back', 발: 'Mid-sole', '뒤꿈치 닿음': 'Heel strike', '뒤꿈치 굴림 — 발바닥 내림': 'Heel rocker: foot lowers', '발목 굴림 — 디딤': 'Ankle rocker: stance', '앞발 굴림 — 뒤꿈치 듦 → 발끝 떼기': 'Forefoot rocker: heel lifts, toe-off', 흔들기: 'Swing' };
 const 선 = { 뒤꿈치: [], 뒤축: [8, 4], 발: [1, 3], 발바닥앞: [12, 3, 2, 3], 발가락: [5, 2], 발톱: [] };
 function 그래프(p) {
   g.clearRect(0, 0, 740, 200); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
   const X = (q) => 30 + q * 6.9, Y = (v) => 165 - (v / 최대접) * 145;
   g.lineWidth = 0.6; g.beginPath(); g.moveTo(X(0), 165); g.lineTo(X(100), 165); g.stroke();
   for (const [a] of 국면) { g.beginPath(); g.moveTo(X(a), 165); g.lineTo(X(a), 15); g.setLineDash([1, 3]); g.stroke(); g.setLineDash([]); }
-  [['뒤꿈치 닿음', 0], ['굴림', 3], ['디딤', 20], ['앞발 굴림', 45], ['흔들기', 75]].forEach(([t, q]) => g.fillText(t, X(q) + 2, 180));
-  g.fillText(`디딤 0~${디딤끝}% · 흔들기 ${디딤끝}~100%`, X(0), 195);
+  [['Heel strike', 0], ['Stance', 20], ['Toe-off roll', 45], ['Swing', 75]].forEach(([t, q]) => g.fillText(t, X(q) + 2, 180));
+  g.fillText(`Stance 0–${디딤끝}% · Swing ${디딤끝}–100%`, X(0), 195);
   for (const [이름, dash] of Object.entries(선)) {
     g.setLineDash(dash); g.lineWidth = 이름 === '발톱' ? 2.4 : 1.3; g.beginPath();
     let 꼭 = [0, 0];
     for (let q = 0; q <= 100; q += 0.5) { const v = 접촉(q)[이름]; q ? g.lineTo(X(q), Y(v)) : g.moveTo(X(q), Y(v)); if (v > 꼭[0]) 꼭 = [v, q]; }
-    g.stroke(); g.setLineDash([]); g.fillText(이름, X(꼭[1]) - 12, Y(꼭[0]) - 4);
+    g.stroke(); g.setLineDash([]); g.fillText(EN[이름], X(꼭[1]) - 12, Y(꼭[0]) - 4);
   }
   g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p), 10); g.lineTo(X(p), 168); g.stroke();
 }
@@ -169,10 +171,10 @@ function 대표코(부위) {
   return [최고[1], 최고[2]];
 }
 let 고른부위 = '발톱', 고른코 = 대표코('발톱');
-const 이름말 = { 발톱: '발톱 자리(발가락 앞끝 윗면)', 발가락: '발가락 바닥', 발바닥앞: '발바닥 앞', 뒤꿈치: '뒤꿈치 바닥', 뒤축: '뒤꿈치 뒤(신발 뒤축 쓸림)', 발: '발바닥 가운데' };
+const 이름말 = { 발톱: 'Toenail spot (top of toe tip)', 발가락: 'Under the toes', 발바닥앞: 'Ball of the foot', 뒤꿈치: 'Under the heel', 뒤축: 'Back of heel (shoe counter rub)', 발: 'Mid-sole' };
 function 올판() {
   const 날 = +document.getElementById('d').value;
-  document.getElementById('zt').textContent = `${이름말[고른부위]} · ${날}일째`;
+  document.getElementById('zt').textContent = `${이름말[고른부위]} · Day ${날}`;
   // 오른쪽 올의 날 = 왼쪽 닳은 몫(life 현실 맞춤)과 이 코의 닳음이 같아지는 stitch 날(이분법) — 두 판이 같은 «헤짐» 을 보게
   const 몫 = 닳음(닳는곳[고른부위], 날) * (날 >= L[닳는곳[고른부위]].날 ? 날 / L[닳는곳[고른부위]].날 : 1);
   let lo = 0, hi = 6000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (코닳음(고른코[0], 고른코[1], m * 하루걸음, 표) < 몫) lo = m; else hi = m; }
@@ -199,15 +201,15 @@ function 틀(now) {
   if (돌기) document.getElementById('ph').value = ((t % 1) * 100).toFixed(1);
   requestAnimationFrame(틀);
 }
-document.getElementById('go').onclick = (e) => { 돌기 = !돌기; e.target.textContent = 돌기 ? '멈춤' : '걷기'; };
-document.getElementById('ph').oninput = (e) => { 돌기 = false; document.getElementById('go').textContent = '걷기'; t = Math.floor(t) + +e.target.value / 100; };
-const 날글 = () => { document.getElementById('dl').textContent = document.getElementById('d').value + '일째'; 올판(); };
+document.getElementById('go').onclick = (e) => { 돌기 = !돌기; e.target.textContent = 돌기 ? 'Pause' : 'Walk'; };
+document.getElementById('ph').oninput = (e) => { 돌기 = false; document.getElementById('go').textContent = 'Walk'; t = Math.floor(t) + +e.target.value / 100; };
+const 날글 = () => { document.getElementById('dl').textContent = 'Day ' + document.getElementById('d').value; 올판(); };
 document.getElementById('d').oninput = 날글; 날글();
 document.getElementById('mt').onchange = (e) => { L = 수명('보통', 400, 80, 역배, undefined, e.target.value); 날글(); };
 let 날돌 = null;
 document.getElementById('dp').onclick = (e) => {
-  if (날돌) { clearInterval(날돌); 날돌 = null; e.target.textContent = '▶ 날'; return; }
-  e.target.textContent = '■ 날'; 날돌 = setInterval(() => { const s = document.getElementById('d'); s.value = (+s.value + 2) % 401; 날글(); }, 80);
+  if (날돌) { clearInterval(날돌); 날돌 = null; e.target.textContent = '▶ Days'; return; }
+  e.target.textContent = '■ Days'; 날돌 = setInterval(() => { const s = document.getElementById('d'); s.value = (+s.value + 2) % 401; 날글(); }, 80);
 };
 requestAnimationFrame(틀);
 </script>

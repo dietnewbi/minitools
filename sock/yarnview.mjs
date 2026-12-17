@@ -25,6 +25,7 @@ export function 올그림(zoom, 표, 고른, d) {
   const 구멍 = k.구멍 || y.구멍;
   if (구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('구멍', 155, 290); }
   const 산 = y.올들.filter((x) => x.ε > 0), 회복 = 산.length ? Math.round((산.reduce((a, x) => a + x.회복률, 0) / 산.length) * 100) : 0;
-  const 말 = 구멍 ? (k.구멍 ? '구멍 — 올이 다 닳아 끊김' : '구멍 — 남은 올이 하중을 못 이겨 끊김') : y.빠짐 ? '면 올이 미끄러져 빠짐' : y.당겨끊김 ? '올이 당겨 끊김' : y.미끄러짐 ? '면 올이 미끄러지며 늘어남' : y.늘어짐 ? '탄성 임계점을 넘어 늘어진 채 남음' : k.공 ? '보풀 공이 생김' : k.끊김 ? '올이 끊겨 털이 삐져나옴' : '새것';
-  return `${k.구역} · 줄 ${k.줄 + 1} · 바늘 ${k.바늘 + 1}<br>스트레스 ${k.스트레스.toFixed(2)} (뒤꿈치 바닥 ≈ 1)<br>걸을 때 실 늘음 ${(y.ε * 100).toFixed(1)}% · 놓으면 돌아오는 몫 ${회복}% · 피로 ${Math.round(y.피로 * 100)}%<br>탄성 ${y.탄성} · 늘어짐 ${y.늘어짐} · 미끄러짐 ${y.미끄러짐} · 닳아 끊김 ${y.닳아끊김} · 빠짐 ${y.빠짐} · 당겨 끊김 ${y.당겨끊김} (실제 단면 약 120가닥 중 남은 ${k.남은실제올}) · 공 ${k.공}<br><b>${말}</b>`;
+  const 말 = 구멍 ? (k.구멍 ? 'Hole: every fibre worn through' : 'Hole: the fibres left snap under load') : y.빠짐 ? 'Cotton fibres slip out' : y.당겨끊김 ? 'Fibres snap under pull' : y.미끄러짐 ? 'Cotton fibres slip and stretch' : y.늘어짐 ? 'Stretched past its limit, stays loose' : k.공 ? 'A pill forms' : k.끊김 ? 'Broken fibres stick out' : 'Like new';
+  const 구EN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe' };
+  return `${구EN[k.구역] || k.구역} · row ${k.줄 + 1} · needle ${k.바늘 + 1}<br>Stress ${k.스트레스.toFixed(2)} (under heel ≈ 1)<br>Yarn stretch per step ${(y.ε * 100).toFixed(1)}% · recovers ${회복}% · fatigue ${Math.round(y.피로 * 100)}%<br>Elastic ${y.탄성} · stretched ${y.늘어짐} · slipping ${y.미끄러짐} · worn through ${y.닳아끊김} · slipped out ${y.빠짐} · snapped ${y.당겨끊김} (of ~120 real fibres left ${k.남은실제올}) · pills ${k.공}<br><b>${말}</b>`;
 }
