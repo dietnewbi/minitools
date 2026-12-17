@@ -1,39 +1,51 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 설계도</title>
+<title>Sock blueprint</title>
 <!-- gal-5tba3 1단계 · 글 위주(사용자 «디자인 적인 요소는 뺀다»). 숫자는 design.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
 canvas{width:100%;max-width:420px;display:block;margin:8px 0}small{color:#555}</style>
 </head><body>
-<h1>양말 설계도</h1>
+<h1>Sock blueprint</h1>
 <p id="sum"></p>
-<h2>짜는 순서</h2>
+<h2>Knitting order</h2>
 <ol id="order"></ol>
-<h2>줄마다 쓰는 바늘</h2>
-<p><small>위가 발목, 아래가 발가락. 가로 길이 = 그 줄에 짜는 바늘 수. 회색 = 보강실(나일론)을 겹친 줄.</small></p>
+<h2>Needles used per row</h2>
+<p><small>Top = ankle, bottom = toes. Bar length = needles knitted in that row. Grey = rows with reinforcement yarn (nylon) added.</small></p>
 <canvas id="c" width="420" height="830"></canvas>
-<h2>실</h2>
-<table id="yarn"><tr><th>실</th><th>섞음</th><th>쓰는 곳</th></tr></table>
-<p><a href="walk.html">걷는 발 · 양말 닳는 모습 보기 (전체)</a></p>
-<p><a href="fit.html">신발 속 발에 신긴 모습 보기</a></p>
-<p><a href="wear.html">걸음 따라 헤지는 순서 보기</a></p>
-<p><small>순서 · 보강 자리 근거: 미국 특허 6457332 · 5802877 · 5737943 · 5321960, «The abrasion resistance of socks»(2009). 바늘 수 · 줄 수 · 섞음 비율은 추론(성인 남성 크루 양말 · 168 바늘 원통 전제) — 3단계 고증은 TFT.</small></p>
+<h2>Yarn</h2>
+<table id="yarn"><tr><th>Yarn</th><th>Blend</th><th>Used in</th></tr></table>
+<p><a href="walk.html">Walking foot · watch the sock wear (full view)</a></p>
+<p><a href="fit.html">See it on a foot inside a shoe</a></p>
+<p><a href="wear.html">See the order it wears out as you walk</a></p>
+<p><small>Order and reinforcement spots: US patents 6457332 · 5802877 · 5737943 · 5321960, “The abrasion resistance of socks” (2009). Needle count, row count and blend ratios are inferred (adult men's crew sock, 168-needle cylinder assumed); stage 3 fact-check by TFT.</small></p>
 <script type="module">
 import { 구역, 실, 바늘, 줄별바늘, 합 } from './design.mjs';
 const $ = (i) => document.getElementById(i);
+const ZN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe', '발가락 잇기': 'Toe seam', 발바닥앞: 'Forefoot', 발톱: 'Toenail', 뒤축: 'Heel back' }, zn = (k) => ZN[k] || k; // 화면용 영어(모듈 키는 한국어 그대로)
+const FIB = { 면: 'Cotton', 나일론: 'Nylon', 스판: 'Spandex', 폴리에스터: 'Polyester', 울: 'Wool' };
+const YN = { 몸실: 'Body yarn', 고무실: 'Rib yarn', 보강실: 'Reinforcement yarn' }, 돌EN = { 둥글게: 'In the round', 오가며: 'Back and forth', 꿰맴: 'Sewn' };
+const 짜EN = {
+  '1×1 고무뜨기(겉 · 안 번갈아) — 발목을 잡음': '1×1 rib (knit and purl alternating): grips the ankle',
+  '평편(겉뜨기만) — 조금 느슨하게': 'Plain (knit only): a little loose',
+  '반 둘레만 오가며 짬 — 한 줄마다 끝 바늘을 하나씩 쉬게 해 좁혔다가(28줄) 다시 살려 넓힘(28줄) → 주머니': 'Half the round, back and forth: rest one end needle each row to narrow (28 rows), then bring them back to widen (28 rows) → pouch',
+  '평편 — 발바닥 쪽 앞 30줄은 보강실을 겹침': 'Plain: the first 30 rows on the sole side add reinforcement yarn',
+  '뒤꿈치와 같은 주머니 — 오가며 좁혔다 넓힘': 'Same pouch as the heel: narrow then widen, back and forth',
+  '앞 · 뒤 코를 하나씩 맞대어 꿰맴(링킹) — 솔기가 납작': 'Front and back loops joined one by one (linking): flat seam',
+};
+const 곳EN = { '다리 · 발': 'Leg · Foot', '고무단(스판을 감싼 실을 함께 넣음)': 'Cuff (with wrapped spandex yarn laid in)', '뒤꿈치 · 발가락 · 발바닥 앞(몸실과 겹쳐 짬)': 'Heel · Toe · Forefoot (knitted together with body yarn)' };
 const t = 합();
-$('sum').textContent = `원통 바늘 ${바늘}개로 위에서 아래로 한 번에 짠다. 모두 ${t.줄}줄 · 고리 ${t.코.toLocaleString()}개 · 마지막에 발가락만 꿰맨다.`;
-$('order').innerHTML = 구역.map((z) => `<li><b>${z.이름}</b> — ${z.줄 ? z.줄 + '줄 · ' : ''}${z.돌기} · ${z.짜기} <small>(실: ${z.실.join(' + ')})</small></li>`).join('');
-$('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${k}</td><td>${Object.entries(v.섞음).map(([a, b]) => a + ' ' + b + '%').join(' · ')}</td><td>${v.곳}</td></tr>`).join(''));
+$('sum').textContent = `Knitted top to bottom in one go on a ${바늘}-needle cylinder. ${t.줄} rows · ${t.코.toLocaleString()} loops in all · only the toe is sewn at the end.`;
+$('order').innerHTML = 구역.map((z) => `<li><b>${zn(z.이름)}</b> — ${z.줄 ? z.줄 + ' rows · ' : ''}${돌EN[z.돌기] || z.돌기} · ${짜EN[z.짜기] || z.짜기} <small>(yarn: ${z.실.map((k) => YN[k] || k).join(' + ')})</small></li>`).join('');
+$('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${YN[k] || k}</td><td>${Object.entries(v.섞음).map(([a, b]) => (FIB[a] || a) + ' ' + b + '%').join(' · ')}</td><td>${곳EN[v.곳] || v.곳}</td></tr>`).join(''));
 
 const cv = $('c'), g = cv.getContext('2d'), W = cv.width, 왼 = 80, 칸 = 2;
 g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.font = '12px sans-serif';
 let y = 10;
 for (const z of 구역) {
   const b = 줄별바늘(z);
-  g.fillStyle = '#000'; g.fillText(z.이름, 4, y + 12);
+  g.fillStyle = '#000'; g.fillText(zn(z.이름), 4, y + 12);
   if (!b.length) { const w = (z.바늘[0] / 바늘) * (W - 왼); g.fillRect(왼 + (W - 왼 - w) / 2, y + 4, w, 2); y += 22; continue; }
   b.forEach((n, i) => {
     const w = (n / 바늘) * (W - 왼);

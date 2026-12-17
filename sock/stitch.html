@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 · 코 하나가 망가지는 과정</title>
+<title>Sock · How one stitch breaks</title>
 <!-- gal-wucp0 3a · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 stitch.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}small{color:#555}</style>
 </head><body>
-<h1>코 하나가 망가지는 과정</h1>
-<p>양말을 펼친 판(위 = 고무단 · 아래 = 발가락, 왼쪽 반 = 발바닥 · 뒤꿈치, 오른쪽 반 = 발등). 진할수록 많이 닳은 코 · 검정 = 구멍 · 회색 = 뒤꿈치 · 발가락 주머니를 짤 때 쉬던 바늘. 판을 눌러 코를 고르면 오른쪽에 그 코의 실(올 <b id="n"></b>가닥)이 크게 보인다.</p>
-<p><input type="range" id="d" min="0" max="600" value="180"><br><b id="dl"></b> <button id="play">▶ 날 흘리기</button></p>
+<h1>How one stitch breaks</h1>
+<p>The sock laid flat (top = cuff · bottom = toe, left half = sole · heel, right half = top of foot). Darker = more worn stitch · black = hole · grey = needles resting while the heel and toe pouches were knitted. Tap the map to pick a stitch; its yarn (<b id="n"></b> fibres) shows large on the right.</p>
+<p><input type="range" id="d" min="0" max="600" value="180"><br><b id="dl"></b> <button id="play">▶ Play days</button></p>
 <div class="row">
   <canvas id="map" width="336" height="372"></canvas>
   <div><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
-<p><small>스트레스 = 구역 마찰 × 늘어남² × 발바닥 쪽 가중. 뒤꿈치는 발바닥 전단(0.45 · 발바닥 앞보다 작음) + 신발 뒤축 쓸림(0.55 · <b>추정</b>) 둘로 나눔. 닳음이 올 세기를 넘으면 그 올이 끊겨 털로 삐져나오고, 4가닥이 엉키면 보풀 공, 더 닳으면 공이 떨어져 나가고, 다 끊기면 구멍. 닳는 순서만 출처 확인 — 스판은 조직을 조여 마모를 늦추고(+80 %), 나일론은 보풀을 붙잡아 오래 남긴다 — TFT 고증.md 확인. 구멍 문턱 · 부위 마찰 비율 · 공 떨어짐 시점은 공개 값이 없어 <b>추정</b>. <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a> · <a href="ankle.html">발목 뒤가 늘어나는 이유</a> · <a href="yarn.html">실 속 올 곡선</a><br>확대 그림(3e): 굵기 = 남은 단면 · 고리 크기 = 걸을 때 늘음 · 물결 = 임계점 넘어 늘어진 채 남음 · 겹친 두 토막 = 면이 미끄러짐 · 한쪽만 남고 늘어진 꼬리 = 면이 빠짐 · 끝이 말린 끊김 = 당겨 끊김 · 털 = 닳아 끊김. 면은 나일론보다 4배 빨리 닳음(섬유버팀 비 · 추론). 숫자는 <code>yarn.mjs</code> — 대부분 <b>추정</b>.</small></p>
+<p><small>Stress = zone friction × stretch² × sole-side weight. The heel is split in two: sole shear (0.45 · less than the forefoot) + heel-counter rub (0.55 · <b>estimate</b>). When wear passes a fibre's strength, the fibre breaks and sticks out as fuzz; 4 tangled together make a pill, more wear knocks the pill off, and when all break it is a hole. Only the wear order is source-checked: spandex tightens the fabric and slows abrasion (+80 %), nylon holds pills so they stay longer (checked in TFT fact-check notes). Hole threshold · zone friction ratio · when pills fall off have no public values: <b>estimate</b>. <a href="wear.html">Wear by zone</a> · <a href="fit.html">Foot in a shoe</a> · <a href="index.html">Blueprint</a> · <a href="ankle.html">Why the back of the ankle stretches</a> · <a href="yarn.html">Fibre curves in the yarn</a><br>Zoom view (3e): thickness = cross-section left · loop size = stretch while walking · wave = stretched past the limit and stays loose · two overlapping pieces = cotton slipping · one side left with a loose tail = cotton slipped out · break with curled ends = snapped by pull · fuzz = worn through. Cotton wears 4× faster than nylon (fibre-support ratio · inferred). Numbers in <code>yarn.mjs</code>, mostly <b>estimate</b>.</small></p>
 <script type="module">
 import { 줄표, 코, 코닳음, 올세기, 올수, 스트레스, 닳음배, 올섬유, 나일론몫 } from './stitch.mjs';
 import { 올그림 } from './yarnview.mjs';
@@ -36,7 +36,7 @@ function 판(d) {
 
 function 실(d) { $('info').innerHTML = 올그림(zoom, 표, 고른, d); }
 
-function draw() { const d = +$('d').value; $('dl').textContent = `${d}일째 (${(d * 하루걸음).toLocaleString()} 걸음)`; 판(d); 실(d); }
+function draw() { const d = +$('d').value; $('dl').textContent = `Day ${d} (${(d * 하루걸음).toLocaleString()} steps)`; 판(d); 실(d); }
 $('map').onclick = (e) => { const b = e.target.getBoundingClientRect(), s = 336 / b.width; 고른 = [Math.min(표.length - 1, Math.floor((e.clientY - b.top) * s)), Math.min(바늘 - 1, Math.floor((e.clientX - b.left) * s / 2))]; draw(); };
 $('d').oninput = draw;
 let 돌 = null;

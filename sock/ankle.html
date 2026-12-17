@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 · 발목 뒤가 늘어나는 이유</title>
+<title>Sock · Why the back of the ankle stretches</title>
 <!-- gal-q5pk3 3b · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 ankle.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
 table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top}
 .bar{height:10px;background:#000;display:inline-block}small{color:#555}</style>
 </head><body>
-<h1>발목 뒤가 늘어나는 이유</h1>
-<p>옆에서 본 발(가는 선)과 양말(굵은 선). 날을 밀면 발목 뒤가 앞보다 많이 늘어나 남고, 고무단이 덜 조여 내려온다.</p>
+<h1>Why the back of the ankle stretches</h1>
+<p>Side view of the foot (thin line) and the sock (thick line). Slide the days: the back of the ankle stretches more than the front and stays stretched, and the cuff grips less and slides down.</p>
 <p><input type="range" id="d" min="0" max="730" value="365"><br><b id="dl"></b></p>
 <canvas id="c" width="560" height="330"></canvas>
-<h2>사슬</h2>
+<h2>Chain of causes</h2>
 <table id="t"></table>
-<h2>발목 뒤가 늘어난 원인 몫</h2>
+<h2>What stretched the back of the ankle</h2>
 <table id="w"></table>
-<p><small>확인 = 출처 글에서 읽음 · TFT 고증 전달 = TFT 가 읽은 출처(미니앱은 원문 안 열어 봄) · 추론 = 적은 전제 위 계산 · <b>추정</b> = 공개 값이 없어 맞춘 숫자. 출처는 TFT <code>고증.md</code> · <code>trunk_sock.md</code>. <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a></small></p>
+<p><small>Checked = read in the source · TFT check = source read by TFT (this mini app did not open the original) · Inferred = calculated on stated assumptions · <b>Estimate</b> = fitted number, no public value. Sources: TFT fact-check notes · <code>trunk_sock.md</code>. <a href="stitch.html">How one stitch breaks</a> · <a href="wear.html">Wear by zone</a> · <a href="fit.html">Foot in a shoe</a> · <a href="index.html">Blueprint</a></small></p>
 <script type="module">
 import { 사슬 } from './ankle.mjs';
 const $ = (i) => document.getElementById(i), g = $('c').getContext('2d');
@@ -26,7 +26,7 @@ const X = (x) => 40 + x * 17, Y = (z) => 300 - z * 11;
 function 선(p, w) { g.lineWidth = w; g.beginPath(); p.forEach(([x, z], i) => (i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z)))); g.stroke(); }
 function draw() {
   const d = +$('d').value, s = 사슬(d);
-  $('dl').textContent = `${d}일째`;
+  $('dl').textContent = `Day ${d}`;
   g.clearRect(0, 0, 560, 330); g.strokeStyle = '#000';
   선(발, 1);
   // 양말: 뒤(x 작은 쪽, 발목 뒤 z 3~14)는 뒤 남은 늘어남만큼, 앞은 앞만큼 바깥으로 부풂. 고무단 윗선은 조임이 줄면 내려옴.
@@ -37,19 +37,19 @@ function draw() {
   });
   선([...양말, 양말[0]], 3); // 위 끝을 이어 고무단 윗선
   g.font = '13px sans-serif'; g.fillStyle = '#000';
-  g.fillText(`고무단 윗선 ${위.toFixed(1)} cm (새것 22)`, X(8), Y(위) - 4);
-  g.fillText('발목 뒤', X(-1.8), Y(9));
+  g.fillText(`Cuff top ${위.toFixed(1)} cm (new 22)`, X(8), Y(위) - 4);
+  g.fillText('Back of ankle', X(-1.8), Y(9));
   const p = (v) => (v * 100).toFixed(1) + '%';
-  $('t').innerHTML = '<tr><th>고리</th><th>지금 값</th><th>근거</th></tr>' + [
-    ['① 걸을 때마다 발목 뒤가 늘어남 (앞은 접힘)', '한 걸음 뒤 18% · 앞 0%', '추론 — 발목 각 약 30° × 뒤 반지름 3.5 cm'],
-    ['② 신고 벗을 때 입구 뒤를 당김', '한 번 뒤 80% · 앞 40%', '<b>추정</b>'],
-    ['③ 신발 뒤축에 쓸려 실이 얇아짐', `뒤꿈치 마찰 중 뒤축 몫 0.55`, '<b>추정</b> (전단 0.45 는 확인값 비례)'],
-    ['④ 반복할수록 스판이 덜 돌아옴 → 늘어난 채 남음', `뒤 ${p(s.뒤.합)} · 앞 ${p(s.앞.합)}`, '방향 = TFT 고증 전달(PMC9570736 · 원문 안 열어 봄) · 크기 <b>추정</b>'],
-    ['⑤ 뒤꿈치 주머니가 커짐', `둘레 +${p(s.주머니커짐)}`, '절벽 — 여기서부터 추론(④ 위) · 크기 <b>추정</b>'],
-    ['⑥ 고무단이 덜 조여 내려옴 → 발–양말 접촉 감소', `조임 ${Math.round(s.고무단조임 * 100)}% (새것 100%)`, '방향 = TFT 고증 전달(US 3217336 · 원문 안 열어 봄) · 크기는 추론(②④ 위) — 3c 로 이어짐'],
+  $('t').innerHTML = '<tr><th>Link</th><th>Now</th><th>Basis</th></tr>' + [
+    ['① Each step stretches the back of the ankle (the front folds)', 'Per step: back 18% · front 0%', 'Inferred: ankle angle about 30° × back radius 3.5 cm'],
+    ['② Putting on and taking off pulls the back of the opening', 'Each time: back 80% · front 40%', '<b>Estimate</b>'],
+    ['③ The heel counter rubs and the yarn thins', `Heel-back share of heel friction 0.55`, '<b>Estimate</b> (shear 0.45 scaled from a checked value)'],
+    ['④ Spandex springs back less each time → stays stretched', `Back ${p(s.뒤.합)} · front ${p(s.앞.합)}`, 'Direction = TFT check (PMC9570736 · original not opened) · size <b>estimate</b>'],
+    ['⑤ The heel pouch grows', `Girth +${p(s.주머니커짐)}`, 'Cliff: inferred from here (on top of ④) · size <b>estimate</b>'],
+    ['⑥ The cuff grips less and slides down → less foot–sock contact', `Grip ${Math.round(s.고무단조임 * 100)}% (new 100%)`, 'Direction = TFT check (US 3217336 · original not opened) · size inferred (on top of ②④); leads to 3c'],
   ].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   const 합 = s.뒤.합 || 1;
-  $('w').innerHTML = [['걸음(발목 굽힘)', s.뒤.걸음], ['신고 벗기', s.뒤.신고벗기], ['뒤축 쓸림으로 얇아짐', s.뒤.닳음]]
+  $('w').innerHTML = [['Steps (ankle bend)', s.뒤.걸음], ['Putting on / taking off', s.뒤.신고벗기], ['Thinned by heel-counter rub', s.뒤.닳음]]
     .map(([k, v]) => `<tr><td>${k}</td><td>${p(v)}</td><td><span class="bar" style="width:${(v / 합) * 200}px"></span> ${Math.round((v / 합) * 100)}%</td></tr>`).join('');
 }
 $('d').oninput = draw; draw();

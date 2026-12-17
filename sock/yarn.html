@@ -1,35 +1,36 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 · 실 속 올이 늘어나고 끊어지는 과정</title>
+<title>Sock · How fibres in the yarn stretch and break</title>
 <!-- 3d · 렌더 전 구조 확인판. 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 yarn.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
 table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}small{color:#555}</style>
 </head><body>
-<h1>실 속 올이 늘어나고 끊어지는 과정</h1>
-<p>코 하나. 날을 밀면 걸음 피로로 탄성 임계점(항복)이 내려가고, 닳아 끊긴 올 몫을 남은 올이 나눠 져서 더 늘어나다 — 면은 미끄러져 빠지고, 나일론은 끊어진다.</p>
-<p><select id="z"><option value="뒤꿈치">뒤꿈치 바닥(면 9 · 나일론 15)</option><option value="발">발바닥(면 19 · 나일론 5)</option></select>
-<label><input type="checkbox" id="w"> 땀에 젖음</label>
+<h1>How fibres in the yarn stretch and break</h1>
+<p>One stitch. Slide the days: walking fatigue lowers the elastic limit (yield), and the surviving fibres share the load of the worn-through ones and stretch more, until cotton slips out and nylon snaps.</p>
+<p><select id="z"><option value="뒤꿈치">Heel underside (cotton 9 · nylon 15)</option><option value="발">Sole (cotton 19 · nylon 5)</option></select>
+<label><input type="checkbox" id="w"> Wet with sweat</label>
 <input type="range" id="d" min="0" max="540" value="180"><br><b id="dl"></b></p>
-<h2>당김–힘 곡선 (면 · 나일론)</h2>
+<h2>Stretch–force curve (cotton · nylon)</h2>
 <canvas id="g" width="560" height="260"></canvas>
-<p><small>가는 선 = 새것 · 굵은 선 = 오늘 피로(임계점이 왼쪽으로) · 세로 점선 = 오늘 실이 늘어난 만큼. 스판은 끊김 500% 라 이 판 밖(그 당김에선 늘 탄성).</small></p>
-<h2>올 24가닥</h2>
+<p><small>Thin line = new · thick line = today's fatigue (limit moves left) · vertical dashed line = how far the yarn stretches today. Spandex breaks at 500%, off this chart (always elastic at this stretch).</small></p>
+<h2>24 fibres</h2>
 <canvas id="o" width="560" height="200"></canvas>
-<p><small>곧은 선 = 탄성(놓으면 돌아옴) · 물결 = 임계점 넘어 늘어짐(놓아도 남음, 물결 높이 = 남는 늘음) · 어긋난 두 토막 = 면이 미끄러지는 중 · 오른쪽만 남은 토막 = 면이 빠짐 · 가운데 끊김 = 당겨 끊김 · 짧은 털 = 닳아 끊김 · 굵기 = 남은 단면.</small></p>
+<p><small>Straight line = elastic (springs back) · wave = stretched past the limit (stays when released; wave height = leftover stretch) · two offset pieces = cotton slipping · only the right piece left = cotton slipped out · break in the middle = snapped by pull · short fuzz = worn through · thickness = cross-section left. C = cotton · N = nylon · S = spandex.</small></p>
 <table id="t"></table>
-<p><small>TFT 고증 전달(trunk_sock §9 · 원문 안 열어 봄): 면 세기 30 · 끊김 7% · 회복 75%(2%) 45%(5%) · E 600(출처 330~790) · 나일론 세기 45 · 끊김 25% · E 525 · 스판 세기 9(7~12) · 끊김 500% · 면 실은 섬유 반 세기에서 미끄러짐 · 젖은 면 끊김 2배 · 세기 분포 Weibull. <b>추정</b>: 임계점 · 회복 표 나머지 점 · 미끄럼 힘 16.5 · 빠짐 12% · 크리프 · 피로 · 걸음 부하 · Weibull 모양 12. 추론: 한 실 속 올은 같은 만큼 늘어남(섬유 다발 GLS 를 섞인 섬유로 넓힘 · github divs-p-2000/FiberBundleModel). <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="ankle.html">발목 뒤</a> · <a href="slip.html">벗겨짐</a></small></p>
+<p><small>TFT check (trunk_sock §9 · original not opened): cotton strength 30 · break 7% · recovery 75% (2%) 45% (5%) · E 600 (source 330–790) · nylon strength 45 · break 25% · E 525 · spandex strength 9 (7–12) · break 500% · cotton yarn slips at half the fibre strength · wet cotton breaks at 2× · strength spread Weibull. <b>Estimate</b>: limit · other points of the recovery table · slip force 16.5 · slip-out 12% · creep · fatigue · step load · Weibull shape 12. Inferred: fibres in one yarn stretch the same amount (fibre bundle GLS widened to mixed fibres · github divs-p-2000/FiberBundleModel). <a href="stitch.html">How one stitch breaks</a> · <a href="ankle.html">Back of ankle</a> · <a href="slip.html">Slipping off</a></small></p>
 <script type="module">
 import { 섬유, 곡선, 올, 피로 } from './yarn.mjs';
 import { 줄표 } from './stitch.mjs';
 import { 하루걸음 } from './wear.mjs';
+const FIB = { 면: 'Cotton', 나일론: 'Nylon', 스판: 'Spandex', 폴리에스터: 'Polyester', 울: 'Wool' };
 const $ = (i) => document.getElementById(i), 표 = 줄표(), 줄 = { 뒤꿈치: 표.findIndex((z) => z.마찰구역 === '뒤꿈치') + 10, 발: 표.findIndex((z) => z.구역 === '발') + 10 };
 const X = (ε) => 40 + (ε / 0.25) * 500, Y = (σ) => 240 - (σ / 45) * 220;
 function 줄긋기(c, pts, w, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
 function draw() {
   const d = +$('d').value, 젖 = $('w').checked ? 1 : 0, o = 올(줄[$('z').value], 42, d, 표, 젖), f = 피로(d * 하루걸음);
-  $('dl').textContent = `${d}일 · 실 늘음 ${(o.ε * 100).toFixed(1)}% · 피로 ${Math.round(f * 100)}% · 탄성 ${o.탄성} · 늘어짐 ${o.늘어짐} · 미끄러짐 ${o.미끄러짐} · 닳아 끊김 ${o.닳아끊김} · 빠짐 ${o.빠짐} · 당겨 끊김 ${o.당겨끊김}${o.구멍 ? ' · 구멍' : ''}`;
+  $('dl').textContent = `Day ${d} · yarn stretch ${(o.ε * 100).toFixed(1)}% · fatigue ${Math.round(f * 100)}% · elastic ${o.탄성} · stretched ${o.늘어짐} · slipping ${o.미끄러짐} · worn through ${o.닳아끊김} · slipped out ${o.빠짐} · snapped ${o.당겨끊김}${o.구멍 ? ' · hole' : ''}`;
   const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 260); g.strokeStyle = '#000'; g.fillStyle = '#000'; g.font = '12px sans-serif';
   줄긋기(g, [[40, 20], [40, 240], [550, 240]], 1);
   for (const e of [0.05, 0.1, 0.15, 0.2, 0.25]) g.fillText(e * 100 + '%', X(e) - 10, 255);
@@ -38,22 +39,22 @@ function draw() {
     줄긋기(g, 곡선(k, 0, 120, 젖).map(([e, s]) => [X(e), Y(s)]), 1);
     줄긋기(g, 곡선(k, f, 120, 젖).map(([e, s]) => [X(e), Y(s)]), 2.5);
     const y = 섬유[k].항복 * (1 - f); g.beginPath(); g.arc(X(y), Y(섬유[k].E * y), 3, 0, 7); g.fill();
-    g.fillText(k === '면' ? '면(미끄러져 빠짐)' : k, k === '면' ? X(0.12 * (1 + 젖)) + 4 : X(섬유[k].끊김) - 24, k === '면' ? Y(섬유.면.미끄럼) + 14 : Y(섬유[k].T) - 6);
+    g.fillText(k === '면' ? 'Cotton (slips out)' : FIB[k], k === '면' ? X(0.12 * (1 + 젖)) + 4 : X(섬유[k].끊김) - 24, k === '면' ? Y(섬유.면.미끄럼) + 14 : Y(섬유[k].T) - 6);
   }
   if (!o.구멍) 줄긋기(g, [[X(o.ε), 20], [X(o.ε), 240]], 1, [4, 4]);
   const c = $('o').getContext('2d'); c.clearRect(0, 0, 560, 200); c.strokeStyle = '#000'; c.fillStyle = '#000'; c.font = '11px sans-serif';
   o.올들.forEach((x, i) => {
     const y = 10 + i * 7.8, w = 0.6 + 1.6 * x.면적; c.lineWidth = w;
-    if (x.상태 === '닳아끊김') { 줄긋기(c, [[40, y], [80, y]], 1); for (const k of [-3, 0, 3]) 줄긋기(c, [[80, y], [88, y + k]], 0.6); c.fillText(x.섬유[0], 4, y + 4); return; }
+    if (x.상태 === '닳아끊김') { 줄긋기(c, [[40, y], [80, y]], 1); for (const k of [-3, 0, 3]) 줄긋기(c, [[80, y], [88, y + k]], 0.6); c.fillText((FIB[x.섬유] || x.섬유)[0], 4, y + 4); return; }
     if (x.상태 === '당겨끊김') { 줄긋기(c, [[40, y], [270, y]], w); 줄긋기(c, [[300, y], [530, y]], w); return; }
-    if (x.상태 === '빠짐') { 줄긋기(c, [[330, y], [530, y]], w); c.fillText(x.섬유[0], 4, y + 4); return; }
-    if (x.상태 === '미끄러짐') { 줄긋기(c, [[40, y], [300, y]], w); 줄긋기(c, [[260, y + 2.5], [40 + 490 * (1 + x.ε), y + 2.5]], w); c.fillText(x.섬유[0], 4, y + 4); return; }
+    if (x.상태 === '빠짐') { 줄긋기(c, [[330, y], [530, y]], w); c.fillText((FIB[x.섬유] || x.섬유)[0], 4, y + 4); return; }
+    if (x.상태 === '미끄러짐') { 줄긋기(c, [[40, y], [300, y]], w); 줄긋기(c, [[260, y + 2.5], [40 + 490 * (1 + x.ε), y + 2.5]], w); c.fillText((FIB[x.섬유] || x.섬유)[0], 4, y + 4); return; }
     const a = x.상태 === '늘어짐' ? Math.min(3.5, 1 + x.남음 * 30) : 0, len = 490 * (1 + x.ε);
     줄긋기(c, Array.from({ length: 98 }, (_, j) => [40 + (j / 97) * Math.min(len, 500), y + a * Math.sin(j * 0.9)]), w);
-    c.fillText(x.섬유[0], 4, y + 4);
+    c.fillText((FIB[x.섬유] || x.섬유)[0], 4, y + 4);
   });
   const 섬별 = ['면', '나일론'].map((k) => { const s = o.올들.filter((x) => x.섬유 === k && x.ε > 0); return [k, s.length, s.length ? Math.round((s.reduce((a, x) => a + x.회복률, 0) / s.length) * 100) + '%' : '-', (섬유[k].항복 * (1 - f) * 100).toFixed(2) + '%']; });
-  $('t').innerHTML = '<tr><th>섬유</th><th>살아 있는 올</th><th>놓으면 돌아오는 몫</th><th>오늘 임계점</th></tr>' + 섬별.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('');
+  $('t').innerHTML = '<tr><th>Fibre</th><th>Live fibres</th><th>Share that springs back</th><th>Today\'s limit</th></tr>' + 섬별.map((r) => `<tr>${r.map((v, i) => `<td>${i ? v : FIB[v]}</td>`).join('')}</tr>`).join('');
 }
 $('d').oninput = $('z').onchange = $('w').onchange = draw; draw();
 </script>

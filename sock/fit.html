@@ -1,24 +1,25 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 · 신발 속 발</title>
+<title>Sock · Foot inside a shoe</title>
 <!-- gal-5tba3 2단계 · 선만(사용자 «디자인 적인 요소는 뺀다»). 숫자는 fit.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 canvas{width:100%;max-width:640px;aspect-ratio:4/3;display:block;border:1px solid #ddd;touch-action:none;cursor:grab}
 table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 10px;text-align:left}small{color:#555}label{margin-right:14px}</style>
 </head><body>
-<h1>신발 속 발에 신긴 양말</h1>
-<p>신발은 점선 테두리만 남기고 투명하게 했다. 진한 고리일수록 양말이 많이 늘어난 자리. 끌면 돈다.</p>
-<p><label><input type="checkbox" id="shoe" checked> 신발</label><label><input type="checkbox" id="foot" checked> 발</label><label><input type="checkbox" id="sock" checked> 양말</label></p>
+<h1>Sock on a foot inside a shoe</h1>
+<p>The shoe is see-through, only a dashed outline. Darker rings = where the sock stretches more. Drag to rotate.</p>
+<p><label><input type="checkbox" id="shoe" checked> Shoe</label><label><input type="checkbox" id="foot" checked> Foot</label><label><input type="checkbox" id="sock" checked> Sock</label></p>
 <canvas id="c" width="640" height="480"></canvas>
-<h2>구역별 늘어남(가장 많은 자리)</h2>
-<table id="t"><tr><th>구역</th><th>늘어남</th><th>뜻</th></tr></table>
-<p><small>늘어남 = 그 자리 발 둘레 ÷ 안 신었을 때 양말 둘레. 뒤꿈치는 짤 때 주머니로 떠서 거의 안 늘어난다. 둘레 숫자는 추론(성인 남성 발 270mm · 168 바늘 양말 전제) — 3단계 고증은 TFT. <a href="index.html">설계도</a> · <a href="wear.html">헤짐</a></small></p>
+<h2>Stretch by zone (most stretched spot)</h2>
+<table id="t"><tr><th>Zone</th><th>Stretch</th><th>Meaning</th></tr></table>
+<p><small>Stretch = foot girth at that spot ÷ sock girth when not worn. The heel is knitted as a pouch, so it barely stretches. Girth numbers are inferred (adult men's foot 270 mm · 168-needle sock assumed); stage 3 fact-check by TFT. <a href="index.html">Blueprint</a> · <a href="wear.html">Wear</a></small></p>
 <script type="module">
 import { 단면, 늘어남, 구역늘어남, 고리 } from './fit.mjs';
 const $ = (i) => document.getElementById(i);
-const 뜻 = (r) => (r < 1.05 ? '거의 그대로' : r < 1.25 ? '조금 늘어남' : r < 1.4 ? '많이 늘어남' : '가장 팽팽함');
-$('t').insertAdjacentHTML('beforeend', Object.entries(구역늘어남()).map(([k, r]) => `<tr><td>${k}</td><td>${Math.round((r - 1) * 100)}%</td><td>${뜻(r)}</td></tr>`).join(''));
+const ZN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe', '발가락 잇기': 'Toe seam', 발바닥앞: 'Forefoot', 발톱: 'Toenail', 뒤축: 'Heel back' }, zn = (k) => ZN[k] || k; // 화면용 영어(모듈 키는 한국어 그대로)
+const 뜻 = (r) => (r < 1.05 ? 'Nearly unchanged' : r < 1.25 ? 'Slightly stretched' : r < 1.4 ? 'Very stretched' : 'Tightest');
+$('t').insertAdjacentHTML('beforeend', Object.entries(구역늘어남()).map(([k, r]) => `<tr><td>${zn(k)}</td><td>${Math.round((r - 1) * 100)}%</td><td>${뜻(r)}</td></tr>`).join(''));
 
 const cv = $('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
 let yaw = -0.9, pitch = 0.35, drag = null;

@@ -1,57 +1,61 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>양말 · 하루 한 사이클과 부위별 수명</title>
+<title>Sock · One daily cycle and life by zone</title>
 <!-- 4 척도 · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 life.mjs 한 곳에서. -->
 <style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 canvas{border:1px solid #999;display:block;max-width:100%}
 table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}small{color:#555}</style>
 </head><body>
-<h1>하루 한 사이클과 부위별 수명</h1>
-<p>보편 무지양말(면 78 · 나일론 20 · 스판 2) 하나를 매일 신는다. 하루 = 1시간 걷기 · 쉼 · 1시간 걷기 · 쉼 · 30분 걷기 · 쉼 · 30분 걷기 · 세탁(통돌이).</p>
-<p>발 땀 <select id="s"><option>보통</option><option>많음</option></select> · 곡선 <select id="m"><option value="현실">현실 맞춤(구매주기 · 첫 구멍 49번)</option><option value="이론">이론 최대</option></select></p>
-<h2>한 사이클 — 양말이 젖는 정도</h2>
+<h1>One daily cycle and life by zone</h1>
+<p>One plain everyday sock (cotton 78 · nylon 20 · spandex 2), worn every day. One day = walk 1 h · rest · walk 1 h · rest · walk 30 min · rest · walk 30 min · wash (top-loader).</p>
+<p>Foot sweat <select id="s"><option value="보통">Normal</option><option value="많음">Heavy</option></select> · Curve <select id="m"><option value="현실">Real-world fit (purchase cycle · first hole at wear 49)</option><option value="이론">Theoretical max</option></select></p>
+<h2>One cycle: how wet the sock gets</h2>
 <canvas id="c" width="560" height="170"></canvas>
 <table id="t"></table>
-<h2>전체 수명 — 부위별 닳음 곡선</h2>
+<h2>Full life: wear curve by zone</h2>
 <canvas id="g" width="560" height="300"></canvas>
 <table id="L"></table>
-<p><small>이론 최대 = 지금 변수만 넣은 <b>최대 수명치</b>(일반 범주). 현실 맞춤 = 구매주기 디폴트 — 재구매 간격 11.22개월(C) ÷ 일주일치 7켤레(추정) ≈ 49번 신음(판매사 블로그 50~70번과 대조) 에 가장 먼저 닳는 부위가 오도록 추정 상수들을 배율 하나로 묶어 역산(땀 보통에서 한 번 · 확인된 값은 고정). 한 점이라 배율 하나만 정해짐 — 점 하나에 배율 하나는 늘 맞으니 이것만으로는 모델 증명이 아님(TFT §11). 먼저 닳는 순서(발바닥앞 · 발가락 · 뒤꿈치)는 출처 B · 하이킹 양말(Darn Tough 보증 반품 순서)과 같음. 독립 검사 «고무단 세탁 15~30회에 처짐»은 판정 못 함: 고무단 모델은 이 배율과 따로 놀고(닳음 항만 닿음) · 처짐 문턱 값이 없고 · 현실 값끼리 어긋남(15~20회 vs 약 4개월 · 둘 다 C). 구역별 젖는 몫은 계산(추론 · 전제: 땀 70% 발등 30% 바닥 · 양말 속 물이 옆으로 안 번짐): 바닥 = 0.3 × 발 코 23,072 ÷ 바닥 코 14,672 = 0.47 · 발등 1.92 · 구역은 제 코 비율로 섞음 → 뒤꿈치 · 발가락 0.47 · 발 · 발바닥앞 1.20 · 다리 · 고무단 0(발 땀만 다룸).</small></p>
-<h2>재질별 물 — 첫 구멍</h2>
+<p><small>Theoretical max = the <b>maximum life</b> with only the current variables (general range). Real-world fit = purchase-cycle default: repurchase interval 11.22 months (C) ÷ a week's 7 pairs (estimate) ≈ 49 wears (vs. seller blogs: 50–70); the estimated constants are tied to one multiplier and back-solved so the first zone to wear out lands there (once, at normal sweat · checked values stay fixed). One point fixes only one multiplier, and one multiplier always fits one point, so this alone does not prove the model (TFT §11). The wear-out order (forefoot · toe · heel) matches source B and hiking socks (Darn Tough warranty return order). The independent test “cuff sags after 15–30 washes” cannot be judged: the cuff model runs apart from this multiplier (only the wear term touches it), there is no sag threshold, and the real values disagree (15–20 washes vs about 4 months · both C). Wet share by zone is calculated (inferred · assumes sweat 70% top of foot, 30% sole, and water in the sock does not spread sideways): sole = 0.3 × foot stitches 23,072 ÷ sole stitches 14,672 = 0.47 · top 1.92 · each zone mixes by its own stitch ratio → heel · toe 0.47 · foot · forefoot 1.20 · leg · cuff 0 (foot sweat only).</small></p>
+<h2>Water by material: first hole</h2>
 <table id="M"></table>
-<p><small>물 특성만 바꿈(섬유 닳음 세기는 그대로): 흡수(공정 수분율 %) · 젖은 세기(교과서 값 · 원문 미확인) → 발이 덜 젖고(젖음배) · 빨리 마르고(마름배) · 젖었을 때 세기(세기배). 기본 = 면 · 역산 배율은 기본에서 한 번.</small></p>
-<h2>발톱 — 틀릴 수 있는 검사 둘</h2>
+<p><small>Only water properties change (fibre wear strength stays the same): absorption (moisture regain %) · wet strength (textbook values · original not checked) → how wet the foot gets (wet ×) · how fast it dries (dry ×) · strength when wet (strength ×). Default = cotton · the back-solved multiplier is set once, on the default.</small></p>
+<h2>Toenail: two tests that could fail</h2>
 <table id="N"></table>
-<p><small>발가락 = 신발 안면 쓸림 0.7 + 발톱 1.0. 발톱 크기 = <b>사용자 관찰</b>(«발톱과 신발 안면에 의해 갈려서 구멍나는거 … 빵꾸의 주원인») — 측정 연구 없음, 판매사 · 포럼만 같은 말(TFT §12 C/D). 기전은 확인(TFT 고증 전달 [A]): 발 뗄 때 엄지가 위로 꺾여(맨발 약 60° · 부드러운 신발 45~50°) 발톱이 양말 윗면 · 앞코에 닿음. 역산 배율은 점 하나에 늘 맞아 증명이 아님 → 아래 두 검사는 틀릴 수 있음: ① 가장 센 발가락 코가 앞끝(발톱 자리)인가 ② 깎으면 발가락이 발바닥앞보다 오래 가는가.</small></p>
-<h2>세탁할수록 — 조임 · 보풀 · 세기</h2>
+<p><small>Toe = shoe-lining rub 0.7 + toenail 1.0. Toenail size = <b>user observation</b> (“it gets ground through by the toenail and the inside of the shoe … the main cause of holes”); no measured study, only sellers and forums say the same (TFT §12 C/D). Mechanism checked (TFT check [A]): at toe-off the big toe bends up (barefoot about 60° · soft shoe 45–50°) and the toenail hits the top and front of the sock. A back-solved multiplier always fits one point, so it proves nothing → the two tests below could fail: ① is the most stressed toe stitch at the very tip (toenail spot)? ② if the nail is trimmed, does the toe outlast the forefoot?</small></p>
+<h2>More washes: tightening · pills · strength</h2>
 <table id="W"></table>
-<p><small>세탁 디폴트: <span id="w"></span>. 세탁은 닳음이 아니라 조직을 조여 닳음을 늦추고(처음 몇 번), 겉에 보풀을 늘리고, 세기를 조금 줄인다. 근거(TFT trunk_sock §10 · TFT 고증 전달 · 원문 안 열어 봄): 신발 속 한 발 땀 10.3±3.6 g/h · 남성 2배 넘음 → 보통 15 · 많음 30(운동 최대) · 땀 70% 발등 30% 발바닥 · 젖은 마찰 ×2 · 양말 물 25 g 크기 · 면 립 니트 세탁 반복에도 인장강도 유지 · 전처리로 면 양말 마모 저항 최대 +56% · 산업 세탁 세기 감소 허용 30% · 통돌이 = 펄세이터형 · 세제 = 회사 발표 쿠팡 전월 1위(약한 확인). <b>추정</b>: 쉼 길이 1시간 · 분당 100걸음 · 쉼 땀 0.3 · 신발 속 마름 3 g/h ·조임 최대 30% · 세기 회당 0.05% · 보풀 빠르기. 닳음 꼴 · 구멍 문턱은 <a href="wear.html">구역별 헤짐</a>과 같음. <a href="stitch.html">코 하나</a> · <a href="yarn.html">실 속 올</a></small></p>
+<p><small>Wash default: <span id="w"></span>. Washing is not wear: it tightens the fabric and slows wear (first few washes), adds surface pills, and lowers strength a little. Basis (TFT trunk_sock §10 · TFT check · original not opened): one foot in a shoe sweats 10.3±3.6 g/h · men more than 2× → normal 15 · heavy 30 (exercise max) · sweat 70% top of foot, 30% sole · wet friction ×2 · sock holds about 25 g of water · cotton rib knit keeps its tensile strength over repeated washes · pretreatment raises cotton sock abrasion resistance by up to +56% · industrial washing allows 30% strength loss · top-loader = pulsator type · detergent = #1 on Coupang last month per the company (weak check). <b>Estimate</b>: rest length 1 h · 100 steps/min · rest sweat 0.3 · in-shoe drying 3 g/h · max tightening 30% · strength loss 0.05% per wash · pilling speed. Wear shape and hole threshold are the same as <a href="wear.html">Wear by zone</a>. <a href="stitch.html">One stitch</a> · <a href="yarn.html">Fibres in the yarn</a></small></p>
 <script type="module">
 import { 사이클, 하루닳음, 수명, 세탁, 세탁뒤, 현실, 현실배율, 발톱검사, 재질비교 } from './life.mjs';
 import { 재질 } from './water.mjs';
+const ZN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe', '발가락 잇기': 'Toe seam', 발바닥앞: 'Forefoot', 발톱: 'Toenail', 뒤축: 'Heel back' }, zn = (k) => ZN[k] || k; // 화면용 영어(모듈 키는 한국어 그대로)
+const FIB = { 면: 'Cotton', 나일론: 'Nylon', 스판: 'Spandex', 폴리에스터: 'Polyester', 울: 'Wool' };
+const PH = { 걷기: 'Walk', 쉼: 'Rest', 세탁: 'Wash' }, 자리EN = { '앞끝(발톱 자리)': 'Tip (toenail spot)', '밑면 · 주머니 입구 쪽(신발 쓸림)': 'Underside, pouch opening side (shoe rub)' };
+const 세탁키 = { 기계: 'Machine', 세제: 'Detergent', 유연제: 'Softener', 표백: 'Bleach', 물: 'Water', 말림: 'Drying' }, 세탁값 = { '통돌이(펄세이터 · 회전판형)': 'top-loader (pulsator)', 'LG생활건강 피지 모락셀라 냄새제거 세탁세제 코튼향 2.1L(일반용)': 'LG H&H Fiji odor-removal detergent, cotton scent 2.1 L (regular)', '안 씀': 'none', 찬물: 'cold', '널어 말림': 'line dry' };
 { const 재 = 재질비교(), f = (v) => v.toFixed(2);
-  document.getElementById('M').innerHTML = '<tr><th>재질</th><th>흡수 %</th><th>젖은 세기</th><th>젖음배</th><th>마름배</th><th>세기배</th><th>첫 구멍</th></tr>' + Object.entries(재).map(([k, v]) => `<tr><td>${k}</td><td>${재질[k].흡수}</td><td>${재질[k].젖은세기}</td><td>${f(v.물.젖음배)}</td><td>${f(v.물.마름배)}</td><td>${f(v.물.세기배)}</td><td><b>${v.첫구멍}일</b> ${v.부위}</td></tr>`).join(''); }
+  document.getElementById('M').innerHTML = '<tr><th>Material</th><th>Absorption %</th><th>Wet strength</th><th>Wet ×</th><th>Dry ×</th><th>Strength ×</th><th>First hole</th></tr>' + Object.entries(재).map(([k, v]) => `<tr><td>${FIB[k] || k}</td><td>${재질[k].흡수}</td><td>${재질[k].젖은세기}</td><td>${f(v.물.젖음배)}</td><td>${f(v.물.마름배)}</td><td>${f(v.물.세기배)}</td><td><b>${v.첫구멍} days</b> ${zn(v.부위)}</td></tr>`).join(''); }
 const 배 = 현실배율('보통'); // 땀 보통에서 한 번만 맞춤 — 땀 많음은 같은 배율로 더 짧아짐
-{ const 검 = 발톱검사(배), 줄 = (n, x) => `<tr><td>${n}(발톱 ${x.발톱})</td><td>${x.위치.자리} · 줄 ${x.위치.줄 + 1}</td><td><b>${x.첫구멍.부위} ${x.첫구멍.날}일</b></td><td>${x.첫구멍.발가락}일</td><td>${x.첫구멍.발바닥앞}일</td></tr>`;
-  document.getElementById('N').innerHTML = '<tr><th>발톱</th><th>가장 센 발가락 코</th><th>첫 구멍</th><th>발가락</th><th>발바닥앞</th></tr>' + 줄('긴 발톱', 검.긴발톱) + 줄('깎음', 검.깎음); }
+{ const 검 = 발톱검사(배), 줄 = (n, x) => `<tr><td>${n} (toenail ${x.발톱})</td><td>${자리EN[x.위치.자리] || x.위치.자리} · row ${x.위치.줄 + 1}</td><td><b>${zn(x.첫구멍.부위)} ${x.첫구멍.날} days</b></td><td>${x.첫구멍.발가락} days</td><td>${x.첫구멍.발바닥앞} days</td></tr>`;
+  document.getElementById('N').innerHTML = '<tr><th>Toenail</th><th>Most stressed toe stitch</th><th>First hole</th><th>Toe</th><th>Forefoot</th></tr>' + 줄('Long toenail', 검.긴발톱) + 줄('Trimmed', 검.깎음); }
 const $ = (i) => document.getElementById(i), P = (v) => (v * 100).toFixed(2) + '%';
-$('w').textContent = Object.values(세탁).filter((v) => typeof v === 'string').join(' · ');
+$('w').textContent = Object.entries(세탁).filter(([, v]) => typeof v === 'string').map(([k, v]) => `${세탁키[k] || k}: ${세탁값[v] || v}`).join(' · ');
 function 선(c, pts, w = 1, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
 function draw() {
   const s = $('s').value, cy = 사이클(s), 끝 = cy[cy.length - 1].끝분, X = (m) => 40 + (m / 끝) * 510, Y = (v) => 140 - v * 110;
   const c = $('c').getContext('2d'); c.clearRect(0, 0, 560, 170); c.strokeStyle = c.fillStyle = '#000'; c.font = '11px sans-serif';
-  선(c, [[40, 25], [40, 140], [550, 140]]); c.fillText('젖음 1', 2, 32); c.fillText('0', 28, 143);
-  cy.forEach((g) => { 선(c, [[X(g.시작분), Y(g.젖음[0])], [X(g.끝분), Y(g.젖음[1])]], 2); 선(c, [[X(g.끝분), 25], [X(g.끝분), 140]], 0.5, [2, 3]); c.fillText(g.일, X(g.시작분) + 3, 158); });
+  선(c, [[40, 25], [40, 140], [550, 140]]); c.fillText('Wet 1', 2, 32); c.fillText('0', 28, 143);
+  cy.forEach((g) => { 선(c, [[X(g.시작분), Y(g.젖음[0])], [X(g.끝분), Y(g.젖음[1])]], 2); 선(c, [[X(g.끝분), 25], [X(g.끝분), 140]], 0.5, [2, 3]); c.fillText(PH[g.일] || g.일, X(g.시작분) + 3, 158); });
   const 구 = Object.keys(cy[0].닳);
-  $('t').innerHTML = '<tr><th>조각</th><th>시각</th><th>걸음</th><th>젖음</th>' + 구.map((k) => `<th>${k}</th>`).join('') + '</tr>' + cy.map((g) => `<tr><td>${g.일}</td><td>${g.시작분}–${g.끝분}분</td><td>${g.걸음.toLocaleString()}</td><td>${g.젖음.map((v) => v.toFixed(2)).join('→')}</td>${구.map((k) => `<td>${g.닳[k] ? P(g.닳[k]) : '–'}</td>`).join('')}</tr>`).join('')
-    + `<tr><th>하루 합</th><td></td><td>${cy.reduce((a, g) => a + g.걸음, 0).toLocaleString()}</td><td></td>${구.map((k) => `<th>${P(cy.reduce((a, g) => a + g.닳[k], 0))}</th>`).join('')}</tr>`;
+  $('t').innerHTML = '<tr><th>Part</th><th>Time</th><th>Steps</th><th>Wetness</th>' + 구.map((k) => `<th>${zn(k)}</th>`).join('') + '</tr>' + cy.map((g) => `<tr><td>${PH[g.일] || g.일}</td><td>${g.시작분}–${g.끝분} min</td><td>${g.걸음.toLocaleString()}</td><td>${g.젖음.map((v) => v.toFixed(2)).join('→')}</td>${구.map((k) => `<td>${g.닳[k] ? P(g.닳[k]) : '–'}</td>`).join('')}</tr>`).join('')
+    + `<tr><th>Day total</th><td></td><td>${cy.reduce((a, g) => a + g.걸음, 0).toLocaleString()}</td><td></td>${구.map((k) => `<th>${P(cy.reduce((a, g) => a + g.닳[k], 0))}</th>`).join('')}</tr>`;
   const 끝날 = 800, 이론 = 수명(s, 끝날, 400), 맞춤 = 수명(s, 끝날, 400, 배), L = $('m').value === '현실' ? 맞춤 : 이론, h = 하루닳음(s), gx = (d) => 40 + (d / 끝날) * 500, gy = (v) => 270 - v * 240;
   const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 300); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
-  선(g, [[40, 20], [40, 270], [550, 270]]); for (const d of [0, 200, 400, 600, 800]) g.fillText(d + '일', gx(d) - 8, 286); g.fillText('구멍', 6, 34);
+  선(g, [[40, 20], [40, 270], [550, 270]]); for (const d of [0, 200, 400, 600, 800]) g.fillText(d + ' d', gx(d) - 8, 286); g.fillText('Hole', 6, 34);
   const 대시 = [[], [6, 3], [2, 2], [8, 2, 2, 2], [1, 4], [10, 4]];
-  Object.entries(L).forEach(([k, v], i) => { 선(g, v.곡선.filter(([d]) => d <= 끝날).map(([d, w]) => [gx(d), gy(w)]), 1.5, 대시[i]); const lx = 430, ly = 200 + i * 12; 선(g, [[lx, ly - 4], [lx + 30, ly - 4]], 1.5, 대시[i]); g.fillText(`${k} ${v.날}일`, lx + 35, ly); });
-  $('L').innerHTML = `<tr><th>부위</th><th>현실 맞춤(배율 ${배.toFixed(2)})</th><th>이론 최대</th><th>이론 · 세탁 조임 없으면</th><th>마른 걷기</th><th>땀으로 더함</th></tr>` + Object.entries(이론).map(([k, v]) => `<tr><td>${k}</td><td><b>${맞춤[k].날}일</b></td><td>${v.날}일</td><td>${v.조임없이}일</td><td>${Math.round(h[k].걷기 * 100)}%</td><td>${Math.round(h[k].땀 * 100)}%</td></tr>`).join('');
-  $('W').innerHTML = '<tr><th>세탁 횟수</th><th>조임(닳음 늦춤)</th><th>보풀</th><th>남은 세기</th></tr>' + [0, 1, 5, 30, 100, 300].map((n) => { const w = 세탁뒤(n); return `<tr><td>${n}</td><td>+${Math.round(w.조임 * 100)}%</td><td>${Math.round(w.보풀 * 100)}%</td><td>${(w.세기 * 100).toFixed(1)}%</td></tr>`; }).join('');
+  Object.entries(L).forEach(([k, v], i) => { 선(g, v.곡선.filter(([d]) => d <= 끝날).map(([d, w]) => [gx(d), gy(w)]), 1.5, 대시[i]); const lx = 430, ly = 200 + i * 12; 선(g, [[lx, ly - 4], [lx + 30, ly - 4]], 1.5, 대시[i]); g.fillText(`${zn(k)} ${v.날} days`, lx + 35, ly); });
+  $('L').innerHTML = `<tr><th>Zone</th><th>Real-world fit (×${배.toFixed(2)})</th><th>Theoretical max</th><th>Theory · no wash tightening</th><th>Dry walking</th><th>Added by sweat</th></tr>` + Object.entries(이론).map(([k, v]) => `<tr><td>${zn(k)}</td><td><b>${맞춤[k].날} days</b></td><td>${v.날} days</td><td>${v.조임없이} days</td><td>${Math.round(h[k].걷기 * 100)}%</td><td>${Math.round(h[k].땀 * 100)}%</td></tr>`).join('');
+  $('W').innerHTML = '<tr><th>Washes</th><th>Tightening (slows wear)</th><th>Pills</th><th>Strength left</th></tr>' + [0, 1, 5, 30, 100, 300].map((n) => { const w = 세탁뒤(n); return `<tr><td>${n}</td><td>+${Math.round(w.조임 * 100)}%</td><td>${Math.round(w.보풀 * 100)}%</td><td>${(w.세기 * 100).toFixed(1)}%</td></tr>`; }).join('');
 }
 $('s').onchange = $('m').onchange = draw; draw();
 </script>
