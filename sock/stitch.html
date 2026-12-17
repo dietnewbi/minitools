@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 코 하나가 망가지는 과정</title>
+<!-- gal-wucp0 3a · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 stitch.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}small{color:#555}</style>
+</head><body>
+<h1>코 하나가 망가지는 과정</h1>
+<p>양말을 펼친 판(위 = 고무단 · 아래 = 발가락, 왼쪽 반 = 발바닥 · 뒤꿈치, 오른쪽 반 = 발등). 진할수록 많이 닳은 코 · 검정 = 구멍 · 회색 = 뒤꿈치 · 발가락 주머니를 짤 때 쉬던 바늘. 판을 눌러 코를 고르면 오른쪽에 그 코의 실(올 <b id="n"></b>가닥)이 크게 보인다.</p>
+<p><input type="range" id="d" min="0" max="600" value="180"><br><b id="dl"></b> <button id="play">▶ 날 흘리기</button></p>
+<div class="row">
+  <canvas id="map" width="336" height="372"></canvas>
+  <div><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
+</div>
+<p><small>스트레스 = 구역 마찰 × 늘어남² × 발바닥 쪽 가중. 닳음이 올 세기를 넘으면 그 올이 끊겨 털로 삐져나오고, 4가닥이 엉키면 보풀 공, 더 닳으면 공이 떨어져 나가고, 다 끊기면 구멍. 닳는 순서만 출처 확인 — 올 수 · 공 기준 · 문턱 숫자는 추론, 고증은 TFT. <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a></small></p>
+<script type="module">
+import { 줄표, 코, 코닳음, 올세기, 올수, 스트레스 } from './stitch.mjs';
+import { 바늘 } from './design.mjs';
+import { 하루걸음 } from './wear.mjs';
+const $ = (i) => document.getElementById(i), 표 = 줄표(), map = $('map').getContext('2d'), zoom = $('zoom').getContext('2d');
+$('n').textContent = 올수;
+let 고른 = [표.findIndex((z) => z.구역 === '뒤꿈치') + 2, 42];
+
+function 판(d) {
+  const img = map.createImageData(바늘 * 2, 표.length), n = d * 하루걸음;
+  for (let r = 0; r < 표.length; r++) for (let c = 0; c < 바늘; c++) {
+    const w = 코닳음(r, c, n, 표), v = 스트레스(r, c, 표) === 0 ? 205 : Math.round(255 * (1 - w)); // 회색 = 그 줄을 짤 때 쉬던 바늘(코 없음)
+    for (const k of [0, 1]) { const i = (r * 바늘 * 2 + c * 2 + k) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = w >= 1 ? 0 : v; img.data[i + 3] = 255; }
+  }
+  map.putImageData(img, 0, 0);
+  map.strokeStyle = '#000'; map.strokeRect(고른[1] * 2 - 3, 고른[0] - 3, 8, 7);
+}
+
+function 실(d) {
+  const k = 코(고른[0], 고른[1], d, 표), 세기 = 올세기(고른[0], 고른[1]), W = 360, H = 300;
+  zoom.clearRect(0, 0, W, H); zoom.lineWidth = 1; zoom.strokeStyle = '#000'; zoom.fillStyle = '#000';
+  // 코 하나 = 고리 모양 길. 올마다 조금씩 비켜 그림. 끊긴 올은 끊긴 자리에서 털로 삐져나옴.
+  const 길 = (t, o) => { const a = Math.PI * (0.15 + 1.7 * t); return [180 + Math.cos(a + Math.PI / 2) * (90 + o), 160 - Math.sin(a + Math.PI / 2) * (110 + o) * 0.9]; };
+  세기.forEach((s, i) => {
+    const o = (i - 올수 / 2) * 2.4, 끊 = k.닳음 >= s, 떨 = k.닳음 >= s + 0.25;
+    zoom.beginPath(); let 펜 = false;
+    for (let t = 0; t <= 1.0001; t += 0.02) {
+      if (끊 && Math.abs(t - s) < 0.04) { 펜 = false; continue; }
+      const [x, y] = 길(t, o); 펜 ? zoom.lineTo(x, y) : zoom.moveTo(x, y); 펜 = true;
+    }
+    zoom.stroke();
+    if (끊 && !떨) { const [x, y] = 길(s, o); zoom.beginPath(); zoom.moveTo(x, y); zoom.lineTo(x + 14 * Math.cos(i), y - 14 * Math.abs(Math.sin(i * 1.7)) - 4); zoom.stroke(); }
+  });
+  for (let p = 0; p < k.공; p++) { zoom.beginPath(); zoom.arc(70 + p * 26, 40, 9, 0, Math.PI * 2); zoom.stroke(); zoom.beginPath(); zoom.arc(70 + p * 26, 40, 4, 0, Math.PI * 2); zoom.stroke(); }
+  if (k.구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('구멍', 155, 290); }
+  const 말 = k.구멍 ? '구멍 — 올이 다 끊김' : k.공 ? '보풀 공이 생김' : k.끊김 ? '올이 끊겨 털이 삐져나옴' : '새것';
+  $('info').innerHTML = `${k.구역} · 줄 ${k.줄 + 1} · 바늘 ${k.바늘 + 1}<br>스트레스 ${k.스트레스.toFixed(2)} (뒤꿈치 바닥 ≈ 1)<br>끊긴 올 ${k.끊김}/${올수} · 털 ${k.털} · 공 ${k.공} · 떨어진 올 ${k.떨어진}<br><b>${말}</b>`;
+}
+
+function draw() { const d = +$('d').value; $('dl').textContent = `${d}일째 (${(d * 하루걸음).toLocaleString()} 걸음)`; 판(d); 실(d); }
+$('map').onclick = (e) => { const b = e.target.getBoundingClientRect(), s = 336 / b.width; 고른 = [Math.min(표.length - 1, Math.floor((e.clientY - b.top) * s)), Math.min(바늘 - 1, Math.floor((e.clientX - b.left) * s / 2))]; draw(); };
+$('d').oninput = draw;
+let 돌 = null;
+$('play').onclick = () => { if (돌) { clearInterval(돌); 돌 = null; return; } 돌 = setInterval(() => { const s = $('d'); s.value = (+s.value + 5) % 601; draw(); }, 60); };
+draw();
+</script>
+</body></html>
