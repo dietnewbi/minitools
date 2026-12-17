@@ -10,6 +10,7 @@
   <label>날 <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
   <button id="dp">▶ 날</button>
   <label>재질 <select id="mt"><option>면</option><option>나일론</option><option>폴리에스터</option><option>울</option></select></label>
+  <label><input type="checkbox" id="rd" checked> 양말 렌더</label>
 </p>
 <div class="판">
   <canvas id="v" width="740" height="470"></canvas>
@@ -83,10 +84,31 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   펜(fs.map((f, i) => 축(f, 앞폭[i])), 1.4); 펜(fs.map((f, i) => 축(f, -뒤폭[i])), 1.4); // 앞(정강뼈) · 뒤(종아리)
   if (Math.abs(Math.sin(ψ)) > 0.15) for (const sz of [1, -1]) 펜(fs.map((f) => 축(f, 0, sz * 0.045)), sz === 앞쪽 ? 1.2 : 0.5); // 옆선(돌렸을 때)
   고리(1, 0.044, 0.046, 0.8);
+  // 렌더 규칙(사용자 «신경 안쓸곳은 스케치 · 신경 쓸곳은 확실히»): 양말만 칠 · 결 · 닳음 색 — 정강이 · 신발 · 땅은 스케치 선 그대로
+  const 렌더 = document.getElementById('rd').checked, 재색 = { 면: [214, 222, 234], 나일론: [206, 214, 226], 폴리에스터: [222, 226, 232], 울: [226, 216, 200] }[document.getElementById('mt').value] || [214, 222, 234];
+  const 칠 = (pts, a) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = `rgba(${재색},${a})`; c.fill(); c.fillStyle = '#000'; };
+  if (렌더) { // 다리 쪽 양말(발목 → 크루 고무단) — 앞 · 뒤 윤곽을 이어 칠하고 골(세로 결)
+    const 띠 = [0.12, 0.2, 0.3, 0.42], 앞 = 띠.map((f) => 축(f, 0.041)), 뒤 = 띠.map((f) => 축(f, -0.053)).reverse();
+    칠([...앞, ...뒤], 0.92);
+    c.save(); c.beginPath(); [...앞, ...뒤].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.clip(); c.strokeStyle = 'rgba(60,70,90,0.22)'; c.lineWidth = 0.7;
+    for (let w = -0.05; w <= 0.04; w += 0.006) { c.beginPath(); const a = 축(0.1, w), b = 축(0.44, w); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+    c.restore(); c.strokeStyle = '#000';
+  }
   // 양말 목(크루) · 고무단 줄 · 다리 결 — 다리 둘레 고리
   for (const [f, w] of [[0.42, 1.4], [0.4, 0.6], [0.38, 0.6], [0.36, 0.6]]) 고리(f, 0.041, 0.055, w);
   for (const f of [0.3, 0.22, 0.14]) 고리(f, 0.039, 0.048, 0.35);
   // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게) — 안쪽 · 바깥쪽 옆면 둘
+  if (렌더) { // 발 쪽 양말 칠 + 닳은 자리 얇아짐(어두운 얼룩 · 날 따라 짙어짐)
+    const 발점 = 양말발.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2));
+    칠(발점, 0.9);
+    const 날0 = +document.getElementById('d').value;
+    c.save(); c.beginPath(); 발점.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.clip();
+    for (const [이름, [x, y, f, r]] of Object.entries(자리)) {
+      const [cx, cy] = W([x, y], f), d = Math.min(1, 닳음(닳는곳[이름], 날0)), R = r * S * 1.6, gr = c.createRadialGradient(cx, cy, 0, cx, cy, R);
+      gr.addColorStop(0, `rgba(90,60,40,${0.55 * d})`); gr.addColorStop(1, 'rgba(90,60,40,0)'); c.fillStyle = gr; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    }
+    c.restore(); c.fillStyle = '#000';
+  }
   for (const sz of [-앞쪽, 앞쪽]) {
     const 굵 = sz === 앞쪽 ? 1 : 0.4;
     곡(신발.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2)), 2.2 * 굵);
