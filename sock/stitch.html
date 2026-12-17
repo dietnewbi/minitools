@@ -14,9 +14,10 @@ input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-widt
   <canvas id="map" width="336" height="372"></canvas>
   <div><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
-<p><small>스트레스 = 구역 마찰 × 늘어남² × 발바닥 쪽 가중. 뒤꿈치는 발바닥 전단(0.45 · 발바닥 앞보다 작음) + 신발 뒤축 쓸림(0.55 · <b>추정</b>) 둘로 나눔. 닳음이 올 세기를 넘으면 그 올이 끊겨 털로 삐져나오고, 4가닥이 엉키면 보풀 공, 더 닳으면 공이 떨어져 나가고, 다 끊기면 구멍. 닳는 순서만 출처 확인 — 스판은 조직을 조여 마모를 늦추고(+80 %), 나일론은 보풀을 붙잡아 오래 남긴다 — TFT 고증.md 확인. 구멍 문턱 · 부위 마찰 비율 · 공 떨어짐 시점은 공개 값이 없어 <b>추정</b>. <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a> · <a href="ankle.html">발목 뒤가 늘어나는 이유</a></small></p>
+<p><small>스트레스 = 구역 마찰 × 늘어남² × 발바닥 쪽 가중. 뒤꿈치는 발바닥 전단(0.45 · 발바닥 앞보다 작음) + 신발 뒤축 쓸림(0.55 · <b>추정</b>) 둘로 나눔. 닳음이 올 세기를 넘으면 그 올이 끊겨 털로 삐져나오고, 4가닥이 엉키면 보풀 공, 더 닳으면 공이 떨어져 나가고, 다 끊기면 구멍. 닳는 순서만 출처 확인 — 스판은 조직을 조여 마모를 늦추고(+80 %), 나일론은 보풀을 붙잡아 오래 남긴다 — TFT 고증.md 확인. 구멍 문턱 · 부위 마찰 비율 · 공 떨어짐 시점은 공개 값이 없어 <b>추정</b>. <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a> · <a href="ankle.html">발목 뒤가 늘어나는 이유</a> · <a href="yarn.html">실 속 올 곡선</a><br>확대 그림(3e): 굵기 = 남은 단면 · 고리 크기 = 걸을 때 늘음 · 물결 = 임계점 넘어 늘어진 채 남음 · 겹친 두 토막 = 면이 미끄러짐 · 한쪽만 남고 늘어진 꼬리 = 면이 빠짐 · 끝이 말린 끊김 = 당겨 끊김 · 털 = 닳아 끊김. 면은 나일론보다 4배 빨리 닳음(섬유버팀 비 · 추론). 숫자는 <code>yarn.mjs</code> — 대부분 <b>추정</b>.</small></p>
 <script type="module">
-import { 줄표, 코, 코닳음, 올세기, 올수, 스트레스 } from './stitch.mjs';
+import { 줄표, 코, 코닳음, 올세기, 올수, 스트레스, 닳음배, 올섬유, 나일론몫 } from './stitch.mjs';
+import { 올 } from './yarn.mjs';
 import { 바늘 } from './design.mjs';
 import { 하루걸음 } from './wear.mjs';
 const $ = (i) => document.getElementById(i), 표 = 줄표(), map = $('map').getContext('2d'), zoom = $('zoom').getContext('2d');
@@ -34,24 +35,29 @@ function 판(d) {
 }
 
 function 실(d) {
-  const k = 코(고른[0], 고른[1], d, 표), 세기 = 올세기(고른[0], 고른[1]), W = 360, H = 300;
-  zoom.clearRect(0, 0, W, H); zoom.lineWidth = 1; zoom.strokeStyle = '#000'; zoom.fillStyle = '#000';
-  // 코 하나 = 고리 모양 길. 올마다 조금씩 비켜 그림. 끊긴 올은 끊긴 자리에서 털로 삐져나옴.
-  const 길 = (t, o) => { const a = Math.PI * (0.15 + 1.7 * t); return [180 + Math.cos(a + Math.PI / 2) * (90 + o), 160 - Math.sin(a + Math.PI / 2) * (110 + o) * 0.9]; };
-  세기.forEach((s, i) => {
-    const o = (i - 올수 / 2) * 2.4, 끊 = k.닳음 >= s, 떨 = k.닳음 >= s + 0.25;
-    zoom.beginPath(); let 펜 = false;
-    for (let t = 0; t <= 1.0001; t += 0.02) {
-      if (끊 && Math.abs(t - s) < 0.04) { 펜 = false; continue; }
-      const [x, y] = 길(t, o); 펜 ? zoom.lineTo(x, y) : zoom.moveTo(x, y); 펜 = true;
-    }
-    zoom.stroke();
-    if (끊 && !떨) { const [x, y] = 길(s, o); zoom.beginPath(); zoom.moveTo(x, y); zoom.lineTo(x + 14 * Math.cos(i), y - 14 * Math.abs(Math.sin(i * 1.7)) - 4); zoom.stroke(); }
+  const k = 코(고른[0], 고른[1], d, 표), y = 올(고른[0], 고른[1], d, 표), 세기 = 올세기(고른[0], 고른[1]), W = 360, H = 300;
+  const 배 = 닳음배(올섬유(표[고른[0]].실, 세기.length)), 닻 = 나일론몫(표[고른[0]].실);
+  zoom.clearRect(0, 0, W, H); zoom.strokeStyle = '#000'; zoom.fillStyle = '#000';
+  // 코 하나 = 고리 모양 길(걸을 때 당겨진 모양 · 늘음만큼 커짐). 올마다 조금씩 비켜 그림. 상태는 yarn.mjs 올().
+  const 길 = (t, o, 늘 = 0, 물결 = 0) => { const a = Math.PI * (0.15 + 1.7 * t), R = 1 + Math.min(늘, 0.25) * 1.2 /* 화면 크기만 — 늘음 25% 에서 1.3배로 멈춤 */, q = 물결 * Math.sin(t * 60); return [180 + Math.cos(a + Math.PI / 2) * (90 + o + q) * R, 160 - Math.sin(a + Math.PI / 2) * (110 + o + q) * 0.9 * Math.min(R, 1.25)]; };
+  const 긋기 = (o, t0, t1, 늘, 물결) => { zoom.beginPath(); for (let t = t0; t <= t1 + 1e-4; t += 0.01) { const [x, yy] = 길(t, o, 늘, 물결); t === t0 ? zoom.moveTo(x, yy) : zoom.lineTo(x, yy); } zoom.stroke(); };
+  y.올들.forEach((x, i) => {
+    const o = (i - 올수 / 2) * 2.4, s = 세기[i]; zoom.lineWidth = 0.4 + 0.8 * x.면적;
+    if (x.상태 === '닳아끊김') { // 끊긴 자리 털 · 더 닳으면 떨어져 털도 없음
+      긋기(o, 0, Math.max(0, s - 0.04), y.ε); 긋기(o, Math.min(1, s + 0.04), 1, y.ε);
+      if (y.닳음 * 배[i] < s + 0.25 * (1 + 닻)) { const [a, b] = 길(s, o, y.ε); zoom.beginPath(); zoom.moveTo(a, b); zoom.lineTo(a + 14 * Math.cos(i), b - 14 * Math.abs(Math.sin(i * 1.7)) - 4); zoom.stroke(); }
+    } else if (x.상태 === '당겨끊김') { 긋기(o, 0, 0.46); 긋기(o, 0.54, 1); for (const t of [0.46, 0.54]) { const [a, b] = 길(t, o); zoom.beginPath(); zoom.arc(a, b - 5, 5, 0, Math.PI * 1.5); zoom.stroke(); } }
+    else if (x.상태 === '빠짐') { 긋기(o, 0.55, 1); const [a, b] = 길(0.55, o); zoom.beginPath(); zoom.moveTo(a, b); zoom.quadraticCurveTo(a - 20, b + 10, a - 30 + i, b + 30); zoom.stroke(); }
+    else if (x.상태 === '미끄러짐') { 긋기(o, 0, 0.56, y.ε); 긋기(o + 3, 0.44, 1, y.ε); }
+    else 긋기(o, 0, 1, y.ε, x.상태 === '늘어짐' ? Math.min(4, 1 + x.남음 * 40) : 0);
   });
+  zoom.lineWidth = 1;
   for (let p = 0; p < k.공; p++) { zoom.beginPath(); zoom.arc(70 + p * 26, 40, 9, 0, Math.PI * 2); zoom.stroke(); zoom.beginPath(); zoom.arc(70 + p * 26, 40, 4, 0, Math.PI * 2); zoom.stroke(); }
-  if (k.구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('구멍', 155, 290); }
-  const 말 = k.구멍 ? '구멍 — 올이 다 끊김' : k.공 ? '보풀 공이 생김' : k.끊김 ? '올이 끊겨 털이 삐져나옴' : '새것';
-  $('info').innerHTML = `${k.구역} · 줄 ${k.줄 + 1} · 바늘 ${k.바늘 + 1}<br>스트레스 ${k.스트레스.toFixed(2)} (뒤꿈치 바닥 ≈ 1)<br>끊긴 올 ${k.끊김}/${올수} (실제 단면 약 120가닥 중 남은 ${k.남은실제올}) · 털 ${k.털} · 공 ${k.공} · 떨어진 올 ${k.떨어진}<br><b>${말}</b>`;
+  const 구멍 = k.구멍 || y.구멍;
+  if (구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('구멍', 155, 290); }
+  const 산 = y.올들.filter((x) => x.ε > 0), 회복 = 산.length ? Math.round((산.reduce((a, x) => a + x.회복률, 0) / 산.length) * 100) : 0;
+  const 말 = 구멍 ? (k.구멍 ? '구멍 — 올이 다 닳아 끊김' : '구멍 — 남은 올이 하중을 못 이겨 끊김') : y.빠짐 ? '면 올이 미끄러져 빠짐' : y.당겨끊김 ? '올이 당겨 끊김' : y.미끄러짐 ? '면 올이 미끄러지며 늘어남' : y.늘어짐 ? '탄성 임계점을 넘어 늘어진 채 남음' : k.공 ? '보풀 공이 생김' : k.끊김 ? '올이 끊겨 털이 삐져나옴' : '새것';
+  $('info').innerHTML = `${k.구역} · 줄 ${k.줄 + 1} · 바늘 ${k.바늘 + 1}<br>스트레스 ${k.스트레스.toFixed(2)} (뒤꿈치 바닥 ≈ 1)<br>걸을 때 실 늘음 ${(y.ε * 100).toFixed(1)}% · 놓으면 돌아오는 몫 ${회복}% · 피로 ${Math.round(y.피로 * 100)}%<br>탄성 ${y.탄성} · 늘어짐 ${y.늘어짐} · 미끄러짐 ${y.미끄러짐} · 닳아 끊김 ${y.닳아끊김} · 빠짐 ${y.빠짐} · 당겨 끊김 ${y.당겨끊김} (실제 단면 약 120가닥 중 남은 ${k.남은실제올}) · 공 ${k.공}<br><b>${말}</b>`;
 }
 
 function draw() { const d = +$('d').value; $('dl').textContent = `${d}일째 (${(d * 하루걸음).toLocaleString()} 걸음)`; 판(d); 실(d); }

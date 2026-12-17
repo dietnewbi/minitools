@@ -8,8 +8,8 @@
 // 근거 TFT trunk_sock.md §9(TFT 고증 전달 · 원문 안 열어 봄): Pass 면 세기 30 · 끊김 7% · 회복 75%(2%) 45%(5%) · 나일론 세기 45 · 끊김 25% · 스판 끊김 500% · 300% 탄성.
 //   고침: 면 E 330~790 → 600 · 나일론 E ≈ 525 · 스판 세기 7~12 → 9 · 올 세기 분포 Weibull · 젖은 면 끊김 약 2배.
 //   절벽(추정): 항복 ε · 회복 표 나머지 점 · 면 미끄럼 힘 16.5 · 빠짐 12% · 크리프 · 피로 · 걸음 부하 · Weibull 모양 12.
-import { 줄표, 올세기, 코닳음, 올수 } from './stitch.mjs';
-import { 실 } from './design.mjs';
+import { 줄표, 올세기, 코닳음, 올섬유, 닳음배 } from './stitch.mjs';
+export { 올섬유 };
 import { 구역늘어남 } from './fit.mjs';
 import { 하루걸음 } from './wear.mjs';
 
@@ -61,17 +61,6 @@ export function 곡선(이름, f = 0, n = 60, 젖음 = 0) {
   return Array.from({ length: n + 1 }, (_, i) => { const ε = (끝 * i) / n; return [ε, 응력(이름, Math.min(ε, 끝 * 0.9999), f, 1, 젖음)]; });
 }
 
-/** 줄의 실들 섞음 평균 → 올수 가닥의 섬유 이름(큰 나머지 반올림 · 섬유끼리 묶음). **순수.** */
-export function 올섬유(실이름들, N = 올수) {
-  const 합 = {};
-  for (const n of 실이름들) for (const [f, p] of Object.entries(실[n].섞음)) 합[f] = (합[f] || 0) + p / 실이름들.length;
-  const 몫 = Object.entries(합).map(([f, p]) => ({ f, x: (p / 100) * N }));
-  몫.forEach((m) => (m.n = Math.floor(m.x)));
-  let 남 = N - 몫.reduce((a, m) => a + m.n, 0);
-  [...몫].sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach((m) => { if (남 > 0) { m.n++; 남--; } });
-  return 몫.flatMap((m) => Array(m.n).fill(m.f));
-}
-
 export const 와이블모양 = 12; // CV ≈ 10%(trunk_sock 실 세기 CV 8~12%) — 모양 값 추정
 const 와이블척도 = 1 / 0.9597; // 1/Γ(1 + 1/12) — 평균 1
 /** 균등 u(0..1) → Weibull 배수(평균 1). **순수.** */
@@ -107,7 +96,8 @@ export function 올(r, c, d, 표 = 줄표(), 젖음 = 0) {
   const n = d * 하루걸음, f = 피로(n), w = 코닳음(r, c, n, 표), 세기 = 올세기(r, c), 섬 = 올섬유(줄.실, 세기.length);
   const 처음 = 세기.map((s, i) => ({ 섬유: 섬[i], k: 와이블((s - 0.04) / 0.96), 면적: 1, 살음: true }));
   const F = 부하(줄.구역) * 처음.reduce((a, x) => a + 섬유[x.섬유].T, 0);
-  const 지금 = 세기.map((s, i) => ({ ...처음[i], 면적: 1 - 0.5 * Math.min(1, w / s), 살음: w < s, 닳아끊김: w >= s })); // 닳으며 단면 반까지 얇아짐(추정)
+  const 배 = 닳음배(섬);
+  const 지금 = 세기.map((s, i) => ({ ...처음[i], 면적: 1 - 0.5 * Math.min(1, (w * 배[i]) / s), 살음: w * 배[i] < s, 닳아끊김: w * 배[i] >= s })); // 면은 4배 빨리 닳음 · 닳으며 단면 반까지 얇아짐(추정)
   const 풀이 = 다발(지금, F, f, 젖음);
   const 올들 = 풀이.올들.map((x) => {
     const 상태 = x.닳아끊김 ? '닳아끊김' : x.당겨끊김 ? (x.섬유 === '면' ? '빠짐' : '당겨끊김')

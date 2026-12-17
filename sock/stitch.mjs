@@ -4,7 +4,7 @@
 // 추론(전제: 면 32수 실 단면 올 약 100가닥 — 화면엔 24가닥만 · 올 세기 고르게 퍼짐 · 끊긴 올 4가닥이 엉키면 공 하나): 올 수 · 공 기준 · 떨어짐 문턱. 고증은 TFT.
 import { 구역, 바늘, 줄별바늘 } from './design.mjs';
 import { 구역늘어남 } from './fit.mjs';
-import { 마찰, 버팀, 구멍문턱, 하루걸음, 뒤꿈치힘 } from './wear.mjs';
+import { 마찰, 버팀, 구멍문턱, 하루걸음, 뒤꿈치힘, 섬유버팀 } from './wear.mjs';
 
 export const 올수 = 24;        // 화면용 — 실제 면 32수 단면 약 100가닥(추론)
 export const 공한개 = 4;       // 끊긴 올 몇 가닥이 엉키면 보풀 공 하나 — 추론
@@ -13,6 +13,23 @@ export const 실제올 = 120;     // Ne 30 단면 110~130 가닥 — TFT 고증.
 import { 실 } from './design.mjs';
 /** 나일론 몫 — 나일론이 보풀을 붙잡아 오래 남김(확인: Textile Res. J. 1959 «The Mechanism of Pilling» · TFT 고증.md §3). **순수.** */
 export const 나일론몫 = (실이름들) => 실이름들.reduce((a, n) => a + (실[n].섞음.나일론 || 0), 0) / (100 * 실이름들.length);
+
+/** 줄의 실들 섞음 평균 → N 가닥의 섬유 이름(큰 나머지 반올림 · 섬유끼리 묶음). **순수.** */
+export function 올섬유(실이름들, N = 올수) {
+  const 합 = {};
+  for (const n of 실이름들) for (const [f, p] of Object.entries(실[n].섞음)) 합[f] = (합[f] || 0) + p / 실이름들.length;
+  const 몫 = Object.entries(합).map(([f, p]) => ({ f, x: (p / 100) * N }));
+  몫.forEach((m) => (m.n = Math.floor(m.x)));
+  let 남 = N - 몫.reduce((a, m) => a + m.n, 0);
+  [...몫].sort((a, b) => (b.x - b.n) - (a.x - a.n)).forEach((m) => { if (남 > 0) { m.n++; 남--; } });
+  return 몫.flatMap((m) => Array(m.n).fill(m.f));
+}
+
+/** 올마다 닳는 빠르기 — 가장 질긴 섬유 = 1, 면은 섬유버팀 비로 4배. 스판은 감싼 심이라 나일론처럼 봄(추론). 구멍 날은 질긴 섬유가 정해 그대로. **순수.** */
+export function 닳음배(섬유들) {
+  const b = (f) => (섬유버팀[f] || 1), m = Math.max(...섬유들.map(b));
+  return 섬유들.map((f) => m / b(f));
+}
 const 늘표 = 구역늘어남(); // 판 그릴 때 코 6만 개마다 다시 재지 않게
 
 /** 줄마다 { 구역, 실, 바늘 수 } — 짜는 순서 그대로(0 = 고무단 맨 위). 발 끝 보강 줄은 '발바닥앞'. **순수.** */
@@ -56,14 +73,16 @@ export function 올세기(r, c) {
 }
 
 /** 닳음 w 일 때 한 코의 실 상태. 끊긴 올 → 보풀 털 → 4가닥마다 공 → 더 닳으면 공이 떨어짐 → 다 끊기면 구멍. **순수.** */
-export function 실상태(w, 세기, 닻 = 0) {
-  const 끊김 = 세기.filter((s) => w >= s).length;
-  const 떨어진 = 세기.filter((s) => w >= s + 떨어짐 * (1 + 닻)).length; // 닻 = 나일론 몫 → 공이 늦게 떨어짐
+export function 실상태(w, 세기, 닻 = 0, 배 = null) {
+  const W = (i) => w * (배 ? 배[i] : 1); // 배 = 올마다 닳는 빠르기(닳음배)
+  const 끊김 = 세기.filter((s, i) => W(i) >= s).length;
+  const 떨어진 = 세기.filter((s, i) => W(i) >= s + 떨어짐 * (1 + 닻)).length; // 닻 = 나일론 몫 → 공이 늦게 떨어짐
   const 남은털 = 끊김 - 떨어진;
   return { 닳음: w, 끊김, 털: 남은털 % 공한개, 공: Math.floor(남은털 / 공한개), 떨어진, 구멍: 끊김 === 세기.length, 남은실제올: Math.round(실제올 * (1 - 끊김 / 세기.length)) };
 }
 
 /** 날 d 에 코 하나 — 스트레스 · 실 상태. **순수.** */
 export function 코(r, c, d, 표 = 줄표()) {
-  return { 줄: r, 바늘: c, 구역: 표[r]?.구역, 스트레스: 스트레스(r, c, 표), ...실상태(코닳음(r, c, d * 하루걸음, 표), 올세기(r, c), 표[r] ? 나일론몫(표[r].실) : 0) };
+  const 세기 = 올세기(r, c), 배 = 표[r] ? 닳음배(올섬유(표[r].실, 세기.length)) : null;
+  return { 줄: r, 바늘: c, 구역: 표[r]?.구역, 스트레스: 스트레스(r, c, 표), ...실상태(코닳음(r, c, d * 하루걸음, 표), 세기, 표[r] ? 나일론몫(표[r].실) : 0, 배) };
 }
