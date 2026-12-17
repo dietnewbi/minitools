@@ -82,15 +82,26 @@ export function 하루닳음(땀양 = '보통') {
   return o;
 }
 
-/** 구역별 수명 — 날 i 의 닳음 = 새 하루닳음 ÷ (1 + 조임(i)) ÷ 세기(i). 구멍까지 날 · 세탁 조임 없을 때 날 · 곡선 [날, 닳음]. **순수.** */
-export function 수명(땀양 = '보통', 끝날 = 1500, 칸 = 50) {
+/** 구역별 수명 — 날 i 의 닳음 = 새 하루닳음 × 배 ÷ (1 + 조임(i)) ÷ 세기(i). 구멍까지 날 · 세탁 조임 없을 때 날 · 곡선 [날, 닳음]. 배 = 1 이면 이론 최대. **순수.** */
+export function 수명(땀양 = '보통', 끝날 = 1500, 칸 = 50, 배 = 1) {
   const o = {};
-  for (const [k, v] of Object.entries(하루닳음(땀양))) {
-    const 쌓임 = [0];
+  for (const [k, v0] of Object.entries(하루닳음(땀양))) {
+    const v = { ...v0, 합: v0.합 * 배 }, 쌓임 = [0];
     for (let i = 1; i <= Math.max(끝날, 3000) && 쌓임[i - 1] < 1; i++) { const w = 세탁뒤(i - 1); 쌓임.push(쌓임[i - 1] + v.합 / ((1 + w.조임) * w.세기)); }
     const 날 = 쌓임.findIndex((x) => x >= 1);
     const 읽기 = (d) => (d < 쌓임.length ? 쌓임[Math.floor(d)] : 1);
     o[k] = { 날: 날 < 0 ? Infinity : 날, 조임없이: Math.ceil(1 / v.합), 곡선: Array.from({ length: 칸 + 1 }, (_, i) => { const d = (끝날 * i) / 칸; return [d, Math.min(1, 읽기(d))]; }) };
   }
   return o;
+}
+
+/** 현실 기준 — 일상 양말 첫 구멍까지 50~70번 신음(판매사 블로그 · 측정값 아님 · 약한 확인: deadsoxy · darntough · sockclub) → 가운데 60.
+ *  사용자 12-17 «확실한 변수는 고정하고 나머지 변수는 실제데이터로 역산한다». 한 점이라 추정 상수들을 배율 하나로 묶어 맞춤(따로는 못 정함 · 추론). */
+export const 현실 = { 첫구멍: 60, 범위: [50, 70] };
+/** 가장 먼저 구멍 나는 구역이 현실 첫구멍 날에 오게 하는 배율(이분법). **순수.** */
+export function 현실배율(땀양 = '보통', 목표 = 현실.첫구멍) {
+  const 첫 = (b) => Math.min(...Object.values(수명(땀양, 10, 1, b)).map((x) => x.날));
+  let lo = 0.1, hi = 10;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; 첫(m) > 목표 ? (lo = m) : (hi = m); }
+  return hi;
 }

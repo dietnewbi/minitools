@@ -1,6 +1,6 @@
 // node life.test.mjs — 하루 사이클 · 땀 · 세탁 · 부위별 수명 척도.
 import assert from 'node:assert';
-import { 사이클, 하루닳음, 수명, 하루, 분당걸음, 땀, 구역젖음, 세탁뒤 } from './life.mjs';
+import { 사이클, 하루닳음, 수명, 하루, 분당걸음, 땀, 구역젖음, 세탁뒤, 현실, 현실배율 } from './life.mjs';
 
 const c = 사이클('보통');
 assert.deepEqual(c.map((g) => g.일), ['걷기', '쉼', '걷기', '쉼', '걷기', '쉼', '걷기', '세탁'], '원문 순서: 1h 걷기 · 쉼 · 1h · 쉼 · 30분 · 쉼 · 30분 · 세탁');
@@ -23,3 +23,8 @@ assert(사이클('보통')[7].닳.뒤꿈치 === 0, '세탁 자체는 닳음 0');
 assert(세탁뒤(5).조임 > 세탁뒤(1).조임 && 세탁뒤(30).보풀 > 세탁뒤(5).보풀 && 세탁뒤(5000).세기 >= 0.7, '조임 ↑ · 보풀 ↑ · 세기 감소 30% 안');
 for (const k of Object.keys(보)) assert(보[k].날 > 보[k].조임없이, k + ' 세탁 조임이 수명을 늘림');
 console.log('OK 보통', Object.fromEntries(Object.entries(보).map(([k, v]) => [k, v.날])), '· 많음', Object.fromEntries(Object.entries(많).map(([k, v]) => [k, v.날])), '· 하루 조각', 하루.length);
+// 역산: 땀 보통에서 맞춘 배율 하나로 첫 구멍이 현실 60번 · 땀 많음은 같은 배율로 더 짧음 · 이론 최대보다 짧음
+const 배 = 현실배율('보통'), 맞보 = 수명('보통', 10, 1, 배), 맞많 = 수명('많음', 10, 1, 배);
+const 첫 = (L) => Math.min(...Object.values(L).map((x) => x.날));
+assert(첫(맞보) === 현실.첫구멍 && 첫(맞많) < 첫(맞보) && 배 > 1, '현실 맞춤 첫 구멍 60 · 땀 많으면 더 빨리 · 이론보다 짧음');
+console.log('OK 역산 배율', 배.toFixed(2), '현실 맞춤 보통', Object.fromEntries(Object.entries(맞보).map(([k, v]) => [k, v.날])), '많음 첫 구멍', 첫(맞많));
