@@ -16,7 +16,7 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 <table id="t"></table>
 <h2>발목 뒤가 늘어난 원인 몫</h2>
 <table id="w"></table>
-<p><small>확인 = 출처 글에서 읽음 · 추론 = 적은 전제 위 계산 · <b>추정</b> = 공개 값이 없어 맞춘 숫자. 출처는 TFT <code>고증.md</code> · <code>trunk_sock.md</code>. <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a></small></p>
+<p><small>확인 = 출처 글에서 읽음 · TFT 고증 전달 = TFT 가 읽은 출처(미니앱은 원문 안 열어 봄) · 추론 = 적은 전제 위 계산 · <b>추정</b> = 공개 값이 없어 맞춘 숫자. 출처는 TFT <code>고증.md</code> · <code>trunk_sock.md</code>. <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="wear.html">구역별 헤짐</a> · <a href="fit.html">신발 속 발</a> · <a href="index.html">설계도</a></small></p>
 <script type="module">
 import { 사슬 } from './ankle.mjs';
 const $ = (i) => document.getElementById(i), g = $('c').getContext('2d');
@@ -44,9 +44,9 @@ function draw() {
     ['① 걸을 때마다 발목 뒤가 늘어남 (앞은 접힘)', '한 걸음 뒤 18% · 앞 0%', '추론 — 발목 각 약 30° × 뒤 반지름 3.5 cm'],
     ['② 신고 벗을 때 입구 뒤를 당김', '한 번 뒤 80% · 앞 40%', '<b>추정</b>'],
     ['③ 신발 뒤축에 쓸려 실이 얇아짐', `뒤꿈치 마찰 중 뒤축 몫 0.55`, '<b>추정</b> (전단 0.45 는 확인값 비례)'],
-    ['④ 반복할수록 스판이 덜 돌아옴 → 늘어난 채 남음', `뒤 ${p(s.뒤.합)} · 앞 ${p(s.앞.합)}`, '확인(방향 · PMC9570736) · 크기 <b>추정</b>'],
-    ['⑤ 뒤꿈치 주머니가 커짐', `둘레 +${p(s.주머니커짐)}`, '확인(방향 · US 3217336) · 크기 <b>추정</b>'],
-    ['⑥ 고무단이 덜 조여 내려옴 → 발–양말 접촉 감소', `조임 ${Math.round(s.고무단조임 * 100)}% (새것 100%)`, '추론(②④ 위) — 3c 벗겨짐으로 이어짐'],
+    ['④ 반복할수록 스판이 덜 돌아옴 → 늘어난 채 남음', `뒤 ${p(s.뒤.합)} · 앞 ${p(s.앞.합)}`, '방향 = TFT 고증 전달(PMC9570736 · 원문 안 열어 봄) · 크기 <b>추정</b>'],
+    ['⑤ 뒤꿈치 주머니가 커짐', `둘레 +${p(s.주머니커짐)}`, '절벽 — 여기서부터 추론(④ 위) · 크기 <b>추정</b>'],
+    ['⑥ 고무단이 덜 조여 내려옴 → 발–양말 접촉 감소', `조임 ${Math.round(s.고무단조임 * 100)}% (새것 100%)`, '방향 = TFT 고증 전달(US 3217336 · 원문 안 열어 봄) · 크기는 추론(②④ 위) — 3c 로 이어짐'],
   ].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   const 합 = s.뒤.합 || 1;
   $('w').innerHTML = [['걸음(발목 굽힘)', s.뒤.걸음], ['신고 벗기', s.뒤.신고벗기], ['뒤축 쓸림으로 얇아짐', s.뒤.닳음]]
