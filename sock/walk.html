@@ -105,8 +105,16 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   const 신점 = (pts, sz) => pts.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2));
   const 돌림 = Math.abs(Math.sin(ψ)) > 0.15;
   const 덩이 = (pts) => { const a = 신점(pts, 앞쪽); if (!돌림) return [a]; const b = 신점(pts, -앞쪽), 조각 = [b, a]; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; 조각.push([a[i], a[j], b[j], b[i]]); } return 조각; };
-  const 밑창 = [...중창, ...바닥선.slice().reverse()];
-  if (깨끗) { c.fillStyle = 'rgb(234,234,227)'; for (const q of 덩이(밑창)) { 길(q); c.fill(); } c.fillStyle = '#000'; } // 밑창은 발 밑이라 양말보다 먼저
+  // 쿠션: 닿는 세기만큼 중창이 눌림(뒤꿈치 · 발바닥앞 둘레 · 최대 5 mm 추정) — 밑(굴림 원)은 그대로
+  const 접0 = 접촉(p), 눌림 = (x) => (x < 0.03 ? (0.005 * 접0.뒤꿈치) / 최대접 * Math.exp(-((x + 0.04) ** 2) / 0.003) : (0.005 * 접0.발바닥앞) / 최대접 * Math.exp(-((x - 0.1) ** 2) / 0.003));
+  const 중창지금 = 중창.map(([x, y, f]) => [x, y - 눌림(x), f]);
+  const 밑창 = [...중창지금, ...바닥선.slice().reverse()];
+  if (깨끗) {
+    c.fillStyle = 'rgb(234,234,227)'; for (const q of 덩이(밑창)) { 길(q); c.fill(); }
+    c.save(); 길(신점(밑창, 앞쪽)); c.clip(); // 눌린 자리 그늘(세기 = 닿는 몫)
+    for (const [x, k] of [[-0.04, 접0.뒤꿈치], [0.1, 접0.발바닥앞]]) { const s = k / 최대접; if (s < 0.02) continue; const [u, v] = W([x, -0.095], x >= 0.13 ? 1 : 0, (앞쪽 * (폭(x, 0) + 0.014)) / 2), R = 0.05 * S, gr = c.createRadialGradient(u, v, 0, u, v, R); gr.addColorStop(0, `rgba(120,110,90,${0.5 * s})`); gr.addColorStop(1, 'rgba(120,110,90,0)'); c.fillStyle = gr; c.fillRect(u - R, v - R, 2 * R, 2 * R); }
+    c.restore(); c.fillStyle = '#000';
+  } // 밑창은 발 밑이라 양말보다 먼저
   // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게) — 안쪽 · 바깥쪽 옆면 둘
   if (렌더) { // 발 쪽 양말 칠 + 닳은 자리 얇아짐(어두운 얼룩 · 날 따라 짙어짐)
     const 발점 = 양말발.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2));
@@ -117,7 +125,15 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
       const [cx, cy] = W([x, y], f), d = Math.min(1, 닳음(닳는곳[이름], 날0)), R = r * S * 1.6, gr = c.createRadialGradient(cx, cy, 0, cx, cy, R);
       gr.addColorStop(0, `rgba(90,60,40,${0.55 * d})`); gr.addColorStop(1, 'rgba(90,60,40,0)'); c.fillStyle = gr; c.fillRect(cx - R, cy - R, 2 * R, 2 * R);
     }
-    c.restore(); c.fillStyle = '#000';
+    // 무지 양말 겉: 평편(저지) 코 = 발끝 쪽을 향한 작은 V(골 · 세로줄이 발 길이 방향) · 발바닥 띠 = 테리(고리) 쿠션 점
+    c.strokeStyle = 'rgba(60,70,92,0.42)'; c.lineWidth = 0.7; c.beginPath();
+    for (let x = -0.066; x < 0.2; x += 0.009) for (let y = -0.074; y < 0.058; y += 0.008) {
+      const f = x >= 0.13 ? 1 : 0, a = W([x - 0.003, y + 0.0028], f, (앞쪽 * 폭(x, f)) / 2), b = W([x, y], f, (앞쪽 * 폭(x, f)) / 2), e = W([x - 0.003, y - 0.0028], f, (앞쪽 * 폭(x, f)) / 2);
+      c.moveTo(...a); c.lineTo(...b); c.lineTo(...e);
+    }
+    c.stroke(); c.fillStyle = 'rgba(70,78,98,0.55)';
+    for (let x = -0.062; x < 0.19; x += 0.004) for (let y = -0.078; y < -0.066; y += 0.003) { const f = x >= 0.13 ? 1 : 0, [u, v] = W([x + ((y * 1000) % 2) * 0.001, y], f, (앞쪽 * 폭(x, f)) / 2); c.beginPath(); c.arc(u, v, 0.9, 0, 7); c.fill(); }
+    c.restore(); c.fillStyle = '#000'; c.strokeStyle = '#000';
   }
   // 갑피 비침: 덩이 조각을 따로 판에 불투명으로 칠한 뒤 한 번에 옅게 얹음(조각끼리 겹쳐 진해지지 않게)
   if (깨끗) {
@@ -128,7 +144,7 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   for (const sz of 돌림 && !깨끗 ? [-앞쪽, 앞쪽] : [앞쪽]) { // 렌더 켬 = 가까운 면 선만(먼 쪽은 덩이 칠로) · 끔 = 스케치 두 면
     const 가까 = sz === 앞쪽;
     곡([...신점(신발, sz), 신점(신발, sz)[0]], 가까 ? 2 : 0.5);
-    곡(신점(중창, sz), 가까 ? 0.9 : 0.4);
+    곡(신점(중창지금, sz), 가까 ? 0.9 : 0.4);
     곡(양말발.map(([x, y, f]) => W([x, y], f, (sz * 폭(x, f)) / 2)), 가까 ? 1.4 : 0.4);
   }
   for (const 줄 of 양말결) 곡(줄.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2)), 0.4);
