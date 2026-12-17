@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 실사화 · 펜 스케치(대충)</title>
+<!-- 실사화 구상 확인용 · 색 없음 · 펜 선만(사용자 «색도 필요없고 그냥 간단한 펜스케치하듯이 … 그림 그릴때 단계별로하는느김처럼»). 비율은 대충 — 수영 몸 자료 연동은 다음 단계. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}small{color:#555}</style>
+</head><body>
+<h1>실사화 — 이런 느낌 맞나? (펜 스케치)</h1>
+<p>단계를 밀면 그림 그리듯 한 겹씩 올라간다. <b id="t"></b></p>
+<p><input type="range" id="s" min="1" max="5" value="5"></p>
+<canvas id="c" width="720" height="420"></canvas>
+<p><small>1 무릎 아래 ~ 발바닥 윤곽 · 2 양말(크루 높이 · 고무단 · 뒤꿈치 주머니) · 3 운동화(밑창 · 뒤축 · 끈) · 4 트레일 위 걸음(뒤꿈치 닿음 → 발바닥 디딤 → 발끝 떼기, 반복) · 5 스트레스 하이라이트(빗금이 촘촘할수록 많이 닳음 — 숫자는 life.mjs 현실 맞춤). 비율 · 자세는 대충(추정).</small></p>
+<script type="module">
+import { 수명, 현실배율 } from './life.mjs';
+const c = document.getElementById('c').getContext('2d'), 이름 = ['', '다리 윤곽', '양말', '운동화', '트레일 위 걸음', '스트레스 하이라이트'];
+let 씨 = 1; const 흔 = () => { 씨 = (씨 * 16807) % 2147483647; return (씨 / 2147483647 - 0.5) * 1.6; }; // 펜 떨림
+function 펜(pts, w = 1.2, 겹 = 2) { for (let k = 0; k < 겹; k++) { c.lineWidth = w; c.beginPath(); pts.forEach(([x, y], i) => { const p = [x + 흔(), y + 흔()]; i ? c.lineTo(...p) : c.moveTo(...p); }); c.stroke(); } }
+// 옆에서 본 오른쪽 다리(발끝이 오른쪽). 기준: 발목 (0,0) · 단위 px. 각 = 발 기울기(디딤 단계).
+function 다리(ox, oy, 각, 단계, 닳) {
+  c.save(); c.translate(ox, oy);
+  const 발 = (x, y) => [x * Math.cos(각) - y * Math.sin(각), x * Math.sin(각) + y * Math.cos(각)];
+  const 정강 = [[-14, -170], [-22, -120], [-20, -60], [-12, -10]], 종아리 = [[22, -170], [36, -130], [26, -70], [16, -10]];
+  펜(정강); 펜(종아리); 펜([[-14, -170], [22, -170]], 0.8, 1); // 무릎 아래 자른 자리
+  const 발윤곽 = [[-12, -10], [-24, 6], [-26, 22], [-16, 30], [40, 32], [92, 30], [104, 24], [100, 14], [70, 4], [30, -4], [16, -10]].map(([x, y]) => 발(x, y));
+  if (단계 >= 1) 펜(발윤곽);
+  if (단계 >= 2) { // 양말: 다리 · 발 윤곽 바깥으로 한 겹 · 고무단 줄 · 뒤꿈치 주머니 선
+    펜([[-17, -110], [-24, -60], [-15, -8]], 2.2, 1); 펜([[27, -110], [30, -70], [19, -8]], 2.2, 1);
+    for (const y of [-110, -104, -98]) 펜([[-17 + (y + 110) * -0.1, y], [27, y]], 0.7, 1);
+    펜([[-15, -8], [-27, 6], [-29, 23], [-18, 33], [40, 35], [92, 33], [107, 25], [103, 12], [70, 1]].map(([x, y]) => 발(x, y)), 2.2, 1);
+    펜([[-6, 30], [-2, 12], [-10, -4]].map(([x, y]) => 발(x, y)), 0.7, 1); // 뒤꿈치 주머니 이음
+  }
+  if (단계 >= 3) { // 운동화: 밑창 덩어리 · 갑피 · 뒤축 · 끈
+    펜([[-34, 30], [-30, 46], [110, 46], [118, 36], [112, 26]].map(([x, y]) => 발(x, y)), 2.6, 1);
+    펜([[-34, 30], [-36, 4], [-28, -18], [-8, -22]].map(([x, y]) => 발(x, y)), 1.8, 1); // 뒤축(힐컵)
+    펜([[-8, -22], [30, -8], [80, 6], [112, 26]].map(([x, y]) => 발(x, y)), 1.8, 1);
+    for (let i = 0; i < 4; i++) { const [a, b] = 발(10 + i * 14, -12 + i * 4); 펜([[a - 4, b - 4], [a + 4, b + 4]], 0.8, 1); }
+  }
+  if (단계 >= 5 && 닳) { // 빗금 — 닳음이 클수록 촘촘(현실 맞춤 수명의 역수)
+    const 칠 = (cx, cy, r, d) => { const n = Math.round(3 + d * 14); for (let i = 0; i < n; i++) { const t = -r + (2 * r * i) / n; 펜([발(cx + t - 4, cy + 4), 발(cx + t + 4, cy - 4)], 0.6, 1); } c.beginPath(); c.lineWidth = 0.6; c.setLineDash([2, 2]); const [ex, ey] = 발(cx, cy); c.ellipse(ex, ey, r + 4, 7, 각, 0, 7); c.stroke(); c.setLineDash([]); };
+    칠(-16, 22, 10, 닳.뒤꿈치); 칠(70, 30, 14, 닳.발바닥앞); 칠(98, 22, 6, 닳.발가락); 칠(-22, 0, 6, 닳.뒤꿈치 * 0.6); // 뒤축 쓸림
+  }
+  c.restore();
+}
+function 그림() {
+  const 단계 = +document.getElementById('s').value; 씨 = 1;
+  document.getElementById('t').textContent = `${단계}. ${이름[단계]}`;
+  c.clearRect(0, 0, 720, 420); c.strokeStyle = c.fillStyle = '#000'; c.font = '12px sans-serif';
+  const L = 수명('보통', 10, 1, 현실배율('보통')), 짧 = Math.min(...Object.values(L).map((x) => x.날)), 닳 = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, 짧 / v.날]));
+  if (단계 < 4) { 다리(330, 250, 0, 단계, 닳); 펜([[150, 300], [570, 300]], 0.8, 1); return; }
+  // 트레일: 울퉁불퉁 땅 · 돌 · 세 자세(뒤꿈치 닿음 · 디딤 · 발끝 떼기) — 수영처럼 반복
+  const 땅 = Array.from({ length: 36 }, (_, i) => [20 + i * 20, 320 + 6 * Math.sin(i * 1.3) + 3 * Math.sin(i * 3.1)]); 펜(땅, 1.4, 2);
+  for (const [x, y, r] of [[120, 318, 8], [300, 322, 5], [520, 316, 9], [640, 321, 6]]) { c.beginPath(); c.lineWidth = 1; c.arc(x, y - r * 0.4, r, Math.PI, 0); c.stroke(); }
+  다리(140, 262, -0.35, Math.min(단계, 5), 단계 >= 5 ? 닳 : null); c.fillText('뒤꿈치 닿음', 95, 395);
+  다리(360, 268, 0, Math.min(단계, 5), 단계 >= 5 ? 닳 : null); c.fillText('발바닥 디딤', 320, 395);
+  다리(580, 250, 0.45, Math.min(단계, 5), 단계 >= 5 ? 닳 : null); c.fillText('발끝 떼기', 545, 395);
+  펜([[200, 40], [520, 40]], 0.8, 1); 펜([[510, 34], [520, 40], [510, 46]], 0.8, 1); c.fillText('반복 →', 250, 32);
+  if (단계 >= 5) c.fillText(`빗금 촘촘 = 많이 닳음 · 첫 구멍 발바닥앞 ${L.발바닥앞.날}일 · 뒤꿈치 ${L.뒤꿈치.날}일 · 발가락 ${L.발가락.날}일`, 150, 60);
+}
+document.getElementById('s').oninput = 그림; 그림();
+</script>
+</body></html>
