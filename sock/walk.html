@@ -9,6 +9,7 @@
   <label>주기 <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:200px"> <b id="pl"></b></label>
   <label>날 <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
   <button id="dp">▶ 날</button>
+  <label>재질 <select id="mt"><option>면</option><option>나일론</option><option>폴리에스터</option><option>울</option></select></label>
 </p>
 <div class="판">
   <canvas id="v" width="740" height="470"></canvas>
@@ -52,39 +53,49 @@ const 자리 = { 뒤꿈치: [-0.038, -0.07, 0, 0.022], 뒤축: [-0.064, -0.045, 
 // 구멍 고리는 구역마다 한 자리: 발가락 구역 = 발톱 자리(life 발톱검사 · 가장 센 코 앞끝) · 뒤꿈치 구역 = 바닥
 const 닳는곳 = { 뒤꿈치: '뒤꿈치', 뒤축: '뒤꿈치', 발: '발', 발바닥앞: '발바닥앞', 발가락: '발가락', 발톱: '발가락' };
 
-const L = 수명('보통', 400, 80, 현실배율('보통'));
+const 역배 = 현실배율('보통'); let L = 수명('보통', 400, 80, 역배); // 재질을 바꾸면 다시 셈(역산 배율은 기본 면에서 한 번)
 const 닳음 = (z, d) => { const k = L[z].곡선, i = Math.min(k.length - 2, Math.floor(d / 5)); const t = (d - k[i][0]) / (k[i + 1][0] - k[i][0]); return k[i][1] + (k[i + 1][1] - k[i][1]) * t; };
 let 최대접 = 0; for (let p = 0; p < 100; p += 0.5) 최대접 = Math.max(최대접, ...Object.values(접촉(p)));
 
-const 화면 = (w, cam) => [가운데 + (w[0] - cam) * S, 땅Y - w[1] * S];
+// 잡고 돌리기(수영처럼): 끌면 좌우 ψ · 위아래 φ 로 돎 · 두 번 누르면 옆모습. z = 발 옆 폭 방향(m).
+let ψ = 0, φ = 0;
+const 화면 = (w, cam) => { const x = w[0] - cam, y = w[1], zz = w[2] || 0, X = x * Math.cos(ψ) - zz * Math.sin(ψ), D = x * Math.sin(ψ) + zz * Math.cos(ψ); return [가운데 + X * S, 땅Y - (y * Math.cos(φ) + D * Math.sin(φ)) * S]; };
+const 폭 = (x, 발가락) => (발가락 ? 0.095 - (Math.max(0, x - 0.13) / 0.07) * 0.03 : x < -0.03 ? 0.062 : 0.062 + (Math.min(0.16, x + 0.03) / 0.16) * 0.033); // 발 폭(m · 추정)
 let 점자리 = {}; // 마지막 틀에서 부위 점의 화면 자리(누르기용)
 function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   const k = Math.floor(t), p = (t - k) * 100, z = 자세(p), 기준 = k * 보폭;
-  const cam = 보폭 * t - 0.28, W = (pt, 발가락) => { const w = 세계(pt, z, 발가락); return 화면([w[0] + 기준, w[1]], cam); };
+  const cam = 보폭 * t - 0.28, W = (pt, 발가락, zz = 0) => { const w = 세계(pt, z, 발가락); return 화면([w[0] + 기준, w[1], zz], cam); };
+  const 앞쪽 = Math.cos(ψ) >= 0 ? 1 : -1; // 보는 쪽 옆면(굵게)
   c.clearRect(0, 0, 가로, 세로); 씨 = 1;
-  // 트레일: 땅 · 자갈 · 풀(세계에 고정 · 카메라만 움직임)
-  펜([[0, 땅Y], [가로, 땅Y]], 1.4);
-  const 왼 = cam - 가운데 / S, 오 = cam + 가운데 / S;
+  // 트레일: 땅 격자 · 자갈(세계에 고정 · 카메라만 움직임)
+  const 왼 = cam - 0.9, 오 = cam + 0.9;
+  for (const zz of [-0.3, -0.15, 0, 0.15, 0.3]) 펜([화면([왼, 0, zz], cam), 화면([오, 0, zz], cam)], zz === 0 ? 1.4 : 0.5);
   for (let i = Math.floor(왼 / 0.23); i <= 오 / 0.23; i++) {
-    const x = 가운데 + (i * 0.23 - cam) * S, r = 3 + (((i * 7919) % 5) + 5) % 5, y = 땅Y + 8 + (((i * 104729) % 9) + 9) % 9;
-    c.beginPath(); c.lineWidth = 1; c.ellipse(x, y, r * 1.6, r, 0, 0, 7); c.stroke();
-    if (((i % 3) + 3) % 3 === 0) { c.beginPath(); c.moveTo(x + 14, 땅Y); c.lineTo(x + 11, 땅Y - 7); c.moveTo(x + 16, 땅Y); c.lineTo(x + 18, 땅Y - 6); c.stroke(); }
+    펜([화면([i * 0.23, 0, -0.3], cam), 화면([i * 0.23, 0, 0.3], cam)], 0.4);
+    const r = 0.006 + ((((i * 7919) % 5) + 5) % 5) * 0.002, zz = (((((i * 31) % 5) + 5) % 5) - 2) * 0.11, [x, y] = 화면([i * 0.23 + 0.1, 0, zz], cam);
+    c.beginPath(); c.lineWidth = 1; c.ellipse(x, y - 2, r * S * 1.4, Math.max(1, r * S * (0.5 + 0.5 * Math.abs(Math.sin(φ)))), 0, 0, 7); c.stroke();
   }
-  // 정강이(무릎 아래 · 무릎에서 자름): 발목 → 무릎 축 좌우로 폭
+  // 정강이(무릎 아래 · 무릎에서 자름): 발목 → 무릎 축 둘레로 폭 · 고리
   const A = [z.발목[0] + 기준, z.발목[1]], K = [z.무릎[0] + 기준, z.무릎[1]], ax = [K[0] - A[0], K[1] - A[1]], n = [-ax[1] / Math.hypot(...ax), ax[0] / Math.hypot(...ax)];
-  const 축 = (f, w) => 화면([A[0] + ax[0] * f + n[0] * w, A[1] + ax[1] * f + n[1] * w], cam);
-  펜([0.12, 0.3, 0.55, 0.8, 1].map((f, i) => 축(f, [0.036, 0.038, 0.042, 0.045, 0.044][i])), 1.4); // 앞(정강뼈)
-  펜([0.12, 0.3, 0.55, 0.8, 1].map((f, i) => 축(f, -[0.04, 0.05, 0.06, 0.056, 0.046][i])), 1.4); // 뒤(종아리)
-  펜([축(1, 0.044), 축(1, -0.046)], 0.8);
-  // 양말 목(크루) · 고무단 줄
-  for (const [f, w] of [[0.42, 1.4], [0.4, 0.7], [0.38, 0.7], [0.36, 0.7]]) 펜([축(f, 0.041), 축(f, -0.055)], w);
-  for (const f of [0.3, 0.22, 0.14]) 곡([축(f, 0.04), 축(f, -0.005), 축(f, -0.05)], 0.4); // 양말 다리 결
-  // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게)
-  곡(양말발.map(([x, y, f]) => W([x, y], f)), 1.6);
-  for (const 줄 of 양말결) 곡(줄.map(([x, y, f]) => W([x, y], f)), 0.4);
-  곡(주머니.map(([x, y]) => W([x, y])), 0.8); 곡(발가락이음.map(([x, y, f]) => W([x, y], f)), 0.8);
-  곡(신발.map(([x, y, f]) => W([x, y], f)), 2.2);
-  곡(중창.map(([x, y, f]) => W([x, y], f)), 1);
+  const 축 = (f, w, zz = 0) => 화면([A[0] + ax[0] * f + n[0] * w, A[1] + ax[1] * f + n[1] * w, zz], cam);
+  const 고리 = (f, 앞r, 뒤r, w) => 곡(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 2 * Math.PI, r = Math.cos(a) >= 0 ? 앞r : 뒤r; return 축(f, r * Math.cos(a), 0.045 * Math.sin(a)); }), w);
+  const 앞폭 = [0.036, 0.038, 0.042, 0.045, 0.044], 뒤폭 = [0.04, 0.05, 0.06, 0.056, 0.046], fs = [0.12, 0.3, 0.55, 0.8, 1];
+  펜(fs.map((f, i) => 축(f, 앞폭[i])), 1.4); 펜(fs.map((f, i) => 축(f, -뒤폭[i])), 1.4); // 앞(정강뼈) · 뒤(종아리)
+  if (Math.abs(Math.sin(ψ)) > 0.15) for (const sz of [1, -1]) 펜(fs.map((f) => 축(f, 0, sz * 0.045)), sz === 앞쪽 ? 1.2 : 0.5); // 옆선(돌렸을 때)
+  고리(1, 0.044, 0.046, 0.8);
+  // 양말 목(크루) · 고무단 줄 · 다리 결 — 다리 둘레 고리
+  for (const [f, w] of [[0.42, 1.4], [0.4, 0.6], [0.38, 0.6], [0.36, 0.6]]) 고리(f, 0.041, 0.055, w);
+  for (const f of [0.3, 0.22, 0.14]) 고리(f, 0.039, 0.048, 0.35);
+  // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게) — 안쪽 · 바깥쪽 옆면 둘
+  for (const sz of [-앞쪽, 앞쪽]) {
+    const 굵 = sz === 앞쪽 ? 1 : 0.4;
+    곡(신발.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2)), 2.2 * 굵);
+    곡(중창.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2)), 1 * 굵);
+    곡(양말발.map(([x, y, f]) => W([x, y], f, (sz * 폭(x, f)) / 2)), 1.6 * 굵);
+  }
+  for (const [x, y, f] of [신발[3], 신발[신발.length - 6], 신발[신발.length - 3]]) 펜([W([x, y], f, (폭(x, f) + 0.014) / 2), W([x, y], f, -(폭(x, f) + 0.014) / 2)], 0.6); // 뒤꿈치 · 앞코 · 발등 가로선
+  for (const 줄 of 양말결) 곡(줄.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2)), 0.4);
+  곡(주머니.map(([x, y]) => W([x, y], 0, (앞쪽 * 폭(x, 0)) / 2)), 0.8); 곡(발가락이음.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2)), 0.8);
   // 하이라이트: 빗금 = 닳은 몫 · 검은 점 = 지금 닿는 세기
   const 날 = +document.getElementById('d').value, 접 = 접촉(p);
   for (const [이름, [x, y, f, r]] of Object.entries(자리)) {
@@ -145,12 +156,18 @@ function 올판() {
   let lo = 0, hi = 6000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (코닳음(고른코[0], 고른코[1], m * 하루걸음, 표) < 몫) lo = m; else hi = m; }
   document.getElementById('info').innerHTML = 올그림(zoom, 표, 고른코, Math.round(몫 <= 0 ? 0 : hi));
 }
-V.onclick = (e) => {
+function 누름(e) {
   const b = V.getBoundingClientRect(), x = ((e.clientX - b.left) * 가로) / b.width, y = ((e.clientY - b.top) * 세로) / b.height;
   let 가까운 = null, 거 = Infinity;
   for (const [이름, [cx, cy, R]] of Object.entries(점자리)) { const d = Math.hypot(x - cx, y - cy); if (d < R + 14 && d < 거) { 거 = d; 가까운 = 이름; } }
   if (가까운) { 고른부위 = 가까운; 고른코 = 대표코(가까운); 올판(); }
-};
+}
+let 끌기 = null;
+V.onpointerdown = (e) => { 끌기 = { x: e.clientX, y: e.clientY, ψ, φ, 움직임: false }; V.setPointerCapture(e.pointerId); };
+V.onpointermove = (e) => { if (!끌기) return; const dx = e.clientX - 끌기.x, dy = e.clientY - 끌기.y; if (Math.hypot(dx, dy) > 4) 끌기.움직임 = true; ψ = 끌기.ψ + dx * 0.01; φ = Math.max(-0.2, Math.min(1.3, 끌기.φ + dy * 0.01)); };
+V.onpointerup = (e) => { if (끌기 && !끌기.움직임) 누름(e); 끌기 = null; };
+V.ondblclick = () => { ψ = 0; φ = 0; };
+V.style.cursor = 'grab';
 
 let t = 0, 돌기 = true, 앞시각 = performance.now();
 const 주기초 = 1.2; // 1배 = 분당 100걸음 → 한 주기(두 걸음) 1.2초
@@ -164,6 +181,7 @@ document.getElementById('go').onclick = (e) => { 돌기 = !돌기; e.target.text
 document.getElementById('ph').oninput = (e) => { 돌기 = false; document.getElementById('go').textContent = '걷기'; t = Math.floor(t) + +e.target.value / 100; };
 const 날글 = () => { document.getElementById('dl').textContent = document.getElementById('d').value + '일째'; 올판(); };
 document.getElementById('d').oninput = 날글; 날글();
+document.getElementById('mt').onchange = (e) => { L = 수명('보통', 400, 80, 역배, undefined, e.target.value); 날글(); };
 let 날돌 = null;
 document.getElementById('dp').onclick = (e) => {
   if (날돌) { clearInterval(날돌); 날돌 = null; e.target.textContent = '▶ 날'; return; }
