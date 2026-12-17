@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One cotton T-shirt through wash, spin and drying</title>
+<!-- 사용자 «시뮬레이션 창을 크게» · 렌더 규칙: 면티만 칠함 · 통 · 옷걸이는 스케치 선. 천 = cloth.mjs(holocloth MIT 꼴). -->
+<style>body{margin:12px;font-family:sans-serif;color:#000;background:#fff}button{margin-right:6px}#cv{border:1px solid #ccc;max-width:100%}small{color:#555}</style>
+</head><body>
+<p><button data-s="세탁">Wash</button><button data-s="탈수">Spin</button><button data-s="널기">Hang to dry</button>
+<b id="r"></b></p>
+<canvas id="cv" width="900" height="760"></canvas>
+<p id="d"></p>
+<p><small>Typical settings: top-loading washer · Normal course · Medium spin · 100% cotton T-shirt. The neck band colour shows how far it is stretched (white = rest, red = most). Stretch % is for comparing scenes, not a lab value. Force directions: <a href="index.html">wash table</a>.</small></p>
+<script type="module">
+import { 천, 걸음, 립늘음, 장면 } from './cloth.mjs';
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 420, OX = 240, OY = 130;
+const X = (x) => OX + x * S, Y = (y) => OY + y * S;
+let 이름 = '널기', c, t = 0, 최대 = 0;
+function 시작(n) {
+  이름 = n; c = 천(); 장면[n].준비(c); t = 0; 최대 = 0;
+  document.getElementById('d').textContent = 장면[n].en;
+}
+function 스케치() {
+  g.strokeStyle = '#555'; g.lineWidth = 1.2; g.setLineDash([]);
+  g.beginPath();
+  if (이름 === '널기') { // 옷걸이 — 스케치 선
+    g.moveTo(X(0.18), Y(0.15)); g.quadraticCurveTo(X(0.5), Y(-0.02), X(0.82), Y(0.15)); g.moveTo(X(0.5), Y(0.03)); g.lineTo(X(0.5), Y(-0.12)); g.arc(X(0.53), Y(-0.12), 0.03 * S, Math.PI, 0);
+  } else { // 통 — 스케치 선
+    const b = 장면.세탁.벽; g.rect(X(b[0]), Y(b[1]), (b[2] - b[0]) * S, (b[3] - b[1]) * S);
+    if (이름 === '세탁') { g.moveTo(X(0.2), Y(1.28)); g.lineTo(X(0.8), Y(1.28)); }
+  }
+  g.stroke();
+}
+function 칠() {
+  const p = c.p;
+  g.fillStyle = 'rgba(214,222,234,0.95)'; g.strokeStyle = 'rgba(120,130,150,0.5)'; g.lineWidth = 1;
+  for (const q of c.칸) { // 천 칠 — 격자 네모
+    g.beginPath(); g.moveTo(X(p[2 * q[0]]), Y(p[2 * q[0] + 1]));
+    for (let k = 1; k < 4; k++) g.lineTo(X(p[2 * q[k]]), Y(p[2 * q[k] + 1]));
+    g.closePath(); g.fill();
+  }
+  for (let s = 0; s < c.a.length; s++) { // 짜임 결
+    if (c.배[s] !== 1) continue;
+    const i = c.a[s], j = c.b[s];
+    g.beginPath(); g.moveTo(X(p[2 * i]), Y(p[2 * i + 1])); g.lineTo(X(p[2 * j]), Y(p[2 * j + 1])); g.stroke();
+  }
+  g.lineWidth = 4; // 목 립 — 늘음 색
+  for (const k of c.립) {
+    const i = c.a[k], j = c.b[k], e = Math.hypot(p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]) / c.쉼[k] - 1, a = Math.max(0, Math.min(1, e / 0.12));
+    g.strokeStyle = `rgb(${200 + 55 * a},${200 - 170 * a},${200 - 170 * a})`;
+    g.beginPath(); g.moveTo(X(p[2 * i]), Y(p[2 * i + 1])); g.lineTo(X(p[2 * j]), Y(p[2 * j + 1])); g.stroke();
+  }
+  g.lineWidth = 1;
+}
+function 돌기() {
+  for (let k = 0; k < 2; k++) { 걸음(c, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null }); t++; }
+  const e = 립늘음(c); 최대 = Math.max(최대, e);
+  g.clearRect(0, 0, cv.width, cv.height); 스케치(); 칠();
+  document.getElementById('r').textContent = `Neck band stretch: ${(e * 100).toFixed(1)}% now · ${(최대 * 100).toFixed(1)}% peak`;
+  requestAnimationFrame(돌기);
+}
+for (const b of document.querySelectorAll('button')) b.onclick = () => 시작(b.dataset.s);
+시작('널기'); 돌기();
+</script>
+</body></html>
