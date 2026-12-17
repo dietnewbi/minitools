@@ -17,9 +17,14 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p>Spin force: <b id="g"></b></p>
 <p><input type="range" id="n" min="0" max="200" value="50"><br><b id="nl"></b></p>
 <table id="t"></table>
+<h2>Forces on one cotton T-shirt in one wash</h2>
+<p><small>Load on the neck and shoulder line. Values marked «est.» have no public source yet (trunk_wash.md §10).</small></p>
+<table id="f"></table>
 <p><small>Wear = mechanical action ((pulsator rpm/150)² × √(spin g / 740 rpm baseline) × dryer tumbling) ÷ fibre toughness. Elastic = how well elastane or silicone springs back (weakened by water and dryer heat). Length = stretch from lost elasticity − cotton shrinking over the first washes. Spin g (ω²r), tub radius 0.25 m, pulsator rpm and sebum left are sourced [C]; the size of wear is an estimate — source table trunk_wash.md. Sock blend = the <a href="../sock/index.html">sock design</a> body yarn.</small></p>
 <script type="module">
 import { 옷, 빨래, 탈수g } from './wash.mjs';
+import { 단계 } from './tshirt.mjs';
+const 단계EN = { 세탁: 'Wash', 헹굼: 'Rinse', 탈수: 'Spin', 널기: 'Hanging to dry' };
 const $ = (i) => document.getElementById(i);
 const 이름 = { '면 티': 'Cotton T-shirt', 양말: 'Sock', 수영복: 'Swimsuit', 수모: 'Swim cap' };
 const 말 = (v) => (v >= 1 ? 'Hole · unwearable' : v > 0.6 ? 'Thin · heavy pilling' : v > 0.3 ? 'Pilling' : v > 0.1 ? 'Slightly worn' : 'Like new');
@@ -31,6 +36,7 @@ function draw() {
     const r = 빨래(o, s, n);
     return `<tr><td>${이름[k] || k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
   }).join('');
+  $('f').innerHTML = '<tr><th>Step</th><th>Load (N)</th><th>Minutes</th><th>How</th></tr>' + 단계(s.rpm).map((x) => `<tr><td>${단계EN[x.이름]}</td><td>${x.하중.toFixed(1)} est.</td><td>${x.분} est.</td><td>${x.근거}</td></tr>`).join('');
 }
 for (const id of ['온도', '코스', 'rpm', '건조', 'n']) $(id).oninput = draw;
 draw();
