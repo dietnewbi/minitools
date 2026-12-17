@@ -23,7 +23,7 @@ export function 올그림(zoom, 표, 고른, d) {
   zoom.lineWidth = 1;
   for (let p = 0; p < k.공; p++) { zoom.beginPath(); zoom.arc(70 + p * 26, 40, 9, 0, Math.PI * 2); zoom.stroke(); zoom.beginPath(); zoom.arc(70 + p * 26, 40, 4, 0, Math.PI * 2); zoom.stroke(); }
   const 구멍 = k.구멍 || y.구멍;
-  if (구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('구멍', 155, 290); }
+  if (구멍) { zoom.font = 'bold 22px sans-serif'; zoom.fillText('Hole', 155, 290); }
   const 산 = y.올들.filter((x) => x.ε > 0), 회복 = 산.length ? Math.round((산.reduce((a, x) => a + x.회복률, 0) / 산.length) * 100) : 0;
   const 말 = 구멍 ? (k.구멍 ? 'Hole: every fibre worn through' : 'Hole: the fibres left snap under load') : y.빠짐 ? 'Cotton fibres slip out' : y.당겨끊김 ? 'Fibres snap under pull' : y.미끄러짐 ? 'Cotton fibres slip and stretch' : y.늘어짐 ? 'Stretched past its limit, stays loose' : k.공 ? 'A pill forms' : k.끊김 ? 'Broken fibres stick out' : 'Like new';
   const 구EN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe' };
