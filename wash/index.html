@@ -20,10 +20,14 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <h2>Forces on one cotton T-shirt in one wash</h2>
 <p><small>Load on the neck and shoulder line. Values marked «est.» have no public source yet (trunk_wash.md §10).</small></p>
 <table id="f"></table>
+<h2>Three questions</h2>
+<p><b>Why does the neck stretch?</b> Wet cotton is not weaker: it is about 7% stronger and 12% stretchier than dry [sourced]. The pull comes while it is wet: in this model about half of the stretch happens in the wash, a third in the rinse, a fifth in the spin (wet-cotton creep, est.). Hanging adds almost no stretch, but it is where the length gets locked in: a shirt hung wet "cannot shrink freely" and dries at the stretched length (Mikučionienė 2009) [sourced]. The neck rib is the narrowest band carrying that load, so it gives first [reasoning].</p>
+<p><b>Does detergent really work?</b> Yes, partly. One wash takes body oil (sebum) from 27.4 to 17.0 mg/g, so about 62% is still there, and protein from 3.3 to 0.9 mg/g [sourced]. It removes most of the protein but less than half the oil; the rest builds up over washes [reasoning].</p>
+<p><b>Why does the shirt always come out in the same pose (one sleeve up, the other side down)?</b> In the spin the tub turns at about 150 × gravity and presses the shirt flat against the wall. As the tub speeds up, the shirt lags behind and slides sideways, while the water drains downward and drags the wet parts down. Sideways plus down makes a diagonal, the same every time [reasoning; no measurement found].</p>
 <p><small>Wear = mechanical action ((pulsator rpm/150)² × √(spin g / 740 rpm baseline) × dryer tumbling) ÷ fibre toughness. Elastic = how well elastane or silicone springs back (weakened by water and dryer heat). Length = stretch from lost elasticity − cotton shrinking over the first washes. Spin g (ω²r), tub radius 0.25 m, pulsator rpm and sebum left are sourced [C]; the size of wear is an estimate — source table trunk_wash.md. Sock blend = the <a href="../sock/index.html">sock design</a> body yarn.</small></p>
 <script type="module">
 import { 옷, 빨래, 탈수g } from './wash.mjs';
-import { 단계 } from './tshirt.mjs';
+import { 단계, 목몫 } from './tshirt.mjs';
 const 단계EN = { 세탁: 'Wash', 헹굼: 'Rinse', 탈수: 'Spin', 널기: 'Hanging to dry' };
 const $ = (i) => document.getElementById(i);
 const 이름 = { '면 티': 'Cotton T-shirt', 양말: 'Sock', 수영복: 'Swimsuit', 수모: 'Swim cap' };
@@ -36,7 +40,8 @@ function draw() {
     const r = 빨래(o, s, n);
     return `<tr><td>${이름[k] || k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
   }).join('');
-  $('f').innerHTML = '<tr><th>Step</th><th>Load (N)</th><th>Minutes</th><th>How</th></tr>' + 단계(s.rpm).map((x) => `<tr><td>${단계EN[x.이름]}</td><td>${x.하중.toFixed(1)} est.</td><td>${x.분} est.</td><td>${x.근거}</td></tr>`).join('');
+  const 몫 = 목몫(s.rpm);
+  $('f').innerHTML = '<tr><th>Step</th><th>Load (N)</th><th>Minutes</th><th>Share of neck stretch</th><th>How</th></tr>' + 단계(s.rpm).map((x, i) => `<tr><td>${단계EN[x.이름]}</td><td>${x.하중.toFixed(1)} est.</td><td>${x.분} est.</td><td>${Math.round(몫[i].몫 * 100)}%${몫[i].굳힘 ? ' · sets the length' : ''}</td><td>${x.근거}</td></tr>`).join('');
 }
 for (const id of ['온도', '코스', 'rpm', '건조', 'n']) $(id).oninput = draw;
 draw();

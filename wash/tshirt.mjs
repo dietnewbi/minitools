@@ -33,3 +33,11 @@ export function 단계(rpm = 740) {
     { 이름: '널기', 하중: 널기, 분: 360, 근거: 'wet weight 1.6× dry, on the shoulders' },
   ];
 }
+
+/** 목 늘어남 몫 — 젖은 면 크리프(Findley 멱법칙 ε ∝ σ · tⁿ, n 추정 0.25 [G]). 단계별 하중 × 분ⁿ 를 합 1 로.
+ *  늘어남(젖은 채 당겨짐)과 굳음(마르면서 그 길이로 고정)은 다르다: 널기는 늘이는 몫은 작아도 굳히는 단계 — Mikučionienė 2009 «널면 줄어들지 못함» [C]. */
+export const 크리프n = 0.25;
+export function 목몫(rpm = 740) {
+  const s = 단계(rpm), w = s.map((x) => x.하중 * x.분 ** 크리프n), 합 = w.reduce((a, b) => a + b, 0);
+  return s.map((x, i) => ({ 이름: x.이름, 몫: w[i] / 합, 굳힘: x.이름 === '널기' }));
+}
