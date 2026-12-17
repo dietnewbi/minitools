@@ -16,9 +16,11 @@ table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px
 <h2>전체 수명 — 부위별 닳음 곡선</h2>
 <canvas id="g" width="560" height="300"></canvas>
 <table id="L"></table>
-<p><small>세탁 디폴트: <span id="w"></span>. 근거 — 발 땀: 배낭 오르막 걷기 212~416 g/m²/h(blister-prevention.com 2차 자료 · 원문 안 열어 봄) → 한 발 13~25 g/h(추론). 젖은 마찰 ×1.5~7(TFT trunk_sock §3 · TFT 고증 전달). <b>추정</b>: 땀 보통 8 · 많음 25 g/h · 쉼 길이 1시간 · 분당 100걸음 · 쉼 땀 0.3 · 신발 속 마름 3 g/h · 젖음 1 = 25 g · 젖은 마찰 ×2 · 세탁 한 번 = 2,000 걸음어치 · 쿠팡 1위 세제 이름은 못 찾음. 닳음 꼴 · 구멍 문턱은 <a href="wear.html">구역별 헤짐</a>과 같음. <a href="stitch.html">코 하나</a> · <a href="yarn.html">실 속 올</a></small></p>
+<h2>세탁할수록 — 조임 · 보풀 · 세기</h2>
+<table id="W"></table>
+<p><small>세탁 디폴트: <span id="w"></span>. 세탁은 닳음이 아니라 조직을 조여 닳음을 늦추고(처음 몇 번), 겉에 보풀을 늘리고, 세기를 조금 줄인다. 근거(TFT trunk_sock §10 · TFT 고증 전달 · 원문 안 열어 봄): 신발 속 한 발 땀 10.3±3.6 g/h · 남성 2배 넘음 → 보통 15 · 많음 30(운동 최대) · 땀 70% 발등 30% 발바닥 · 젖은 마찰 ×2 · 양말 물 25 g 크기 · 면 립 니트 세탁 반복에도 인장강도 유지 · 전처리로 면 양말 마모 저항 최대 +56% · 산업 세탁 세기 감소 허용 30% · 통돌이 = 펄세이터형 · 세제 = 회사 발표 쿠팡 전월 1위(약한 확인). <b>추정</b>: 쉼 길이 1시간 · 분당 100걸음 · 쉼 땀 0.3 · 신발 속 마름 3 g/h · 구역별 젖는 몫(바닥 0.6 · 발 1 · 다리 0.4) · 조임 최대 30% · 세기 회당 0.05% · 보풀 빠르기. 닳음 꼴 · 구멍 문턱은 <a href="wear.html">구역별 헤짐</a>과 같음. <a href="stitch.html">코 하나</a> · <a href="yarn.html">실 속 올</a></small></p>
 <script type="module">
-import { 사이클, 하루닳음, 수명, 세탁 } from './life.mjs';
+import { 사이클, 하루닳음, 수명, 세탁, 세탁뒤 } from './life.mjs';
 const $ = (i) => document.getElementById(i), P = (v) => (v * 100).toFixed(2) + '%';
 $('w').textContent = Object.values(세탁).filter((v) => typeof v === 'string').join(' · ');
 function 선(c, pts, w = 1, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
@@ -30,12 +32,13 @@ function draw() {
   const 구 = Object.keys(cy[0].닳);
   $('t').innerHTML = '<tr><th>조각</th><th>시각</th><th>걸음</th><th>젖음</th>' + 구.map((k) => `<th>${k}</th>`).join('') + '</tr>' + cy.map((g) => `<tr><td>${g.일}</td><td>${g.시작분}–${g.끝분}분</td><td>${g.걸음.toLocaleString()}</td><td>${g.젖음.map((v) => v.toFixed(2)).join('→')}</td>${구.map((k) => `<td>${g.닳[k] ? P(g.닳[k]) : '–'}</td>`).join('')}</tr>`).join('')
     + `<tr><th>하루 합</th><td></td><td>${cy.reduce((a, g) => a + g.걸음, 0).toLocaleString()}</td><td></td>${구.map((k) => `<th>${P(cy.reduce((a, g) => a + g.닳[k], 0))}</th>`).join('')}</tr>`;
-  const 끝날 = 300, L = 수명(s, 끝날, 150), h = 하루닳음(s), gx = (d) => 40 + (d / 끝날) * 500, gy = (v) => 270 - v * 240;
+  const 끝날 = 700, L = 수명(s, 끝날, 350), h = 하루닳음(s), gx = (d) => 40 + (d / 끝날) * 500, gy = (v) => 270 - v * 240;
   const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 300); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
-  선(g, [[40, 20], [40, 270], [550, 270]]); for (const d of [0, 100, 200, 300]) g.fillText(d + '일', gx(d) - 8, 286); g.fillText('구멍', 6, 34);
+  선(g, [[40, 20], [40, 270], [550, 270]]); for (const d of [0, 100, 200, 300, 400, 500, 600, 700]) g.fillText(d + '일', gx(d) - 8, 286); g.fillText('구멍', 6, 34);
   const 대시 = [[], [6, 3], [2, 2], [8, 2, 2, 2], [1, 4], [10, 4]];
   Object.entries(L).forEach(([k, v], i) => { 선(g, v.곡선.filter(([d]) => d <= 끝날).map(([d, w]) => [gx(d), gy(w)]), 1.5, 대시[i]); const lx = 430, ly = 200 + i * 12; 선(g, [[lx, ly - 4], [lx + 30, ly - 4]], 1.5, 대시[i]); g.fillText(`${k} ${v.날}일`, lx + 35, ly); });
-  $('L').innerHTML = '<tr><th>부위</th><th>구멍까지</th><th>마른 걷기</th><th>땀으로 더함</th><th>세탁</th></tr>' + Object.entries(L).map(([k, v]) => `<tr><td>${k}</td><td><b>${v.날}일</b> (${v.날} 사이클)</td><td>${Math.round(h[k].걷기 * 100)}%</td><td>${Math.round(h[k].땀 * 100)}%</td><td>${Math.round(h[k].세탁 * 100)}%</td></tr>`).join('');
+  $('L').innerHTML = '<tr><th>부위</th><th>구멍까지</th><th>세탁 조임 없으면</th><th>마른 걷기</th><th>땀으로 더함</th></tr>' + Object.entries(L).map(([k, v]) => `<tr><td>${k}</td><td><b>${v.날}일</b> (${v.날} 사이클)</td><td>${v.조임없이}일</td><td>${Math.round(h[k].걷기 * 100)}%</td><td>${Math.round(h[k].땀 * 100)}%</td></tr>`).join('');
+  $('W').innerHTML = '<tr><th>세탁 횟수</th><th>조임(닳음 늦춤)</th><th>보풀</th><th>남은 세기</th></tr>' + [0, 1, 5, 30, 100, 300].map((n) => { const w = 세탁뒤(n); return `<tr><td>${n}</td><td>+${Math.round(w.조임 * 100)}%</td><td>${Math.round(w.보풀 * 100)}%</td><td>${(w.세기 * 100).toFixed(1)}%</td></tr>`; }).join('');
 }
 $('s').onchange = draw; draw();
 </script>
