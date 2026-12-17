@@ -13,9 +13,13 @@ input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-widt
 <p><small>단계는 TFT trunk_sketch 틀(배치 · 윤곽 · 관계 · 디테일): 1 무릎 아래 ~ 발바닥 윤곽 · 2 양말(크루 높이 · 고무단 · 뒤꿈치 주머니) + 운동화(밑창 · 뒤축 · 끈) · 3 트레일 위 걸음(뒤꿈치 닿음 → 발바닥 디딤 → 발끝 떼기, 반복) · 4 스트레스 하이라이트(빗금이 촘촘할수록 많이 닳음 — 숫자는 life.mjs 현실 맞춤). 비율 · 자세는 대충(추정).</small></p>
 <script type="module">
 import { 수명, 현실배율 } from './life.mjs';
+import rough from './vendor/rough.esm.js';
+import { 발가락힘, 마찰 } from './wear.mjs';
 const c = document.getElementById('c').getContext('2d'), 이름 = ['', '배치 — 다리 윤곽', '윤곽 — 양말 · 운동화', '관계 — 트레일 위 걸음', '디테일 — 스트레스 하이라이트'], 안쪽 = [0, 1, 3, 4, 5] /* TFT trunk_sketch 4단계 → 그리기 겹 */;
-let 씨 = 1; const 흔 = () => { 씨 = (씨 * 16807) % 2147483647; return (씨 / 2147483647 - 0.5) * 1.6; }; // 펜 떨림
-function 펜(pts, w = 1.2, 겹 = 2) { for (let k = 0; k < 겹; k++) { c.lineWidth = w; c.beginPath(); pts.forEach(([x, y], i) => { const p = [x + 흔(), y + 흔()]; i ? c.lineTo(...p) : c.moveTo(...p); }); c.stroke(); } }
+// 펜 선 = rough.js 한 겹(MIT · vendor/rough.esm.js 4.6.6 · TFT trunk_sketch). 씨앗을 획마다 정해 다시 그려도 같은 선.
+const rc = rough.canvas(document.getElementById('c'));
+let 씨 = 1;
+function 펜(pts, w = 1.2) { rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 1.1, bowing: 1.2, seed: 씨++ }); }
 // 옆에서 본 오른쪽 다리(발끝이 오른쪽). 기준: 발목 (0,0) · 단위 px. 각 = 발 기울기(디딤 단계).
 function 다리(ox, oy, 각, 단계, 닳) {
   c.save(); c.translate(ox, oy);
@@ -38,7 +42,8 @@ function 다리(ox, oy, 각, 단계, 닳) {
   }
   if (단계 >= 5 && 닳) { // 빗금 — 닳음이 클수록 촘촘(현실 맞춤 수명의 역수)
     const 칠 = (cx, cy, r, d) => { const n = Math.round(3 + d * 14); for (let i = 0; i < n; i++) { const t = -r + (2 * r * i) / n; 펜([발(cx + t - 4, cy + 4), 발(cx + t + 4, cy - 4)], 0.6, 1); } c.beginPath(); c.lineWidth = 0.6; c.setLineDash([2, 2]); const [ex, ey] = 발(cx, cy); c.ellipse(ex, ey, r + 4, 7, 각, 0, 7); c.stroke(); c.setLineDash([]); };
-    칠(-16, 22, 10, 닳.뒤꿈치); 칠(70, 30, 14, 닳.발바닥앞); 칠(98, 22, 6, 닳.발가락); 칠(-22, 0, 6, 닳.뒤꿈치 * 0.6); // 뒤축 쓸림
+    칠(-16, 22, 10, 닳.뒤꿈치); 칠(70, 30, 14, 닳.발바닥앞); 칠(98, 22, 6, 닳.발가락 * 발가락힘.신발 / 마찰.발가락); 칠(-22, 0, 6, 닳.뒤꿈치 * 0.6); // 뒤축 쓸림
+    칠(96, 12, 7, 닳.발가락 * 발가락힘.발톱 / 마찰.발가락 * 2); const [nx, ny] = 발(96, 4); c.font = '10px sans-serif'; c.fillText('발톱', nx - 8, ny - 8); // 발톱이 위 안쪽을 갊(사용자 «빵꾸의 주원인»)
   }
   c.restore();
 }
@@ -55,7 +60,7 @@ function 그림() {
   다리(360, 268, 0, Math.min(단계, 5), 단계 >= 5 ? 닳 : null); c.fillText('발바닥 디딤', 320, 395);
   다리(580, 250, 0.45, Math.min(단계, 5), 단계 >= 5 ? 닳 : null); c.fillText('발끝 떼기', 545, 395);
   펜([[200, 40], [520, 40]], 0.8, 1); 펜([[510, 34], [520, 40], [510, 46]], 0.8, 1); c.fillText('반복 →', 250, 32);
-  if (단계 >= 5) c.fillText(`빗금 촘촘 = 많이 닳음 · 첫 구멍 발바닥앞 ${L.발바닥앞.날}일 · 뒤꿈치 ${L.뒤꿈치.날}일 · 발가락 ${L.발가락.날}일`, 150, 60);
+  if (단계 >= 5) c.fillText('빗금 촘촘 = 많이 닳음 · 구멍 순서 ' + Object.entries(L).sort((a, b) => a[1].날 - b[1].날).slice(0, 3).map(([k, v]) => `${k} ${v.날}일`).join(' → '), 150, 60);
 }
 document.getElementById('s').oninput = 그림; 그림();
 </script>
