@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 걸음 따라 헤짐</title>
+<!-- gal-5tba3 3단계 · 글 위주(사용자 «디자인 적인 요소는 뺀다»). 숫자는 wear.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}
+.bar{height:10px;background:#000}.box{width:160px;border:1px solid #999}input[type=range]{width:100%}small{color:#555}</style>
+</head><body>
+<h1>걸음 따라 양말이 헤지는 순서</h1>
+<p>하루 <b id="steps"></b> 걸음 · 운동화를 매일 신는다고 친다. 막대를 밀어 날을 바꾼다.</p>
+<p><input type="range" id="d" min="0" max="730" value="90"><br><b id="dl"></b></p>
+<table id="t"></table>
+<p id="rib"></p>
+<h2>구멍까지 날</h2>
+<table id="h"></table>
+<p><small>닳음 = 걸음 × 그 구역 마찰 몫 × 늘어남² ÷ 실 버팀. 뒤꿈치 · 발가락 · 발바닥 앞이 먼저 닳고 나일론 보강실이 늦춘다는 순서만 출처(Emerald 2009 · 특허 5321960)로 확인 — 마찰 몫 · 버팀 · 구멍 문턱 · 고무단 곡선 숫자는 추론, 고증은 TFT. <a href="index.html">설계도</a> · <a href="fit.html">신발 속 발</a></small></p>
+<script type="module">
+import { 날, 구멍날, 하루걸음 } from './wear.mjs';
+const $ = (i) => document.getElementById(i);
+$('steps').textContent = 하루걸음.toLocaleString();
+const 말 = (v) => (v >= 1 ? '구멍' : v > 0.7 ? '얇아져 비침' : v > 0.4 ? '보풀 · 얇아짐' : v > 0.1 ? '조금 닳음' : '새것 같음');
+function draw() {
+  const d = +$('d').value, r = 날(d);
+  $('dl').textContent = `${d}일째 (${(d * 하루걸음).toLocaleString()} 걸음)`;
+  $('t').innerHTML = '<tr><th>구역</th><th>닳음</th><th></th><th>모습</th></tr>' + r.구역.map((z) =>
+    `<tr><td>${z.이름}</td><td>${Math.round(z.닳음 * 100)}%</td><td><div class="box"><div class="bar" style="width:${z.닳음 * 100}%"></div></div></td><td>${말(z.닳음)}</td></tr>`).join('');
+  $('rib').innerHTML = `고무단 잡는 힘: <b>${Math.round(r.고무단힘 * 100)}%</b> (새것 100%) — ${r.고무단힘 > 0.8 ? '잘 잡음' : r.고무단힘 > 0.65 ? '조금 흘러내림' : '흘러내림'}`;
+}
+$('h').innerHTML = '<tr><th>구역</th><th>날</th></tr>' + Object.entries(구멍날()).sort((a, b) => a[1] - b[1]).map(([k, v]) => `<tr><td>${k}</td><td>${v}일</td></tr>`).join('');
+$('d').oninput = draw; draw();
+</script>
+</body></html>
