@@ -11,7 +11,7 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p>
 <label>Water <select id="온도"><option>30</option><option>40</option><option>60</option></select>℃</label>
 <label>Course <select id="코스"><option value="울">Delicate</option><option value="표준" selected>Normal</option><option value="강력">Heavy</option></select></label>
-<label>Spin <select id="rpm"><option>400</option><option selected>740</option><option>950</option></select>rpm</label>
+<label>Spin <select id="rpm"><option value="400">Low (400 rpm est.)</option><option value="600" selected>Medium (600 rpm est.)</option><option value="740">High (740 rpm)</option><option value="950">Max (950 rpm)</option></select></label>
 <label>Drying <select id="건조"><option value="자연">Line dry</option><option value="건조기 저온">Dryer low</option><option value="건조기 고온">Dryer high</option></select></label>
 </p>
 <p>Spin force: <b id="g"></b></p>
@@ -21,9 +21,9 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p><small>Load on the neck and shoulder line. Values marked «est.» have no public source yet (trunk_wash.md §10).</small></p>
 <table id="f"></table>
 <h2>Three questions</h2>
-<p><b>Why does the neck stretch?</b> Wet cotton is not weaker: it is about 7% stronger and 12% stretchier than dry [sourced]. The pull comes while it is wet: in this model about half of the stretch happens in the wash, a third in the rinse, a fifth in the spin (wet-cotton creep, est.). Hanging adds almost no stretch, but it is where the length gets locked in: a shirt hung wet "cannot shrink freely" and dries at the stretched length (Mikučionienė 2009) [sourced]. The neck rib is the narrowest band carrying that load, so it gives first [reasoning].</p>
+<p><b>Why does the neck stretch?</b> Wet cotton is not weaker: it is about 7% stronger and 12% stretchier than dry [sourced]. The pull comes while it is wet: in this model about half of the stretch happens in the wash, a third in the rinse, about 15% in the spin at medium speed (wet-cotton creep, est.). Hanging adds almost no stretch, but it is where the length gets locked in: a shirt hung wet "cannot shrink freely" and dries at the stretched length (Mikučionienė 2009) [sourced]. The neck rib is the narrowest band carrying that load, so it gives first [reasoning].</p>
 <p><b>Does detergent really work?</b> Yes, partly. One wash takes body oil (sebum) from 27.4 to 17.0 mg/g, so about 62% is still there, and protein from 3.3 to 0.9 mg/g [sourced]. It removes most of the protein but less than half the oil; the rest builds up over washes [reasoning].</p>
-<p><b>Why does the shirt always come out in the same pose (one sleeve up, the other side down)?</b> In the spin the tub turns at about 150 × gravity and presses the shirt flat against the wall. As the tub speeds up, the shirt lags behind and slides sideways, while the water drains downward and drags the wet parts down. Sideways plus down makes a diagonal, the same every time [reasoning; no measurement found].</p>
+<p><b>Why does the shirt always come out in the same pose (one sleeve up, the other side down)?</b> In the spin the tub turns at about 100 × gravity (medium spin) and presses the shirt flat against the wall. As the tub speeds up, the shirt lags behind and slides sideways, while the water drains downward and drags the wet parts down. Sideways plus down makes a diagonal, the same every time [reasoning; no measurement found].</p>
 <p><small>Wear = mechanical action ((pulsator rpm/150)² × √(spin g / 740 rpm baseline) × dryer tumbling) ÷ fibre toughness. Elastic = how well elastane or silicone springs back (weakened by water and dryer heat). Length = stretch from lost elasticity − cotton shrinking over the first washes. Spin g (ω²r), tub radius 0.25 m, pulsator rpm and sebum left are sourced [C]; the size of wear is an estimate — source table trunk_wash.md. Sock blend = the <a href="../sock/index.html">sock design</a> body yarn.</small></p>
 <script type="module">
 import { 옷, 빨래, 탈수g } from './wash.mjs';
