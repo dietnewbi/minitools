@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 실 속 올이 늘어나고 끊어지는 과정</title>
+<!-- 3d · 렌더 전 구조 확인판. 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 yarn.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}small{color:#555}</style>
+</head><body>
+<h1>실 속 올이 늘어나고 끊어지는 과정</h1>
+<p>뒤꿈치 바닥 코 하나. 날을 밀면 걸음 피로로 탄성 임계점(항복)이 내려가고, 닳아 끊긴 올 몫을 남은 올이 나눠 져서 더 늘어나다 끊어진다.</p>
+<p><input type="range" id="d" min="0" max="540" value="180"><br><b id="dl"></b></p>
+<h2>당김–힘 곡선 (면 · 나일론)</h2>
+<canvas id="g" width="560" height="260"></canvas>
+<p><small>가는 선 = 새것 · 굵은 선 = 오늘 피로(임계점이 왼쪽으로) · 세로 점선 = 오늘 실이 늘어난 만큼. 스판은 끊김 500% 라 이 판 밖(그 당김에선 늘 탄성).</small></p>
+<h2>올 24가닥</h2>
+<canvas id="o" width="560" height="200"></canvas>
+<p><small>곧은 선 = 탄성(놓으면 돌아옴) · 물결 = 임계점 넘어 늘어짐(놓아도 남음, 물결 높이 = 남는 늘음) · 가운데 끊김 = 당겨 끊김 · 짧은 털 = 닳아 끊김 · 굵기 = 남은 단면.</small></p>
+<table id="t"></table>
+<p><small><b>추정</b>: 섬유 세기 · 끊김 · 임계점 · 굳어짐 · 크리프 · 피로 · 걸음 부하(섬유 교과서 값 기억 — 원문 안 열어 봄, TFT 고증 대기). 추론: 한 실 속 올은 같은 만큼 늘어남(섬유 다발 GLS 를 섞인 섬유로 넓힘 · github divs-p-2000/FiberBundleModel). <a href="stitch.html">코 하나가 망가지는 과정</a> · <a href="ankle.html">발목 뒤</a> · <a href="slip.html">벗겨짐</a></small></p>
+<script type="module">
+import { 섬유, 곡선, 올, 피로 } from './yarn.mjs';
+import { 줄표 } from './stitch.mjs';
+import { 하루걸음 } from './wear.mjs';
+const $ = (i) => document.getElementById(i), 표 = 줄표(), r = 표.findIndex((z) => z.마찰구역 === '뒤꿈치') + 10;
+const X = (ε) => 40 + (ε / 0.25) * 500, Y = (σ) => 240 - (σ / 45) * 220;
+function 줄긋기(c, pts, w, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
+function draw() {
+  const d = +$('d').value, o = 올(r, 42, d, 표), f = 피로(d * 하루걸음);
+  $('dl').textContent = `${d}일 · 실 늘음 ${(o.ε * 100).toFixed(1)}% · 피로 ${Math.round(f * 100)}% · 탄성 ${o.탄성} · 늘어짐 ${o.늘어짐} · 닳아 끊김 ${o.닳아끊김} · 당겨 끊김 ${o.당겨끊김}${o.구멍 ? ' · 구멍' : ''}`;
+  const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 260); g.strokeStyle = '#000'; g.fillStyle = '#000'; g.font = '12px sans-serif';
+  줄긋기(g, [[40, 20], [40, 240], [550, 240]], 1);
+  for (const e of [0.05, 0.1, 0.15, 0.2, 0.25]) g.fillText(e * 100 + '%', X(e) - 10, 255);
+  g.fillText('cN/tex', 2, 14);
+  for (const k of ['면', '나일론']) {
+    줄긋기(g, 곡선(k, 0).map(([e, s]) => [X(e), Y(s)]), 1);
+    줄긋기(g, 곡선(k, f).map(([e, s]) => [X(e), Y(s)]), 2.5);
+    const y = 섬유[k].항복 * (1 - f); g.beginPath(); g.arc(X(y), Y(섬유[k].E * y), 3, 0, 7); g.fill();
+    g.fillText(k, X(섬유[k].끊김) - 24, Y(섬유[k].T) - 6);
+  }
+  if (!o.구멍) 줄긋기(g, [[X(o.ε), 20], [X(o.ε), 240]], 1, [4, 4]);
+  const c = $('o').getContext('2d'); c.clearRect(0, 0, 560, 200); c.strokeStyle = '#000'; c.fillStyle = '#000'; c.font = '11px sans-serif';
+  o.올들.forEach((x, i) => {
+    const y = 10 + i * 7.8, w = 0.6 + 1.6 * x.면적; c.lineWidth = w;
+    if (x.상태 === '닳아끊김') { 줄긋기(c, [[40, y], [80, y]], 1); for (const k of [-3, 0, 3]) 줄긋기(c, [[80, y], [88, y + k]], 0.6); c.fillText(x.섬유[0], 4, y + 4); return; }
+    if (x.상태 === '당겨끊김') { 줄긋기(c, [[40, y], [270, y]], w); 줄긋기(c, [[300, y], [530, y]], w); return; }
+    const a = x.상태 === '늘어짐' ? Math.min(3.5, 1 + x.남음 * 30) : 0, len = 490 * (1 + x.ε);
+    줄긋기(c, Array.from({ length: 98 }, (_, j) => [40 + (j / 97) * Math.min(len, 500), y + a * Math.sin(j * 0.9)]), w);
+    c.fillText(x.섬유[0], 4, y + 4);
+  });
+  const 섬별 = ['면', '나일론'].map((k) => { const s = o.올들.filter((x) => x.섬유 === k && x.ε > 0); return [k, s.length, s.length ? Math.round((s.reduce((a, x) => a + x.회복률, 0) / s.length) * 100) + '%' : '-', (섬유[k].항복 * (1 - f) * 100).toFixed(2) + '%']; });
+  $('t').innerHTML = '<tr><th>섬유</th><th>살아 있는 올</th><th>놓으면 돌아오는 몫</th><th>오늘 임계점</th></tr>' + 섬별.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('');
+}
+$('d').oninput = draw; draw();
+</script>
+</body></html>
