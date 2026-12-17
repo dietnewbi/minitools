@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 설계도</title>
+<!-- gal-5tba3 1단계 · 글 위주(사용자 «디자인 적인 요소는 뺀다»). 숫자는 design.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+canvas{width:100%;max-width:420px;display:block;margin:8px 0}small{color:#555}</style>
+</head><body>
+<h1>양말 설계도</h1>
+<p id="sum"></p>
+<h2>짜는 순서</h2>
+<ol id="order"></ol>
+<h2>줄마다 쓰는 바늘</h2>
+<p><small>위가 발목, 아래가 발가락. 가로 길이 = 그 줄에 짜는 바늘 수. 회색 = 보강실(나일론)을 겹친 줄.</small></p>
+<canvas id="c" width="420" height="830"></canvas>
+<h2>실</h2>
+<table id="yarn"><tr><th>실</th><th>섞음</th><th>쓰는 곳</th></tr></table>
+<p><small>순서 · 보강 자리 근거: 미국 특허 6457332 · 5802877 · 5737943 · 5321960, «The abrasion resistance of socks»(2009). 바늘 수 · 줄 수 · 섞음 비율은 추론(성인 남성 크루 양말 · 168 바늘 원통 전제) — 3단계 고증은 TFT.</small></p>
+<script type="module">
+import { 구역, 실, 바늘, 줄별바늘, 합 } from './design.mjs';
+const $ = (i) => document.getElementById(i);
+const t = 합();
+$('sum').textContent = `원통 바늘 ${바늘}개로 위에서 아래로 한 번에 짠다. 모두 ${t.줄}줄 · 고리 ${t.코.toLocaleString()}개 · 마지막에 발가락만 꿰맨다.`;
+$('order').innerHTML = 구역.map((z) => `<li><b>${z.이름}</b> — ${z.줄 ? z.줄 + '줄 · ' : ''}${z.돌기} · ${z.짜기} <small>(실: ${z.실.join(' + ')})</small></li>`).join('');
+$('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${k}</td><td>${Object.entries(v.섞음).map(([a, b]) => a + ' ' + b + '%').join(' · ')}</td><td>${v.곳}</td></tr>`).join(''));
+
+const cv = $('c'), g = cv.getContext('2d'), W = cv.width, 왼 = 80, 칸 = 2;
+g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.font = '12px sans-serif';
+let y = 10;
+for (const z of 구역) {
+  const b = 줄별바늘(z);
+  g.fillStyle = '#000'; g.fillText(z.이름, 4, y + 12);
+  if (!b.length) { const w = (z.바늘[0] / 바늘) * (W - 왼); g.fillRect(왼 + (W - 왼 - w) / 2, y + 4, w, 2); y += 22; continue; }
+  b.forEach((n, i) => {
+    const w = (n / 바늘) * (W - 왼);
+    g.fillStyle = z.실.includes('보강실') || (z.보강 && i >= z.줄 - z.보강.줄) ? '#999' : '#000';
+    g.fillRect(왼 + (W - 왼 - w) / 2, y + i * 칸, w, 1);
+  });
+  y += b.length * 칸 + 8;
+}
+</script>
+</body></html>
