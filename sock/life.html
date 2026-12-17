@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 하루 한 사이클과 부위별 수명</title>
+<!-- 4 척도 · 글 + 검은 선(사용자 «디자인 적인 요소는 뺀다»). 숫자는 life.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+canvas{border:1px solid #999;display:block;max-width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}small{color:#555}</style>
+</head><body>
+<h1>하루 한 사이클과 부위별 수명</h1>
+<p>보편 무지양말(면 78 · 나일론 20 · 스판 2) 하나를 매일 신는다. 하루 = 1시간 걷기 · 쉼 · 1시간 걷기 · 쉼 · 30분 걷기 · 쉼 · 30분 걷기 · 세탁(통돌이).</p>
+<p>발 땀 <select id="s"><option>보통</option><option>많음</option></select></p>
+<h2>한 사이클 — 양말이 젖는 정도</h2>
+<canvas id="c" width="560" height="170"></canvas>
+<table id="t"></table>
+<h2>전체 수명 — 부위별 닳음 곡선</h2>
+<canvas id="g" width="560" height="300"></canvas>
+<table id="L"></table>
+<p><small>세탁 디폴트: <span id="w"></span>. 근거 — 발 땀: 배낭 오르막 걷기 212~416 g/m²/h(blister-prevention.com 2차 자료 · 원문 안 열어 봄) → 한 발 13~25 g/h(추론). 젖은 마찰 ×1.5~7(TFT trunk_sock §3 · TFT 고증 전달). <b>추정</b>: 땀 보통 8 · 많음 25 g/h · 쉼 길이 1시간 · 분당 100걸음 · 쉼 땀 0.3 · 신발 속 마름 3 g/h · 젖음 1 = 25 g · 젖은 마찰 ×2 · 세탁 한 번 = 2,000 걸음어치 · 쿠팡 1위 세제 이름은 못 찾음. 닳음 꼴 · 구멍 문턱은 <a href="wear.html">구역별 헤짐</a>과 같음. <a href="stitch.html">코 하나</a> · <a href="yarn.html">실 속 올</a></small></p>
+<script type="module">
+import { 사이클, 하루닳음, 수명, 세탁 } from './life.mjs';
+const $ = (i) => document.getElementById(i), P = (v) => (v * 100).toFixed(2) + '%';
+$('w').textContent = Object.values(세탁).filter((v) => typeof v === 'string').join(' · ');
+function 선(c, pts, w = 1, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
+function draw() {
+  const s = $('s').value, cy = 사이클(s), 끝 = cy[cy.length - 1].끝분, X = (m) => 40 + (m / 끝) * 510, Y = (v) => 140 - v * 110;
+  const c = $('c').getContext('2d'); c.clearRect(0, 0, 560, 170); c.strokeStyle = c.fillStyle = '#000'; c.font = '11px sans-serif';
+  선(c, [[40, 25], [40, 140], [550, 140]]); c.fillText('젖음 1', 2, 32); c.fillText('0', 28, 143);
+  cy.forEach((g) => { 선(c, [[X(g.시작분), Y(g.젖음[0])], [X(g.끝분), Y(g.젖음[1])]], 2); 선(c, [[X(g.끝분), 25], [X(g.끝분), 140]], 0.5, [2, 3]); c.fillText(g.일, X(g.시작분) + 3, 158); });
+  const 구 = Object.keys(cy[0].닳);
+  $('t').innerHTML = '<tr><th>조각</th><th>시각</th><th>걸음</th><th>젖음</th>' + 구.map((k) => `<th>${k}</th>`).join('') + '</tr>' + cy.map((g) => `<tr><td>${g.일}</td><td>${g.시작분}–${g.끝분}분</td><td>${g.걸음.toLocaleString()}</td><td>${g.젖음.map((v) => v.toFixed(2)).join('→')}</td>${구.map((k) => `<td>${g.닳[k] ? P(g.닳[k]) : '–'}</td>`).join('')}</tr>`).join('')
+    + `<tr><th>하루 합</th><td></td><td>${cy.reduce((a, g) => a + g.걸음, 0).toLocaleString()}</td><td></td>${구.map((k) => `<th>${P(cy.reduce((a, g) => a + g.닳[k], 0))}</th>`).join('')}</tr>`;
+  const 끝날 = 300, L = 수명(s, 끝날, 150), h = 하루닳음(s), gx = (d) => 40 + (d / 끝날) * 500, gy = (v) => 270 - v * 240;
+  const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 300); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
+  선(g, [[40, 20], [40, 270], [550, 270]]); for (const d of [0, 100, 200, 300]) g.fillText(d + '일', gx(d) - 8, 286); g.fillText('구멍', 6, 34);
+  const 대시 = [[], [6, 3], [2, 2], [8, 2, 2, 2], [1, 4], [10, 4]];
+  Object.entries(L).forEach(([k, v], i) => { 선(g, v.곡선.filter(([d]) => d <= 끝날).map(([d, w]) => [gx(d), gy(w)]), 1.5, 대시[i]); const lx = 430, ly = 200 + i * 12; 선(g, [[lx, ly - 4], [lx + 30, ly - 4]], 1.5, 대시[i]); g.fillText(`${k} ${v.날}일`, lx + 35, ly); });
+  $('L').innerHTML = '<tr><th>부위</th><th>구멍까지</th><th>마른 걷기</th><th>땀으로 더함</th><th>세탁</th></tr>' + Object.entries(L).map(([k, v]) => `<tr><td>${k}</td><td><b>${v.날}일</b> (${v.날} 사이클)</td><td>${Math.round(h[k].걷기 * 100)}%</td><td>${Math.round(h[k].땀 * 100)}%</td><td>${Math.round(h[k].세탁 * 100)}%</td></tr>`).join('');
+}
+$('s').onchange = draw; draw();
+</script>
+</body></html>
