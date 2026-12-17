@@ -17,7 +17,7 @@
   <div class="옆"><p id="zt">Tap a spot on the sock</p><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
 <canvas id="g" width="740" height="200"></canvas>
-<details><summary>Method</summary><small>Dot = contact force right now · hatching = wear up to that day · thick ring = hole · right panel = fibres of the most stressed stitch at the spot you tapped (yarn.mjs). Walking: shin · foot · big-toe angle keyframes with overshoot-free cubic interpolation · round rockers under heel and forefoot roll without slipping · swing carries the toe-off speed. Shin 39.44 cm (swim rig, checked) · foot 26 cm · stride 1.4 m · rocker radius 3–3.5 cm · angle shapes from gait textbooks (estimate) · big toe max 48° (TFT §12). Toenail share = user observation. Days = real-world fit (average sweat); the right panel converts the same day to theory days (× back-solved multiplier).</small></details>
+<details><summary>Method</summary><small>Dot = contact force right now · hatching = wear up to that day · thick ring = hole · right panel = fibres of the most stressed stitch at the spot you tapped (yarn.mjs). Walking: shin · foot · big-toe angle keyframes with overshoot-free cubic interpolation · round rockers under heel and forefoot roll without slipping · swing carries the toe-off speed. Shin 39.44 cm (swim rig, checked) · foot 26 cm · stride 1.4 m · rocker radius 3–3.5 cm · angle shapes from gait textbooks (estimate) · big toe max 48° (TFT §12). Toenail share = user observation. Shoe outline traced from «Materials Variants Shoe», Khronos glTF-Sample-Assets (CC BY 4.0). Days = real-world fit (average sweat); the right panel converts the same day to theory days (× back-solved multiplier).</small></details>
 <details><summary>Stitch map: wear across every stitch</summary><iframe loading="lazy" src="stitch.html"></iframe></details>
 <details><summary>Inside the yarn: 24 fibres</summary><iframe loading="lazy" src="yarn.html"></iframe></details>
 <details><summary>Daily cycle · life by zone · washing · toenail test</summary><iframe loading="lazy" src="life.html"></iframe></details>
@@ -38,8 +38,10 @@ import { 올그림 } from './yarnview.mjs';
 const V = document.getElementById('v'), c = V.getContext('2d'), rc = rough.canvas(V), G = document.getElementById('g'), g = G.getContext('2d');
 const S = 720, 땅Y = 455, 가로 = 740, 세로 = 470, 가운데 = 370; // px/m · 땅 높이(px)
 let 씨 = 1;
-const 펜 = (pts, w = 1.3) => rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 0.7, bowing: 0.6, seed: 씨++ });
-const 곡 = (pts, w = 1.3) => rc.curve(pts, { stroke: '#000', strokeWidth: w, roughness: 0.5, bowing: 0.3, seed: 씨++ }); // 둥근 선(각 없음)
+let 깨끗 = true; // 렌더 켬 = 깨끗한 선 · 끔 = 펜 스케치 선(rough)
+const 펜 = (pts, w = 1.3) => rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 깨끗 ? 0 : 0.7, bowing: 깨끗 ? 0 : 0.6, seed: 씨++ });
+const 곡 = (pts, w = 1.3) => rc.curve(pts, { stroke: '#000', strokeWidth: w, roughness: 깨끗 ? 0 : 0.5, bowing: 깨끗 ? 0 : 0.3, seed: 씨++ }); // 둥근 선(각 없음)
+const 길 = (pts) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
 
 // 발 틀(m · 발목 원점) 윤곽 — [x, y, 발가락쪽?]. 양말은 결(코 줄) · 뒤꿈치 주머니 · 발가락 이음까지 · 정강이 · 신발은 대충.
 const 양말발 = [[-0.04, 0.06], [-0.056, 0.012], [-0.067, -0.035], [-0.06, -0.066], [-0.035, -0.078], [0.05, -0.078], [0.13, -0.078, 1], [0.172, -0.076, 1], [0.197, -0.066, 1], [0.201, -0.054, 1], [0.186, -0.044, 1], [0.13, -0.036, 1], [0.085, -0.022], [0.045, 0.006], [0.03, 0.06]];
@@ -47,8 +49,10 @@ const 양말결 = [0.25, 0.5, 0.75].map((f) => [[-0.04 - 0.02 * f, 0.05 - 0.11 *
 const 주머니 = [[-0.052, 0.02], [-0.03, -0.02], [-0.012, -0.05], [-0.01, -0.078]], 발가락이음 = [[0.14, -0.037, 1], [0.15, -0.058, 1], [0.148, -0.077, 1]];
 const 원호 = (cx, cy, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
 const 뒤호 = 원호(뒤원.중심[0], 뒤원.중심[1], 뒤원.r, 180, 270);
-// 요즘 운동화: 두꺼운 중창 · 둥근 뒤꿈치(로커) · 앞코 들림(토스프링) · 둥근 앞코 — 각 없이 곡선
-const 신발 = [[-0.03, 0.03], [-0.058, 0.026], [-0.077, 0.0], [-0.084, -0.04], ...뒤호, [0.05, -0.105], [0.13, -0.105, 1], [0.19, -0.101, 1], [0.222, -0.091, 1], [0.236, -0.076, 1], [0.229, -0.058, 1], [0.2, -0.04, 1], [0.13, -0.027, 1], [0.085, -0.008], [0.05, 0.02]].map(([x, y, f]) => [x, y, f]);
+// 운동화: 밑 = 굴림 원(뒤호 · gait 와 같음) · 위 = Khronos glTF-Sample-Assets «MaterialsVariantsShoe»(CC BY 4.0) 옆모습 윤곽 가닥(고리 걷음 · 뒤 0 → 앞코 1 · 높이 = 길이 배)
+const 신발위 = [[0.025, 0.149], [0.05, 0.255], [0.075, 0.315], [0.1, 0.345], [0.125, 0.351], [0.15, 0.323], [0.175, 0.298], [0.2, 0.284], [0.225, 0.28], [0.25, 0.282], [0.275, 0.289], [0.3, 0.299], [0.325, 0.314], [0.35, 0.345], [0.375, 0.38], [0.4, 0.4], [0.425, 0.4], [0.45, 0.386], [0.475, 0.377], [0.5, 0.346], [0.525, 0.342], [0.55, 0.319], [0.575, 0.292], [0.6, 0.278], [0.625, 0.267], [0.65, 0.246], [0.675, 0.222], [0.7, 0.216], [0.725, 0.207], [0.75, 0.199], [0.775, 0.193], [0.8, 0.188], [0.825, 0.185], [0.85, 0.183], [0.875, 0.181], [0.9, 0.181], [0.925, 0.178], [0.95, 0.172], [0.975, 0.16], [1.0, 0.117]].map(([u, h]) => { const x = -0.084 + u * 0.32; return [x, -0.105 + h * 0.34, x >= 0.13 ? 1 : 0]; });
+const 바닥선 = [...뒤호, [0.05, -0.105], [0.13, -0.105, 1], [0.19, -0.101, 1], [0.222, -0.091, 1], [0.236, -0.076, 1]];
+const 신발 = [...바닥선, ...신발위.slice().reverse()];
 const 중창 = [[-0.08, -0.082], [-0.02, -0.085], [0.05, -0.086], [0.13, -0.086, 1], [0.2, -0.082, 1], [0.228, -0.074, 1]];
 const 자리 = { 뒤꿈치: [-0.038, -0.07, 0, 0.022], 뒤축: [-0.064, -0.045, 0, 0.016], 발: [0.04, -0.07, 0, 0.015], 발바닥앞: [0.1, -0.07, 0, 0.024], 발가락: [0.163, -0.07, 1, 0.016], 발톱: [0.182, -0.05, 1, 0.013] };
 // 구멍 고리는 구역마다 한 자리: 발가락 구역 = 발톱 자리(life 발톱검사 · 가장 센 코 앞끝) · 뒤꿈치 구역 = 바닥
@@ -67,20 +71,19 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   const k = Math.floor(t), p = (t - k) * 100, z = 자세(p), 기준 = k * 보폭;
   const cam = 보폭 * t - 0.28, W = (pt, 발가락, zz = 0) => { const w = 세계(pt, z, 발가락); return 화면([w[0] + 기준, w[1], zz], cam); };
   const 앞쪽 = Math.cos(ψ) >= 0 ? 1 : -1; // 보는 쪽 옆면(굵게)
-  c.clearRect(0, 0, 가로, 세로); 씨 = 1;
-  // 트레일: 땅 격자 · 자갈(세계에 고정 · 카메라만 움직임)
+  c.clearRect(0, 0, 가로, 세로); 씨 = 1; 깨끗 = document.getElementById('rd').checked;
+  // 땅: 가운데 줄 하나(격자 · 자갈 스케치는 덜어냄 — 양말에 안 쓰임)
   const 왼 = cam - 0.9, 오 = cam + 0.9;
-  for (const zz of [-0.3, -0.15, 0, 0.15, 0.3]) 펜([화면([왼, 0, zz], cam), 화면([오, 0, zz], cam)], zz === 0 ? 1.4 : 0.5);
-  for (let i = Math.floor(왼 / 0.23); i <= 오 / 0.23; i++) {
-    펜([화면([i * 0.23, 0, -0.3], cam), 화면([i * 0.23, 0, 0.3], cam)], 0.4);
-    const r = 0.006 + ((((i * 7919) % 5) + 5) % 5) * 0.002, zz = (((((i * 31) % 5) + 5) % 5) - 2) * 0.11, [x, y] = 화면([i * 0.23 + 0.1, 0, zz], cam);
-    c.beginPath(); c.lineWidth = 1; c.ellipse(x, y - 2, r * S * 1.4, Math.max(1, r * S * (0.5 + 0.5 * Math.abs(Math.sin(φ)))), 0, 0, 7); c.stroke();
-  }
+  펜([화면([왼, 0, 0], cam), 화면([오, 0, 0], cam)], 1.2);
   // 정강이(무릎 아래 · 무릎에서 자름): 발목 → 무릎 축 둘레로 폭 · 고리
   const A = [z.발목[0] + 기준, z.발목[1]], K = [z.무릎[0] + 기준, z.무릎[1]], ax = [K[0] - A[0], K[1] - A[1]], n = [-ax[1] / Math.hypot(...ax), ax[0] / Math.hypot(...ax)];
   const 축 = (f, w, zz = 0) => 화면([A[0] + ax[0] * f + n[0] * w, A[1] + ax[1] * f + n[1] * w, zz], cam);
   const 고리 = (f, 앞r, 뒤r, w) => 곡(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 2 * Math.PI, r = Math.cos(a) >= 0 ? 앞r : 뒤r; return 축(f, r * Math.cos(a), 0.045 * Math.sin(a)); }), w);
   const 앞폭 = [0.036, 0.038, 0.042, 0.045, 0.044], 뒤폭 = [0.04, 0.05, 0.06, 0.056, 0.046], fs = [0.12, 0.3, 0.55, 0.8, 1];
+  if (깨끗) { // 다리 살 칠 — 가운데 밝고 가장자리 어두운 띠(둥근 느낌)
+    const 앞선 = fs.map((f, i) => 축(f, 앞폭[i])), 뒤선 = fs.map((f, i) => 축(f, -뒤폭[i])), m0 = 축(0.5, 앞폭[2]), m1 = 축(0.5, -뒤폭[2]), gr = c.createLinearGradient(...m0, ...m1);
+    gr.addColorStop(0, '#c99a7d'); gr.addColorStop(0.4, '#ecc6aa'); gr.addColorStop(1, '#b8876a'); 길([...앞선, ...뒤선.reverse()]); c.fillStyle = gr; c.fill(); c.fillStyle = '#000';
+  }
   펜(fs.map((f, i) => 축(f, 앞폭[i])), 1.4); 펜(fs.map((f, i) => 축(f, -뒤폭[i])), 1.4); // 앞(정강뼈) · 뒤(종아리)
   if (Math.abs(Math.sin(ψ)) > 0.15) for (const sz of [1, -1]) 펜(fs.map((f) => 축(f, 0, sz * 0.045)), sz === 앞쪽 ? 1.2 : 0.5); // 옆선(돌렸을 때)
   고리(1, 0.044, 0.046, 0.8);
@@ -109,13 +112,18 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
     }
     c.restore(); c.fillStyle = '#000';
   }
-  for (const sz of [-앞쪽, 앞쪽]) {
-    const 굵 = sz === 앞쪽 ? 1 : 0.4;
-    곡(신발.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2)), 2.2 * 굵);
-    곡(중창.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2)), 1 * 굵);
-    곡(양말발.map(([x, y, f]) => W([x, y], f, (sz * 폭(x, f)) / 2)), 1.6 * 굵);
+  // 신발: 먼 쪽 면은 돌렸을 때만 옅게 · 가까운 면 = 갑피 비침(안 양말 보임) + 밑창 칠
+  const 신점 = (pts, sz) => pts.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2));
+  for (const sz of Math.abs(Math.sin(ψ)) > 0.15 ? [-앞쪽, 앞쪽] : [앞쪽]) {
+    const 가까 = sz === 앞쪽;
+    if (깨끗 && 가까) {
+      길(신점(신발, sz)); c.fillStyle = 'rgba(50,62,82,0.14)'; c.fill();
+      길([...신점(중창, sz), ...신점(바닥선, sz).reverse()]); c.fillStyle = 'rgba(246,246,240,0.96)'; c.fill(); c.fillStyle = '#000';
+    }
+    곡([...신점(신발, sz), 신점(신발, sz)[0]], 가까 ? 2 : 0.5);
+    곡(신점(중창, sz), 가까 ? 0.9 : 0.4);
+    곡(양말발.map(([x, y, f]) => W([x, y], f, (sz * 폭(x, f)) / 2)), 가까 ? 1.4 : 0.4);
   }
-  for (const [x, y, f] of [신발[3], 신발[신발.length - 6], 신발[신발.length - 3]]) 펜([W([x, y], f, (폭(x, f) + 0.014) / 2), W([x, y], f, -(폭(x, f) + 0.014) / 2)], 0.6); // 뒤꿈치 · 앞코 · 발등 가로선
   for (const 줄 of 양말결) 곡(줄.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2)), 0.4);
   곡(주머니.map(([x, y]) => W([x, y], 0, (앞쪽 * 폭(x, 0)) / 2)), 0.8); 곡(발가락이음.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2)), 0.8);
   // 하이라이트: 빗금 = 닳은 몫 · 검은 점 = 지금 닿는 세기
