@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양말 · 신발 속 발</title>
+<!-- gal-5tba3 2단계 · 선만(사용자 «디자인 적인 요소는 뺀다»). 숫자는 fit.mjs 한 곳에서. -->
+<style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+canvas{width:100%;max-width:640px;aspect-ratio:4/3;display:block;border:1px solid #ddd;touch-action:none;cursor:grab}
+table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 10px;text-align:left}small{color:#555}label{margin-right:14px}</style>
+</head><body>
+<h1>신발 속 발에 신긴 양말</h1>
+<p>신발은 점선 테두리만 남기고 투명하게 했다. 진한 고리일수록 양말이 많이 늘어난 자리. 끌면 돈다.</p>
+<p><label><input type="checkbox" id="shoe" checked> 신발</label><label><input type="checkbox" id="foot" checked> 발</label><label><input type="checkbox" id="sock" checked> 양말</label></p>
+<canvas id="c" width="640" height="480"></canvas>
+<h2>구역별 늘어남(가장 많은 자리)</h2>
+<table id="t"><tr><th>구역</th><th>늘어남</th><th>뜻</th></tr></table>
+<p><small>늘어남 = 그 자리 발 둘레 ÷ 안 신었을 때 양말 둘레. 뒤꿈치는 짤 때 주머니로 떠서 거의 안 늘어난다. 둘레 숫자는 추론(성인 남성 발 270mm · 168 바늘 양말 전제) — 3단계 고증은 TFT. <a href="index.html">설계도</a></small></p>
+<script type="module">
+import { 단면, 늘어남, 구역늘어남, 고리 } from './fit.mjs';
+const $ = (i) => document.getElementById(i);
+const 뜻 = (r) => (r < 1.05 ? '거의 그대로' : r < 1.25 ? '조금 늘어남' : r < 1.4 ? '많이 늘어남' : '가장 팽팽함');
+$('t').insertAdjacentHTML('beforeend', Object.entries(구역늘어남()).map(([k, r]) => `<tr><td>${k}</td><td>${Math.round((r - 1) * 100)}%</td><td>${뜻(r)}</td></tr>`).join(''));
+
+const cv = $('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+let yaw = -0.9, pitch = 0.35, drag = null;
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * 0.01)); draw(); });
+cv.addEventListener('pointerup', () => { drag = null; });
+for (const id of ['shoe', 'foot', 'sock']) $(id).onchange = draw;
+
+const 가운데 = [0, 12, 9];
+function 화면([x, y, z]) {
+  x -= 가운데[0]; y -= 가운데[1]; z -= 가운데[2];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch), y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+  const f = 900 / (60 + y2), s = Math.min(W, H) / 640;
+  return [W / 2 + x1 * f * s * 0.9, H / 2 - z2 * f * s * 0.9];
+}
+function 선(pts, 닫기) { g.beginPath(); pts.forEach((p, i) => { const [a, b] = 화면(p); i ? g.lineTo(a, b) : g.moveTo(a, b); }); if (닫기) g.closePath(); g.stroke(); }
+
+// 신발: 바닥 테두리 · 입구 고리 · 옆 기둥 몇 개 (낮은 운동화 · 점선)
+const 바닥 = Array.from({ length: 40 }, (_, j) => { const a = (j / 40) * Math.PI * 2; return [Math.cos(a) * 5.4, 13.6 + Math.sin(a) * 14.6, 0]; });
+const 입구 = Array.from({ length: 24 }, (_, j) => { const a = (j / 24) * Math.PI * 2; return [Math.cos(a) * 4.6, 4 + Math.sin(a) * 4.8, 7.5]; });
+function draw() {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const n = 단면.length;
+  if ($('foot').checked) {
+    g.strokeStyle = '#bbb'; g.lineWidth = 0.7; g.setLineDash([]);
+    const rs = 단면.map((_, i) => 고리(i, 24, 1)); rs.forEach((r) => 선(r, true));
+    for (let j = 0; j < 24; j += 3) 선(rs.map((r) => r[j]));
+  }
+  if ($('sock').checked) {
+    for (let i = 0; i < n; i++) {
+      const r = 늘어남(단면[i]), t = Math.max(0, Math.min(1, (r - 0.95) / 0.55)), v = Math.round(200 - t * 200);
+      g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + t * 2.5; g.setLineDash([]);
+      선(고리(i, 32, 1.04), true);
+    }
+  }
+  if ($('shoe').checked) {
+    g.strokeStyle = '#000'; g.lineWidth = 1; g.setLineDash([5, 5]);
+    선(바닥, true); 선(입구, true);
+    for (const j of [0, 10, 20, 30]) 선([바닥[j], 입구[Math.round((j / 40) * 24) % 24]]);
+    g.setLineDash([]);
+  }
+}
+draw();
+</script>
+</body></html>
