@@ -1,32 +1,53 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>양말 실사화 · 걷기와 발 안쪽 접촉</title>
-<style>body{font:14px/1.5 sans-serif;margin:16px;max-width:920px;color:#000}canvas{border:1px solid #999;display:block;margin:6px 0}label{margin-right:14px}small{color:#444}</style></head>
+<style>body{font:13px/1.45 sans-serif;margin:12px;max-width:1120px;color:#000}canvas{border:1px solid #999;display:block}label{margin-right:12px}small{color:#444}
+.판{display:flex;gap:10px;align-items:flex-start}.옆{width:362px}#zt{font-weight:bold;margin:2px 0}details{margin:6px 0;border-top:1px solid #ccc;padding-top:4px}summary{cursor:pointer}iframe{width:100%;height:860px;border:1px solid #ccc}</style></head>
 <body>
-<h1>걷기 — 발 안쪽 + 양말이 어디에 얼마나 닿고 닳나</h1>
 <p>
-  <label>속도 <select id="sp"><option value="1">1배(분당 100걸음)</option><option value="0.5">0.5배</option><option value="0.25" selected>0.25배</option><option value="0.1">0.1배</option></select></label>
+  <label>속도 <select id="sp"><option value="1">1배</option><option value="0.5">0.5배</option><option value="0.25" selected>0.25배</option><option value="0.1">0.1배</option></select></label>
   <button id="go">멈춤</button>
-  <label>주기 <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:220px"> <b id="pl"></b></label>
+  <label>주기 <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:200px"> <b id="pl"></b></label>
+  <label>날 <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
+  <button id="dp">▶ 날</button>
 </p>
-<p><label>날 <input type="range" id="d" min="0" max="400" value="30" style="width:300px"> <b id="dl"></b></label></p>
-<canvas id="v" width="900" height="520"></canvas>
-<canvas id="g" width="900" height="210"></canvas>
-<p><small>위: 무릎 아래 · 양말 · 운동화를 옆에서 봄(카메라가 따라감). <b>검은 점</b> = 지금 이 순간 닿는 세기, <b>빗금</b> = 그날까지 닳은 몫(촘촘할수록 많이 닳음), 굵은 고리 = 구멍. 아래: 한 걸음 동안 부위별 접촉(세로 = 세기 · wear.mjs 마찰 몫과 같은 크기).<br>
-걷기: 근육 없이 각도만 — 정강이 · 발 · 엄지(MTP) 각도 키프레임을 넘침 없는 3차 보간으로 이음. 디딤은 굴림 셋(0~10% 뒤꿈치 · 10~40% 발목 · 40~62% 앞발)으로 신발이 땅에 붙어 구르고, 62~100% 흔들기는 발 뗄 때 속도를 이어받아 다음 뒤꿈치로 감. 정강이 39.44 cm = 수영 rig_proportions.json(확인) · 발 길이 26 cm · 보폭 1.4 m · 각도 키프레임 = 보행 교과서 꼴(추정) · 엄지 최대 48°(TFT §12 부드러운 신발 45~50°). 발톱 크기 = 사용자 관찰. 닳은 몫 = <a href="life.html">하루 사이클 수명</a> 현실 맞춤(땀 보통). <a href="sketch.html">스케치</a></small></p>
+<div class="판">
+  <canvas id="v" width="740" height="470"></canvas>
+  <div class="옆"><p id="zt">부위를 누르세요</p><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
+</div>
+<canvas id="g" width="740" height="200"></canvas>
+<details><summary>근거</summary><small>점 = 지금 닿는 세기 · 빗금 = 그날까지 닳은 몫 · 굵은 고리 = 구멍 · 오른쪽 = 누른 부위에서 가장 센 코의 올(yarn.mjs). 걷기: 정강 · 발 · 엄지 각도 키프레임 + 넘침 없는 3차 보간 · 뒤꿈치 · 앞발 밑 둥근 원(로커)이 미끄럼 없이 구름 · 흔들기는 발 뗄 때 속도를 이어받음. 정강이 39.44 cm = 수영 rig_proportions.json(확인) · 발 26 cm · 보폭 1.4 m · 로커 반지름 3~3.5 cm · 각도 꼴 = 보행 교과서(추정) · 엄지 최대 48°(TFT §12). 발톱 크기 = 사용자 관찰. 날 = life 현실 맞춤(땀 보통) · 오른쪽 올은 같은 날을 이론 날(× 역산 배율)로 바꿔 넣음.</small></details>
+<details><summary>코 판 — 양말 전체 코가 닳는 지도</summary><iframe loading="lazy" src="stitch.html"></iframe></details>
+<details><summary>실 속 올 — 섬유 곡선 · 24가닥</summary><iframe loading="lazy" src="yarn.html"></iframe></details>
+<details><summary>하루 사이클 · 부위별 수명 · 세탁 · 발톱 검사</summary><iframe loading="lazy" src="life.html"></iframe></details>
+<details><summary>구역별 헤짐</summary><iframe loading="lazy" src="wear.html"></iframe></details>
+<details><summary>발목 고무단 조임</summary><iframe loading="lazy" src="ankle.html"></iframe></details>
+<details><summary>발에 맞음(늘어남)</summary><iframe loading="lazy" src="fit.html"></iframe></details>
+<details><summary>벗겨짐(미끄러짐)</summary><iframe loading="lazy" src="slip.html"></iframe></details>
+<details><summary>펜 스케치</summary><iframe loading="lazy" src="sketch.html"></iframe></details>
 <script type="module">
 import rough from './vendor/rough.esm.js';
-import { 자세, 세계, 접촉, 보폭, 디딤끝, 국면 } from './gait.mjs';
+import { 자세, 세계, 접촉, 보폭, 디딤끝, 국면, 뒤원 } from './gait.mjs';
 import { 수명, 현실배율 } from './life.mjs';
+import { 줄표, 스트레스, 앞끝몫, 코닳음 } from './stitch.mjs';
+import { 하루걸음 } from './wear.mjs';
+import { 바늘 } from './design.mjs';
+import { 올그림 } from './yarnview.mjs';
 
 const V = document.getElementById('v'), c = V.getContext('2d'), rc = rough.canvas(V), G = document.getElementById('g'), g = G.getContext('2d');
-const S = 780, 땅Y = 495; // px/m · 땅 높이(px)
+const S = 720, 땅Y = 455, 가로 = 740, 세로 = 470, 가운데 = 370; // px/m · 땅 높이(px)
 let 씨 = 1;
 const 펜 = (pts, w = 1.3) => rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 0.7, bowing: 0.6, seed: 씨++ });
+const 곡 = (pts, w = 1.3) => rc.curve(pts, { stroke: '#000', strokeWidth: w, roughness: 0.5, bowing: 0.3, seed: 씨++ }); // 둥근 선(각 없음)
 
-// 발 틀(m · 발목 원점) 윤곽 — [x, y, 발가락쪽?]
-const 양말발 = [[-0.04, 0.06], [-0.058, 0.01], [-0.068, -0.035], [-0.062, -0.066], [-0.035, -0.078], [0.05, -0.078], [0.13, -0.078, 1], [0.172, -0.076, 1], [0.197, -0.067, 1], [0.201, -0.054, 1], [0.186, -0.044, 1], [0.13, -0.036, 1], [0.085, -0.022], [0.04, 0.008], [0.03, 0.06]];
-const 신발 = [[-0.03, 0.03], [-0.062, 0.02], [-0.08, -0.03], [-0.082, -0.08], [-0.075, -0.105], [0.05, -0.105], [0.13, -0.105, 1], [0.21, -0.103, 1], [0.226, -0.088, 1], [0.222, -0.064, 1], [0.196, -0.036, 1], [0.13, -0.022, 1], [0.08, -0.004], [0.045, 0.025]];
-const 깔창 = [[-0.07, -0.081], [0.13, -0.081], [0.205, -0.081, 1]];
+// 발 틀(m · 발목 원점) 윤곽 — [x, y, 발가락쪽?]. 양말은 결(코 줄) · 뒤꿈치 주머니 · 발가락 이음까지 · 정강이 · 신발은 대충.
+const 양말발 = [[-0.04, 0.06], [-0.056, 0.012], [-0.067, -0.035], [-0.06, -0.066], [-0.035, -0.078], [0.05, -0.078], [0.13, -0.078, 1], [0.172, -0.076, 1], [0.197, -0.066, 1], [0.201, -0.054, 1], [0.186, -0.044, 1], [0.13, -0.036, 1], [0.085, -0.022], [0.045, 0.006], [0.03, 0.06]];
+const 양말결 = [0.25, 0.5, 0.75].map((f) => [[-0.04 - 0.02 * f, 0.05 - 0.11 * f], [0.0, -0.02 - 0.045 * f], [0.06, -0.01 - 0.06 * f], [0.12, -0.04 - 0.035 * f, 1], [0.185, -0.05 - 0.02 * f, 1]]);
+const 주머니 = [[-0.052, 0.02], [-0.03, -0.02], [-0.012, -0.05], [-0.01, -0.078]], 발가락이음 = [[0.14, -0.037, 1], [0.15, -0.058, 1], [0.148, -0.077, 1]];
+const 원호 = (cx, cy, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const 뒤호 = 원호(뒤원.중심[0], 뒤원.중심[1], 뒤원.r, 180, 270);
+// 요즘 운동화: 두꺼운 중창 · 둥근 뒤꿈치(로커) · 앞코 들림(토스프링) · 둥근 앞코 — 각 없이 곡선
+const 신발 = [[-0.03, 0.03], [-0.058, 0.026], [-0.077, 0.0], [-0.084, -0.04], ...뒤호, [0.05, -0.105], [0.13, -0.105, 1], [0.19, -0.101, 1], [0.222, -0.091, 1], [0.236, -0.076, 1], [0.229, -0.058, 1], [0.2, -0.04, 1], [0.13, -0.027, 1], [0.085, -0.008], [0.05, 0.02]].map(([x, y, f]) => [x, y, f]);
+const 중창 = [[-0.08, -0.082], [-0.02, -0.085], [0.05, -0.086], [0.13, -0.086, 1], [0.2, -0.082, 1], [0.228, -0.074, 1]];
 const 자리 = { 뒤꿈치: [-0.038, -0.07, 0, 0.022], 뒤축: [-0.064, -0.045, 0, 0.016], 발: [0.04, -0.07, 0, 0.015], 발바닥앞: [0.1, -0.07, 0, 0.024], 발가락: [0.163, -0.07, 1, 0.016], 발톱: [0.182, -0.05, 1, 0.013] };
 // 구멍 고리는 구역마다 한 자리: 발가락 구역 = 발톱 자리(life 발톱검사 · 가장 센 코 앞끝) · 뒤꿈치 구역 = 바닥
 const 닳는곳 = { 뒤꿈치: '뒤꿈치', 뒤축: '뒤꿈치', 발: '발', 발바닥앞: '발바닥앞', 발가락: '발가락', 발톱: '발가락' };
@@ -35,16 +56,17 @@ const L = 수명('보통', 400, 80, 현실배율('보통'));
 const 닳음 = (z, d) => { const k = L[z].곡선, i = Math.min(k.length - 2, Math.floor(d / 5)); const t = (d - k[i][0]) / (k[i + 1][0] - k[i][0]); return k[i][1] + (k[i + 1][1] - k[i][1]) * t; };
 let 최대접 = 0; for (let p = 0; p < 100; p += 0.5) 최대접 = Math.max(최대접, ...Object.values(접촉(p)));
 
-const 화면 = (w, cam) => [450 + (w[0] - cam) * S, 땅Y - w[1] * S];
+const 화면 = (w, cam) => [가운데 + (w[0] - cam) * S, 땅Y - w[1] * S];
+let 점자리 = {}; // 마지막 틀에서 부위 점의 화면 자리(누르기용)
 function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   const k = Math.floor(t), p = (t - k) * 100, z = 자세(p), 기준 = k * 보폭;
   const cam = 보폭 * t - 0.28, W = (pt, 발가락) => { const w = 세계(pt, z, 발가락); return 화면([w[0] + 기준, w[1]], cam); };
-  c.clearRect(0, 0, 900, 520); 씨 = 1;
+  c.clearRect(0, 0, 가로, 세로); 씨 = 1;
   // 트레일: 땅 · 자갈 · 풀(세계에 고정 · 카메라만 움직임)
-  펜([[0, 땅Y], [900, 땅Y]], 1.4);
-  const 왼 = cam - 450 / S, 오 = cam + 450 / S;
+  펜([[0, 땅Y], [가로, 땅Y]], 1.4);
+  const 왼 = cam - 가운데 / S, 오 = cam + 가운데 / S;
   for (let i = Math.floor(왼 / 0.23); i <= 오 / 0.23; i++) {
-    const x = 450 + (i * 0.23 - cam) * S, r = 3 + (((i * 7919) % 5) + 5) % 5, y = 땅Y + 8 + (((i * 104729) % 9) + 9) % 9;
+    const x = 가운데 + (i * 0.23 - cam) * S, r = 3 + (((i * 7919) % 5) + 5) % 5, y = 땅Y + 8 + (((i * 104729) % 9) + 9) % 9;
     c.beginPath(); c.lineWidth = 1; c.ellipse(x, y, r * 1.6, r, 0, 0, 7); c.stroke();
     if (((i % 3) + 3) % 3 === 0) { c.beginPath(); c.moveTo(x + 14, 땅Y); c.lineTo(x + 11, 땅Y - 7); c.moveTo(x + 16, 땅Y); c.lineTo(x + 18, 땅Y - 6); c.stroke(); }
   }
@@ -56,10 +78,13 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   펜([축(1, 0.044), 축(1, -0.046)], 0.8);
   // 양말 목(크루) · 고무단 줄
   for (const [f, w] of [[0.42, 1.4], [0.4, 0.7], [0.38, 0.7], [0.36, 0.7]]) 펜([축(f, 0.041), 축(f, -0.055)], w);
-  // 발 + 양말 · 운동화
-  펜(양말발.map(([x, y, f]) => W([x, y], f)), 1.6);
-  펜(신발.map(([x, y, f]) => W([x, y], f)), 2.2);
-  펜(깔창.map(([x, y, f]) => W([x, y], f)), 0.8);
+  for (const f of [0.3, 0.22, 0.14]) 곡([축(f, 0.04), 축(f, -0.005), 축(f, -0.05)], 0.4); // 양말 다리 결
+  // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게)
+  곡(양말발.map(([x, y, f]) => W([x, y], f)), 1.6);
+  for (const 줄 of 양말결) 곡(줄.map(([x, y, f]) => W([x, y], f)), 0.4);
+  곡(주머니.map(([x, y]) => W([x, y])), 0.8); 곡(발가락이음.map(([x, y, f]) => W([x, y], f)), 0.8);
+  곡(신발.map(([x, y, f]) => W([x, y], f)), 2.2);
+  곡(중창.map(([x, y, f]) => W([x, y], f)), 1);
   // 하이라이트: 빗금 = 닳은 몫 · 검은 점 = 지금 닿는 세기
   const 날 = +document.getElementById('d').value, 접 = 접촉(p);
   for (const [이름, [x, y, f, r]] of Object.entries(자리)) {
@@ -70,6 +95,8 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
     c.setLineDash([2, 3]); c.lineWidth = 0.6; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.setLineDash([]);
     if (d >= 1 && 이름 !== '발가락' && 이름 !== '뒤축') { c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, R * 0.55, 0, 7); c.stroke(); c.lineWidth = 1; }
     const s = 접[이름] / 최대접; if (s > 0.01) { c.beginPath(); c.arc(cx, cy, 2 + 9 * s, 0, 7); c.fill(); }
+    점자리[이름] = [cx, cy, R];
+    if (이름 === 고른부위) { c.lineWidth = 1.6; c.setLineDash([5, 3]); c.beginPath(); c.arc(cx, cy, R + 5, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 1; }
   }
   c.font = '15px sans-serif'; c.fillText(`${p.toFixed(1)}% · ${z.국면}`, 14, 24);
   c.font = '12px sans-serif'; c.fillText(`발목 ${z.발목굽힘.toFixed(0)}° · 엄지 ${z.엄지.toFixed(0)}° · ${날}일째 닳음: ` + ['발가락', '발바닥앞', '뒤꿈치', '발'].map((q) => `${q} ${Math.round(Math.min(1, 닳음(q, 날)) * 100)}%`).join(' · '), 14, 44);
@@ -79,20 +106,51 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
 
 const 선 = { 뒤꿈치: [], 뒤축: [8, 4], 발: [1, 3], 발바닥앞: [12, 3, 2, 3], 발가락: [5, 2], 발톱: [] };
 function 그래프(p) {
-  g.clearRect(0, 0, 900, 210); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
-  const X = (q) => 40 + q * 8.4, Y = (v) => 175 - (v / 최대접) * 150;
-  g.lineWidth = 0.6; g.beginPath(); g.moveTo(X(0), 175); g.lineTo(X(100), 175); g.stroke();
-  for (const [a] of 국면) { g.beginPath(); g.moveTo(X(a), 175); g.lineTo(X(a), 20); g.setLineDash([1, 3]); g.stroke(); g.setLineDash([]); }
-  [['뒤꿈치 닿음', 0], ['굴림', 3], ['디딤', 20], ['앞발 굴림', 45], ['흔들기', 75]].forEach(([t, q]) => g.fillText(t, X(q) + 2, 192));
-  g.fillText(`디딤 0~${디딤끝}% · 흔들기 ${디딤끝}~100%`, X(0), 207);
+  g.clearRect(0, 0, 740, 200); g.strokeStyle = g.fillStyle = '#000'; g.font = '11px sans-serif';
+  const X = (q) => 30 + q * 6.9, Y = (v) => 165 - (v / 최대접) * 145;
+  g.lineWidth = 0.6; g.beginPath(); g.moveTo(X(0), 165); g.lineTo(X(100), 165); g.stroke();
+  for (const [a] of 국면) { g.beginPath(); g.moveTo(X(a), 165); g.lineTo(X(a), 15); g.setLineDash([1, 3]); g.stroke(); g.setLineDash([]); }
+  [['뒤꿈치 닿음', 0], ['굴림', 3], ['디딤', 20], ['앞발 굴림', 45], ['흔들기', 75]].forEach(([t, q]) => g.fillText(t, X(q) + 2, 180));
+  g.fillText(`디딤 0~${디딤끝}% · 흔들기 ${디딤끝}~100%`, X(0), 195);
   for (const [이름, dash] of Object.entries(선)) {
     g.setLineDash(dash); g.lineWidth = 이름 === '발톱' ? 2.4 : 1.3; g.beginPath();
     let 꼭 = [0, 0];
     for (let q = 0; q <= 100; q += 0.5) { const v = 접촉(q)[이름]; q ? g.lineTo(X(q), Y(v)) : g.moveTo(X(q), Y(v)); if (v > 꼭[0]) 꼭 = [v, q]; }
     g.stroke(); g.setLineDash([]); g.fillText(이름, X(꼭[1]) - 12, Y(꼭[0]) - 4);
   }
-  g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p), 15); g.lineTo(X(p), 178); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p), 10); g.lineTo(X(p), 168); g.stroke();
 }
+
+// 부위 누르기 → 오른쪽: 그 부위에서 가장 센 코 하나의 올(yarn.mjs 올 · yarnview.mjs 그림). 날이 지나면 헤짐.
+const 표 = 줄표(), 반 = 바늘 / 2, zoom = document.getElementById('zoom').getContext('2d');
+function 대표코(부위) {
+  let 최고 = [-1, 0, 0];
+  for (let r = 0; r < 표.length; r++) {
+    const 구 = 표[r].마찰구역, 끝몫 = 구 === '발가락' ? 앞끝몫(표[r], 표) : 0;
+    if (부위 === '발톱' ? 구 !== '발가락' || 끝몫 < 0.8 : 부위 === '발가락' ? 구 !== '발가락' || 끝몫 > 0.2 : 구 !== (부위 === '뒤축' ? '뒤꿈치' : 부위)) continue;
+    for (let c2 = 0; c2 < 바늘; c2++) {
+      if (부위 === '뒤축' && !(c2 < 3 || (c2 >= 반 - 3 && c2 < 반))) continue; // 뒤축 쓸림 = 바닥 반의 가장자리(뒤로 올라가는 쪽)
+      const v = 스트레스(r, c2, 표); if (v > 최고[0]) 최고 = [v, r, c2];
+    }
+  }
+  return [최고[1], 최고[2]];
+}
+let 고른부위 = '발톱', 고른코 = 대표코('발톱');
+const 이름말 = { 발톱: '발톱 자리(발가락 앞끝 윗면)', 발가락: '발가락 바닥', 발바닥앞: '발바닥 앞', 뒤꿈치: '뒤꿈치 바닥', 뒤축: '뒤꿈치 뒤(신발 뒤축 쓸림)', 발: '발바닥 가운데' };
+function 올판() {
+  const 날 = +document.getElementById('d').value;
+  document.getElementById('zt').textContent = `${이름말[고른부위]} · ${날}일째`;
+  // 오른쪽 올의 날 = 왼쪽 닳은 몫(life 현실 맞춤)과 이 코의 닳음이 같아지는 stitch 날(이분법) — 두 판이 같은 «헤짐» 을 보게
+  const 몫 = 닳음(닳는곳[고른부위], 날) * (날 >= L[닳는곳[고른부위]].날 ? 날 / L[닳는곳[고른부위]].날 : 1);
+  let lo = 0, hi = 6000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (코닳음(고른코[0], 고른코[1], m * 하루걸음, 표) < 몫) lo = m; else hi = m; }
+  document.getElementById('info').innerHTML = 올그림(zoom, 표, 고른코, Math.round(몫 <= 0 ? 0 : hi));
+}
+V.onclick = (e) => {
+  const b = V.getBoundingClientRect(), x = ((e.clientX - b.left) * 가로) / b.width, y = ((e.clientY - b.top) * 세로) / b.height;
+  let 가까운 = null, 거 = Infinity;
+  for (const [이름, [cx, cy, R]] of Object.entries(점자리)) { const d = Math.hypot(x - cx, y - cy); if (d < R + 14 && d < 거) { 거 = d; 가까운 = 이름; } }
+  if (가까운) { 고른부위 = 가까운; 고른코 = 대표코(가까운); 올판(); }
+};
 
 let t = 0, 돌기 = true, 앞시각 = performance.now();
 const 주기초 = 1.2; // 1배 = 분당 100걸음 → 한 주기(두 걸음) 1.2초
@@ -104,8 +162,13 @@ function 틀(now) {
 }
 document.getElementById('go').onclick = (e) => { 돌기 = !돌기; e.target.textContent = 돌기 ? '멈춤' : '걷기'; };
 document.getElementById('ph').oninput = (e) => { 돌기 = false; document.getElementById('go').textContent = '걷기'; t = Math.floor(t) + +e.target.value / 100; };
-const 날글 = () => { document.getElementById('dl').textContent = document.getElementById('d').value + '일째(현실 맞춤 · 땀 보통)'; };
+const 날글 = () => { document.getElementById('dl').textContent = document.getElementById('d').value + '일째'; 올판(); };
 document.getElementById('d').oninput = 날글; 날글();
+let 날돌 = null;
+document.getElementById('dp').onclick = (e) => {
+  if (날돌) { clearInterval(날돌); 날돌 = null; e.target.textContent = '▶ 날'; return; }
+  e.target.textContent = '■ 날'; 날돌 = setInterval(() => { const s = document.getElementById('d'); s.value = (+s.value + 2) % 401; 날글(); }, 80);
+};
 requestAnimationFrame(틀);
 </script>
 </body></html>
