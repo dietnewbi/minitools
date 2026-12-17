@@ -41,6 +41,7 @@ let 씨 = 1;
 let 깨끗 = true; // 렌더 켬 = 깨끗한 선 · 끔 = 펜 스케치 선(rough)
 const 펜 = (pts, w = 1.3) => rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 깨끗 ? 0 : 0.7, bowing: 깨끗 ? 0 : 0.6, seed: 씨++ });
 const 곡 = (pts, w = 1.3) => rc.curve(pts, { stroke: '#000', strokeWidth: w, roughness: 깨끗 ? 0 : 0.5, bowing: 깨끗 ? 0 : 0.3, seed: 씨++ }); // 둥근 선(각 없음)
+const 버판 = Object.assign(document.createElement('canvas'), { width: 740, height: 470 }), 버 = 버판.getContext('2d'); // 갑피 비침용 덧판(캔버스 #v 크기)
 const 길 = (pts) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
 
 // 발 틀(m · 발목 원점) 윤곽 — [x, y, 발가락쪽?]. 양말은 결(코 줄) · 뒤꿈치 주머니 · 발가락 이음까지 · 정강이 · 신발은 대충.
@@ -100,6 +101,12 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   // 양말 목(크루) · 고무단 줄 · 다리 결 — 다리 둘레 고리
   for (const [f, w] of [[0.42, 1.4], [0.4, 0.6], [0.38, 0.6], [0.36, 0.6]]) 고리(f, 0.041, 0.055, w);
   for (const f of [0.3, 0.22, 0.14]) 고리(f, 0.039, 0.048, 0.35);
+  // 신발 덩이: 안 · 바깥 옆면 + 두 면을 잇는 옆벽 조각 — 돌렸을 때 한 덩이로 보이게(먼 쪽 선만 따로 그려 겹쳐 보이던 것 고침)
+  const 신점 = (pts, sz) => pts.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2));
+  const 돌림 = Math.abs(Math.sin(ψ)) > 0.15;
+  const 덩이 = (pts) => { const a = 신점(pts, 앞쪽); if (!돌림) return [a]; const b = 신점(pts, -앞쪽), 조각 = [b, a]; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; 조각.push([a[i], a[j], b[j], b[i]]); } return 조각; };
+  const 밑창 = [...중창, ...바닥선.slice().reverse()];
+  if (깨끗) { c.fillStyle = 'rgb(234,234,227)'; for (const q of 덩이(밑창)) { 길(q); c.fill(); } c.fillStyle = '#000'; } // 밑창은 발 밑이라 양말보다 먼저
   // 발 + 양말(딥: 결 · 뒤꿈치 주머니 · 발가락 이음) · 운동화(대충 · 둥글게) — 안쪽 · 바깥쪽 옆면 둘
   if (렌더) { // 발 쪽 양말 칠 + 닳은 자리 얇아짐(어두운 얼룩 · 날 따라 짙어짐)
     const 발점 = 양말발.map(([x, y, f]) => W([x, y], f, (앞쪽 * 폭(x, f)) / 2));
@@ -112,14 +119,14 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
     }
     c.restore(); c.fillStyle = '#000';
   }
-  // 신발: 먼 쪽 면은 돌렸을 때만 옅게 · 가까운 면 = 갑피 비침(안 양말 보임) + 밑창 칠
-  const 신점 = (pts, sz) => pts.map(([x, y, f]) => W([x, y], f, (sz * (폭(x, f) + 0.014)) / 2));
-  for (const sz of Math.abs(Math.sin(ψ)) > 0.15 ? [-앞쪽, 앞쪽] : [앞쪽]) {
+  // 갑피 비침: 덩이 조각을 따로 판에 불투명으로 칠한 뒤 한 번에 옅게 얹음(조각끼리 겹쳐 진해지지 않게)
+  if (깨끗) {
+    버.clearRect(0, 0, 버판.width, 버판.height); 버.fillStyle = 'rgb(50,62,82)';
+    for (const q of 덩이(신발)) { 버.beginPath(); q.forEach(([x, y], i) => (i ? 버.lineTo(x, y) : 버.moveTo(x, y))); 버.closePath(); 버.fill(); }
+    c.globalAlpha = 0.14; c.drawImage(버판, 0, 0); c.globalAlpha = 1;
+  }
+  for (const sz of 돌림 && !깨끗 ? [-앞쪽, 앞쪽] : [앞쪽]) { // 렌더 켬 = 가까운 면 선만(먼 쪽은 덩이 칠로) · 끔 = 스케치 두 면
     const 가까 = sz === 앞쪽;
-    if (깨끗 && 가까) {
-      길(신점(신발, sz)); c.fillStyle = 'rgba(50,62,82,0.14)'; c.fill();
-      길([...신점(중창, sz), ...신점(바닥선, sz).reverse()]); c.fillStyle = 'rgba(246,246,240,0.96)'; c.fill(); c.fillStyle = '#000';
-    }
     곡([...신점(신발, sz), 신점(신발, sz)[0]], 가까 ? 2 : 0.5);
     곡(신점(중창, sz), 가까 ? 0.9 : 0.4);
     곡(양말발.map(([x, y, f]) => W([x, y], f, (sz * 폭(x, f)) / 2)), 가까 ? 1.4 : 0.4);
