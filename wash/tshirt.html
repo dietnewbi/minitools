@@ -11,12 +11,13 @@
 <p id="d"></p>
 <p><small>Typical settings: top-loading washer · Normal course · Medium spin · 100% cotton T-shirt. The neck band colour shows how far it is stretched (white = rest, red = most). Stretch % is for comparing scenes, not a lab value. Force directions: <a href="index.html">wash table</a>.</small></p>
 <script type="module">
-import { 천, 걸음, 립늘음, 장면 } from './cloth.mjs';
+import { 천, 걸음, 립늘음, 장면, 옮기기, 밀어내기, 날개방향 } from './cloth.mjs';
 const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 420, OX = 240, OY = 130;
 const X = (x) => OX + x * S, Y = (y) => OY + y * S;
-let 이름 = '널기', c, t = 0, 최대 = 0;
+let 이름 = '널기', c, c2 = null, t = 0, 최대 = 0, 닿음 = 0, 각 = 0;
 function 시작(n) {
-  이름 = n; c = 천(); 장면[n].준비(c); t = 0; 최대 = 0;
+  이름 = n; c = 천(); 장면[n].준비(c); t = 0; 최대 = 0; 각 = 0;
+  c2 = n === '세탁' ? 옮기기(천(0.6), 0.55, 0.5) : null; // 세탁엔 다른 옷(작은 면티) 하나 더 — 부딪힘 · 엉킴
   document.getElementById('d').textContent = 장면[n].en;
 }
 function 스케치() {
@@ -30,9 +31,9 @@ function 스케치() {
   }
   g.stroke();
 }
-function 칠() {
+function 칠(c, 색 = 'rgba(214,222,234,0.95)', 립보임 = true) {
   const p = c.p;
-  g.fillStyle = 'rgba(214,222,234,0.95)'; g.strokeStyle = 'rgba(120,130,150,0.5)'; g.lineWidth = 1;
+  g.fillStyle = 색; g.strokeStyle = 'rgba(120,130,150,0.5)'; g.lineWidth = 1;
   for (const q of c.칸) { // 천 칠 — 격자 네모
     g.beginPath(); g.moveTo(X(p[2 * q[0]]), Y(p[2 * q[0] + 1]));
     for (let k = 1; k < 4; k++) g.lineTo(X(p[2 * q[k]]), Y(p[2 * q[k] + 1]));
@@ -44,18 +45,32 @@ function 칠() {
     g.beginPath(); g.moveTo(X(p[2 * i]), Y(p[2 * i + 1])); g.lineTo(X(p[2 * j]), Y(p[2 * j + 1])); g.stroke();
   }
   g.lineWidth = 4; // 목 립 — 늘음 색
-  for (const k of c.립) {
+  if (립보임) for (const k of c.립) {
     const i = c.a[k], j = c.b[k], e = Math.hypot(p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]) / c.쉼[k] - 1, a = Math.max(0, Math.min(1, e / 0.12));
     g.strokeStyle = `rgb(${200 + 55 * a},${200 - 170 * a},${200 - 170 * a})`;
     g.beginPath(); g.moveTo(X(p[2 * i]), Y(p[2 * i + 1])); g.lineTo(X(p[2 * j]), Y(p[2 * j + 1])); g.stroke();
   }
   g.lineWidth = 1;
 }
+function 위에서() { // 통을 위에서 본 작은 그림 — 날개가 한쪽으로 돌다 반대로 · 옷이 따라 돎
+  const cx = 840, cy = 70, R = 50, d = 날개방향(t / 60);
+  g.strokeStyle = '#555'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  g.beginPath(); g.arc(cx, cy, 14, 0, 7); g.stroke();
+  g.strokeStyle = '#2a6'; g.lineWidth = 2; g.beginPath(); const a0 = t / 60 * 3 * d; g.arc(cx, cy, 30, a0, a0 + 1.6 * d, d < 0); g.stroke();
+  const ae = a0 + 1.6 * d; g.beginPath(); g.moveTo(cx + 30 * Math.cos(ae), cy + 30 * Math.sin(ae)); g.lineTo(cx + 30 * Math.cos(ae) - 6 * Math.cos(ae + d * 1.2), cy + 30 * Math.sin(ae) - 6 * Math.sin(ae + d * 1.2)); g.stroke();
+  g.fillStyle = 'rgba(160,175,200,0.9)'; g.beginPath(); g.arc(cx + 42 * Math.cos(각), cy + 42 * Math.sin(각), 7, 0, 7); g.fill();
+  g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText('Top view', cx - 26, cy + R + 16); g.fillText(d > 0 ? 'pulsator: clockwise' : 'pulsator: anticlockwise', cx - 60, cy + R + 30);
+}
 function 돌기() {
-  for (let k = 0; k < 2; k++) { 걸음(c, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null }); t++; }
+  for (let k = 0; k < 2; k++) {
+    if (c2) { 닿음 = 밀어내기(c, c2); 각 += 날개방향(t / 60) * 0.02; } // 밀어낸 뒤 걸음 — 천 제약이 밀린 자리를 다시 고름(거꾸로 하면 목 립이 튐)
+    걸음(c, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null });
+    if (c2) 걸음(c2, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 });
+    t++;
+  }
   const e = 립늘음(c); 최대 = Math.max(최대, e);
-  g.clearRect(0, 0, cv.width, cv.height); 스케치(); 칠();
-  document.getElementById('r').textContent = `Neck band stretch: ${(e * 100).toFixed(1)}% now · ${(최대 * 100).toFixed(1)}% peak`;
+  g.clearRect(0, 0, cv.width, cv.height); 스케치(); if (c2) 칠(c2, 'rgba(232,214,190,0.95)', false); 칠(c); if (c2) 위에서();
+  document.getElementById('r').textContent = `Neck band stretch: ${(e * 100).toFixed(1)}% now · ${(최대 * 100).toFixed(1)}% peak` + (c2 ? ` · touching the other garment at ${닿음} points` : '');
   requestAnimationFrame(돌기);
 }
 for (const b of document.querySelectorAll('button')) b.onclick = () => 시작(b.dataset.s);

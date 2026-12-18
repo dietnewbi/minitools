@@ -23,3 +23,14 @@ import { 천 as 새천, 걸음 as 한걸음, 장면 as 장 } from './cloth.mjs';
   const 폭 = Math.max(...xs) - Math.min(...xs), 높 = Math.max(...ys) - Math.min(...ys);
   assert(폭 > 0.75 && 높 > 0.8, `세탁 — 통을 돎(구석에 안 뭉침) 가로 ${폭.toFixed(2)} · 세로 ${높.toFixed(2)}`);
   console.log('OK 세탁 돎', 폭.toFixed(2), 높.toFixed(2)); }
+
+// 다른 옷과 부딪힘: 두 천이 같은 물살에서 서로 밀어냄 — 닿은 점이 생기고, 밀어낸 뒤 거리 r 안 쌍이 줄어듦 · 날개 방향은 바뀜
+import { 옮기기, 밀어내기, 날개방향, 립늘음 } from './cloth.mjs';
+{ const a = 새천(), b = 옮기기(새천(0.6), 0.55, 0.5), sc = 장.세탁; let 합 = 0;
+  let 립최 = 0;
+  for (let s = 0; s < 900; s++) { 합 += 밀어내기(a, b); 한걸음(a, sc.힘, s / 60, { 강성: sc.강성, 벽: sc.벽 }); 한걸음(b, sc.힘, s / 60, { 강성: sc.강성, 벽: sc.벽 }); 립최 = Math.max(립최, 립늘음(a)); }
+  assert(립최 < 0.3, `부딪혀도 목 립이 튀지 않음(혼자 23 % 안팎) ${(립최 * 100).toFixed(1)} %`);
+  const 뒤 = 밀어내기(a, b), 또 = 밀어내기(a, b);
+  assert(합 > 0, '세탁 — 두 옷이 부딪힘'); assert(또 <= 뒤, `밀어낸 뒤 닿음이 줄어듦 ${뒤} → ${또}`);
+  const 방 = new Set(); for (let t = 0; t < 12; t += 0.5) 방.add(날개방향(t)); assert(방.size === 2, '날개 방향이 바뀜');
+  console.log('OK 두 옷 부딪힘', 합, 뒤, '→', 또, '립최대', (립최 * 100).toFixed(1)); }

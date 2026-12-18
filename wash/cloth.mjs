@@ -64,6 +64,28 @@ export function 걸음(c, f, t, { dt = 1 / 60, 감쇠 = 0.04, 강성 = 0.9, 반�
   }
 }
 
+/** 다른 옷 — 천을 (dx, dy) 만큼 옮김(놓기). */
+export function 옮기기(c, dx, dy) { for (let i = 0; i < c.n; i++) { c.p[2 * i] += dx; c.q[2 * i] += dx; c.p[2 * i + 1] += dy; c.q[2 * i + 1] += dy; } return c; }
+
+/** 두 옷이 서로 파고들지 않게 — 거리 r 안의 점 쌍을 반씩 밀어냄. 닿은 점 쌍 수를 돌려줌(엉킴 정도). 2D 라 «겹쳐 감김» 은 못 함 — 부딪혀 눌림 · 서로 끌림만 [I]. */
+export function 밀어내기(c1, c2, r = 0.03) {
+  let 닿음 = 0; const p = c1.p, s = c2.p, r2 = r * r;
+  for (let i = 0; i < c1.n; i++) {
+    const x = p[2 * i], y = p[2 * i + 1];
+    for (let j = 0; j < c2.n; j++) {
+      const dx = s[2 * j] - x, dy = s[2 * j + 1] - y; if (dx > r || dx < -r || dy > r || dy < -r) continue;
+      const d2 = dx * dx + dy * dy; if (d2 >= r2 || d2 < 1e-12) continue;
+      const d = Math.sqrt(d2), m = (r - d) / d / 2; 닿음++;
+      if (!c1.고정[i]) { p[2 * i] -= dx * m; p[2 * i + 1] -= dy * m; }
+      if (!c2.고정[j]) { s[2 * j] += dx * m; s[2 * j + 1] += dy * m; }
+    }
+  }
+  return 닿음;
+}
+
+/** 위에서 본 날개 방향 — 몇 초마다 바뀜(+1 / −1) [C · 몇 바퀴마다 방향 바뀜]. 주기는 그림용. **순수.** */
+export const 날개방향 = (t) => (Math.sin(t * 0.6) >= 0 ? 1 : -1);
+
 /** 목 립 평균 늘음(쉼 길이 대비 · 당겨진 것만). */
 export function 립늘음(c) {
   let s = 0;
