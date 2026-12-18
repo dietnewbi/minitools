@@ -71,13 +71,23 @@ export function 립늘음(c) {
   return c.립.length ? s / c.립.length : 0;
 }
 
+/** 통돌이 물살 — 통 상자 [-0.25, -0.3, 1.25, 1.3](y 아래로 +) 안 두 소용돌이 + 작은 무게. 그림용 단위. **순수.** */
+export const 통 = [-0.25, -0.3, 1.25, 1.3];
+export function 물살(x, y, t) {
+  const ξ = Math.min(1, Math.max(0, (x - 통[0]) / (통[2] - 통[0]))), η = Math.min(1, Math.max(0, (y - 통[1]) / (통[3] - 통[1])));
+  const 세기 = 20 * (0.35 + 0.65 * Math.abs(Math.sin(t * 2.2))) * (0.4 + 0.6 * η);
+  return [세기 * Math.PI * Math.sin(2 * Math.PI * ξ) * Math.cos(Math.PI * η), -세기 * 2 * Math.PI * Math.cos(2 * Math.PI * ξ) * Math.sin(Math.PI * η) * 0.5 + 0.6];
+}
+
 /** 장면 — 화면 글(영어) · 고정점 준비 · 힘 · 강성. 힘 크기는 그림용 단위. */
 export const 장면 = {
   세탁: {
-    en: 'Wash: the pulsator flow is strong low in the tub and weak higher up, and reverses every few turns',
-    강성: 0.6, 준비: () => {}, 벽: [-0.25, -0.3, 1.25, 1.3],
+    en: 'Wash: the pulsator throws water outward along the bottom; it climbs the tub wall and sinks in the middle, so the shirt rolls round the tub',
+    강성: 0.6, 준비: () => {}, 벽: 통,
     // 심장 꼴 흐름 — 아래가 세고 위가 약함 [C 특허 US 5865047] · 몇 바퀴마다 방향 바뀜 [C]
-    힘: (i, x, y, t) => [(Math.sign(Math.sin(t * 2.2)) || 1) * 14 * y * y, 2],
+    // 옆에서 본 두 소용돌이(흐름 함수 ψ = sin 2πξ · sin πη): 바닥에서 날개가 물을 바깥으로 → 벽 타고 올라감 → 위에서 가운데로 → 가운데로 가라앉음 [I · 위 특허의 흐름 그림 꼴]
+    // 세기 = 날개가 돌 때 세고 멈출 때 약함(|sin|) · 바닥 쪽 더 셈 · 젖은 옷은 물과 거의 같은 무게라 무게 힘은 작게(0.6) [I]
+    힘: (i, x, y, t) => 물살(x, y, t),
   },
   탈수: {
     en: 'Spin: pressed to the tub wall, one sleeve catches first; the tub drags the rest sideways while water drains down',
