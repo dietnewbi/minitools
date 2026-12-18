@@ -3,7 +3,7 @@
 // 사용자 12-17 «레퍼런스 참조해가지고 이전에 양말 시뮬레이션 했던 것처럼» · «왜 목이 늘어나?» · «항상 똑같은 포지션».
 // 늘음 % 는 그림용(PBD 강성은 실제 탄성계수가 아님) — 장면끼리 비교만 한다. 힘 방향 근거 = tshirt.mjs · trunk_wash.md §10.
 
-const 열 = 25, 행 = 30;
+const 열기본 = 25, 행기본 = 30;
 /** 면티 앞판 꼴(단위 정사각 안) — 몸판 · 소매 · 목 구멍. */
 export function 안(u, v) {
   const 목 = Math.hypot(u - 0.5, v - 0.06) < 0.13;
@@ -14,11 +14,12 @@ export function 안(u, v) {
 const 목립 = (u, v) => Math.abs(Math.hypot(u - 0.5, v - 0.06) - 0.13) < 0.055 && v < 0.25;
 
 /** 천 만들기 — 점 · 제약 · 목 립 제약 번호. */
-export function 천(크기 = 1) {
+/** 꼴 = (u, v) → 천 안인가 · 립꼴 = 늘음을 재는 띠(없으면 빈 띠) · 격자 = [열, 행]. 기본은 면티(목 립). */
+export function 천(크기 = 1, 꼴 = 안, 립꼴 = 목립, [열, 행] = [열기본, 행기본]) {
   const 번 = new Map(), 점 = [], 고정 = [];
   for (let y = 0; y < 행; y++) for (let x = 0; x < 열; x++) {
     const u = x / (열 - 1), v = y / (행 - 1);
-    if (!안(u, v)) continue;
+    if (!꼴(u, v)) continue;
     번.set(y * 열 + x, 점.length / 2); 점.push(u * 크기, v * 크기); 고정.push(0);
   }
   const a = [], b = [], 배 = [], 립 = [];
@@ -26,7 +27,7 @@ export function 천(크기 = 1) {
     if (x2 >= 열 || y2 >= 행) return;
     const i = 번.get(y1 * 열 + x1), j = 번.get(y2 * 열 + x2);
     if (i === undefined || j === undefined) return;
-    if (m === 1 && 목립(x1 / (열 - 1), y1 / (행 - 1)) && 목립(x2 / (열 - 1), y2 / (행 - 1))) 립.push(a.length);
+    if (m === 1 && 립꼴(x1 / (열 - 1), y1 / (행 - 1)) && 립꼴(x2 / (열 - 1), y2 / (행 - 1))) 립.push(a.length);
     a.push(i); b.push(j); 배.push(m);
   };
   for (let y = 0; y < 행; y++) for (let x = 0; x < 열; x++) {

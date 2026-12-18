@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A mixed load in a see-through top-loader</title>
+<!-- 사용자 12-18 «상의 하의 양말(여기선 이게포인트) 빨래 정량을 랜덤으로 … 투명한 세탁기에 빨래들이 어떻게 랜덤배치» · «수영복 같이 통돌이만 쓰는경우». 천 = cloth.mjs · 짐 = laundry.mjs. -->
+<style>body{margin:12px;font-family:sans-serif;color:#000;background:#fff}button{margin-right:6px}#cv{border:1px solid #ccc;max-width:100%}small{color:#555}td{padding:1px 8px}</style>
+</head><body>
+<p><button id="new">New random load</button><button id="swim">Swimsuit only</button> <b id="r"></b></p>
+<canvas id="cv" width="760" height="760"></canvas>
+<table id="t"></table>
+<p id="d"></p>
+<p><small>A typical home load is about 3.4 kg (Europe, Japan, New Zealand surveys). Dry weights: T-shirt 125–250 g, jeans 0.5–0.6 kg, a pair of socks 27–65 g. There is no public survey of how many tops, bottoms and socks go in one load, so the load is built as «one outfit a day» (top, bottoms every other day, one pair of socks) until it reaches 3.4 kg. This is a side cut through the tub, so only about a third of the load is drawn. Water speed is an estimate (about 0.5 m/s along the bottom); no study has filmed laundry inside a running top-loader, so where things end up is what this model gives, not a measurement. <a href="index.html">wash table</a> · <a href="tshirt.html">one T-shirt</a></small></p>
+<script type="module">
+import { 날개, 통 } from './cloth.mjs';
+import { 짐, 단면, 넣기, 돌림, 배치, 품목 } from './laundry.mjs';
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 440, OX = 160, OY = 170;
+const X = (x) => OX + x * S, Y = (y) => OY + y * S;
+const 이름 = { 상의: 'Tops', 하의: 'Bottoms', 양말: 'Socks (single)', 수영복: 'Swimsuit' };
+let 천들 = [], t = 0, 씨 = 1, 모드 = '섞음', 전체 = null, 누 = {}, 번 = 0;
+function 시작() {
+  전체 = 짐(씨, 모드); const 목록 = 모드 === '수영복' ? 전체.목록 : 단면(전체.목록, 0.35, 씨 + 6);
+  천들 = 넣기(목록, 씨 + 2); t = 0; 누 = {}; 번 = 0;
+  document.getElementById('d').textContent = 모드 === '수영복'
+    ? 'Swimsuit alone in the top-loader: with nothing to rub against it rolls freely in the flow. For swimwear the known damage is chlorine and spin stretching the spandex, not rubbing.'
+    : 'Mixed load: the pulsator turns 1 s, rests 0.5 s, turns back. Socks are the smallest pieces — watch where they end up.';
+}
+function 통그림() { // 투명 통 — 옅은 파랑 · 굵은 테 · 유리 반사 · 날개(돌 때 진함)
+  const [a, b, c, d] = 통;
+  g.fillStyle = 'rgba(190,225,245,0.35)'; g.fillRect(X(a), Y(b), (c - a) * S, (d - b) * S);
+  g.strokeStyle = 'rgba(80,130,170,0.9)'; g.lineWidth = 3; g.strokeRect(X(a), Y(b), (c - a) * S, (d - b) * S);
+  g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 6; g.beginPath(); g.moveTo(X(a) + 14, Y(b) + 20); g.lineTo(X(a) + 14, Y(d) - 20); g.stroke();
+  g.fillStyle = 날개(t / 60) ? 'rgba(60,90,120,0.9)' : 'rgba(150,160,170,0.9)'; g.fillRect(X(0.2), Y(d) - 8, 0.6 * S, 8);
+}
+function 칠(c) {
+  const p = c.p; g.fillStyle = 품목[c.종류].색; g.strokeStyle = 'rgba(60,60,80,0.35)'; g.lineWidth = 0.6;
+  for (const q of c.칸) { g.beginPath(); g.moveTo(X(p[2 * q[0]]), Y(p[2 * q[0] + 1])); for (let k = 1; k < 4; k++) g.lineTo(X(p[2 * q[k]]), Y(p[2 * q[k] + 1])); g.closePath(); g.fill(); g.stroke(); }
+}
+function 표() {
+  const 셈 = {}; 전체.목록.forEach((i) => (셈[i.종류] = (셈[i.종류] || 0) + 1));
+  const 그림셈 = {}; 천들.forEach((c) => (그림셈[c.종류] = (그림셈[c.종류] || 0) + 1));
+  let h = '<tr><th></th><th>In the load</th><th>Drawn</th><th>Depth (0 top · 1 bottom)</th><th>Time at the wall</th></tr>';
+  for (const k in 셈) { const a = 누[k]; h += `<tr><td>${이름[k]}</td><td>${셈[k]}</td><td>${그림셈[k] || 0}</td><td>${a && 번 ? (a.깊이 / 번).toFixed(2) : '–'}</td><td>${a && 번 ? Math.round((a.벽몫 / 번) * 100) + '%' : '–'}</td></tr>`; }
+  document.getElementById('t').innerHTML = h;
+  document.getElementById('r').textContent = `Load ${전체.kg} kg · ${(t / 60).toFixed(0)} s · pulsator ${날개(t / 60) ? 'turning' : 'resting'}`;
+}
+function 돌기() {
+  돌림(천들, t / 60); t++;
+  if (t > 300 && t % 15 === 0) { 번++; const b = 배치(천들); for (const k in b) { 누[k] = 누[k] || { 깊이: 0, 벽몫: 0 }; 누[k].깊이 += b[k].깊이; 누[k].벽몫 += b[k].벽몫; } }
+  g.clearRect(0, 0, cv.width, cv.height); 통그림();
+  for (const c of 천들) if (c.종류 !== '양말') 칠(c);
+  for (const c of 천들) if (c.종류 === '양말') 칠(c); // 양말을 위에 — 포인트
+  if (t % 10 === 0) 표();
+  requestAnimationFrame(돌기);
+}
+document.getElementById('new').onclick = () => { 모드 = '섞음'; 씨 = (씨 * 7 + 3) % 9973; 시작(); };
+document.getElementById('swim').onclick = () => { 모드 = '수영복'; 시작(); };
+window.빨래 = { 배치: () => 배치(천들), 수: () => 천들.length };
+시작(); 표(); 돌기();
+</script>
+</body></html>
