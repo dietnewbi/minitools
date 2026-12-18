@@ -11,7 +11,7 @@
 <p id="d"></p>
 <p><small>Typical settings: top-loading washer · Normal course · Medium spin · 100% cotton T-shirt. The neck band colour shows how far it is stretched (white = rest, red = most). Stretch % is for comparing scenes, not a lab value. Force directions: <a href="index.html">wash table</a>.</small></p>
 <script type="module">
-import { 천, 걸음, 립늘음, 장면, 옮기기, 밀어내기, 날개방향 } from './cloth.mjs';
+import { 천, 걸음, 립늘음, 장면, 옮기기, 밀어내기, 날개방향, 날개 } from './cloth.mjs';
 const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 420, OX = 240, OY = 130;
 const X = (x) => OX + x * S, Y = (y) => OY + y * S;
 let 이름 = '널기', c, c2 = null, t = 0, 최대 = 0, 닿음 = 0, 각 = 0;
@@ -56,14 +56,14 @@ function 위에서() { // 통을 위에서 본 작은 그림 — 날개가 한�
   const cx = 840, cy = 70, R = 50, d = 날개방향(t / 60);
   g.strokeStyle = '#555'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
   g.beginPath(); g.arc(cx, cy, 14, 0, 7); g.stroke();
-  g.strokeStyle = '#2a6'; g.lineWidth = 2; g.beginPath(); const a0 = t / 60 * 3 * d; g.arc(cx, cy, 30, a0, a0 + 1.6 * d, d < 0); g.stroke();
+  g.strokeStyle = 날개(t / 60) ? '#2a6' : '#bbb'; g.lineWidth = 2; g.beginPath(); const a0 = t / 60 * 3 * d; g.arc(cx, cy, 30, a0, a0 + 1.6 * d, d < 0); g.stroke();
   const ae = a0 + 1.6 * d; g.beginPath(); g.moveTo(cx + 30 * Math.cos(ae), cy + 30 * Math.sin(ae)); g.lineTo(cx + 30 * Math.cos(ae) - 6 * Math.cos(ae + d * 1.2), cy + 30 * Math.sin(ae) - 6 * Math.sin(ae + d * 1.2)); g.stroke();
   g.fillStyle = 'rgba(160,175,200,0.9)'; g.beginPath(); g.arc(cx + 42 * Math.cos(각), cy + 42 * Math.sin(각), 7, 0, 7); g.fill();
-  g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText('Top view', cx - 26, cy + R + 16); g.fillText(d > 0 ? 'pulsator: clockwise' : 'pulsator: anticlockwise', cx - 60, cy + R + 30);
+  g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText('Top view', cx - 26, cy + R + 16); g.fillText(!날개(t / 60) ? 'pulsator: pause' : d > 0 ? 'pulsator: clockwise' : 'pulsator: anticlockwise', cx - 60, cy + R + 30);
 }
 function 돌기() {
-  for (let k = 0; k < 2; k++) {
-    if (c2) { 닿음 = 밀어내기(c, c2); 각 += 날개방향(t / 60) * 0.02; } // 밀어낸 뒤 걸음 — 천 제약이 밀린 자리를 다시 고름(거꾸로 하면 목 립이 튐)
+  for (let k = 0; k < 1; k++) { // 한 화면에 한 걸음(1/60 s) — 화면 시간 = 시뮬 시간(날개 3 초 주기 · 한 바퀴 4.5 초가 그대로 보임)
+    if (c2) { 닿음 = 밀어내기(c, c2); 각 += 날개(t / 60) * 0.02; } // 밀어낸 뒤 걸음 — 천 제약이 밀린 자리를 다시 고름(거꾸로 하면 목 립이 튐)
     걸음(c, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null });
     if (c2) 걸음(c2, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 });
     t++;

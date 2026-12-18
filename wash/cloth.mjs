@@ -47,7 +47,7 @@ export function 걸음(c, f, t, { dt = 1 / 60, 감쇠 = 0.04, 강성 = 0.9, 반�
   const { p, q } = c, k = 1 - 감쇠;
   for (let i = 0; i < c.n; i++) {
     if (c.고정[i]) continue;
-    const x = p[2 * i], y = p[2 * i + 1], [ax, ay] = f(i, x, y, t);
+    const x = p[2 * i], y = p[2 * i + 1], [ax, ay] = f(i, x, y, t, (x - q[2 * i]) / dt, (y - q[2 * i + 1]) / dt); // 힘에 천 속도도 넘김(물살 항력용)
     const vx = (x - q[2 * i]) * k, vy = (y - q[2 * i + 1]) * k;
     q[2 * i] = x; q[2 * i + 1] = y;
     p[2 * i] = x + vx + ax * dt * dt; p[2 * i + 1] = y + vy + ay * dt * dt;
@@ -83,8 +83,10 @@ export function 밀어내기(c1, c2, r = 0.03) {
   return 닿음;
 }
 
-/** 위에서 본 날개 방향 — 몇 초마다 바뀜(+1 / −1) [C · 몇 바퀴마다 방향 바뀜]. 주기는 그림용. **순수.** */
-export const 날개방향 = (t) => (Math.sin(t * 0.6) >= 0 ? 1 : -1);
+/** 날개 정역 — 3 초 주기: 1 초 돎 · 0.5 초 쉼 · 반대로 1 초 · 0.5 초 쉼 [C LG KR20140018920A 실시예 170 rpm 1 s 온 / 0.5 s 오프 · 단 헹굼 중 배수 · 급수 단계 값, 세탁 단계 초 값은 못 찾음 G · TFT §11]. **순수.** */
+export const 날개 = (t) => { const r = ((t % 3) + 3) % 3; return r < 1 ? 1 : r < 1.5 ? 0 : r < 2.5 ? -1 : 0; };
+/** 위에서 본 날개 방향 — 쉬는 동안은 앞 방향(+1 / −1). */
+export const 날개방향 = (t) => 날개(t) || (((t % 3) + 3) % 3 < 1.5 ? 1 : -1);
 
 /** 목 립 평균 늘음(쉼 길이 대비 · 당겨진 것만). */
 export function 립늘음(c) {
@@ -93,23 +95,30 @@ export function 립늘음(c) {
   return c.립.length ? s / c.립.length : 0;
 }
 
-/** 통돌이 물살 — 통 상자 [-0.25, -0.3, 1.25, 1.3](y 아래로 +) 안 두 소용돌이 + 작은 무게. 그림용 단위. **순수.** */
-export const 통 = [-0.25, -0.3, 1.25, 1.3];
+/** 통돌이 물 속도(단위/초) — 통 상자 [-0.25, -0.3, 1.25, 1.3](y 아래로 +) 안 두 소용돌이. 1 단위 ≈ 0.33 m(통 안지름 ≈ 0.5 m [C §8 15 kg 통]).
+ *  바닥 바깥 흐름 최대 ≈ 0.5 m/s ≈ 1.5 단위/s [I · 날개 끝 2.3–3.1 m/s × 0.18 · 실측 못 찾음 G · TFT §11] · 날개 쉴 때 물은 관성으로 절반쯤 이어 돎 [I]. **순수.** */
+export const 통 = [-0.25, -0.3, 1.25, 1.3], 바닥물살 = 1.5;
 export function 물살(x, y, t) {
   const ξ = Math.min(1, Math.max(0, (x - 통[0]) / (통[2] - 통[0]))), η = Math.min(1, Math.max(0, (y - 통[1]) / (통[3] - 통[1])));
-  const 세기 = 20 * (0.35 + 0.65 * Math.abs(Math.sin(t * 2.2))) * (0.4 + 0.6 * η);
-  return [세기 * Math.PI * Math.sin(2 * Math.PI * ξ) * Math.cos(Math.PI * η), -세기 * 2 * Math.PI * Math.cos(2 * Math.PI * ξ) * Math.sin(Math.PI * η) * 0.5 + 0.6];
+  const 세기 = 바닥물살 * (날개(t) ? 1 : 0.5) * (0.4 + 0.6 * η);
+  return [세기 * Math.sin(2 * Math.PI * ξ) * Math.cos(Math.PI * η), -세기 * Math.cos(2 * Math.PI * ξ) * Math.sin(Math.PI * η)];
+}
+/** 물살 항력 — a = k · |u − v| (u − v) [C 꼴 · Cd 수직 1.2–2.0 · TFT §11] · k 는 그림용 · 젖은 옷 무게는 물과 거의 같아 작게(0.6) [I]. */
+export const 항력 = 40;
+export function 물힘(x, y, t, vx, vy) {
+  const [ux, uy] = 물살(x, y, t), dx = ux - vx, dy = uy - vy, m = Math.hypot(dx, dy), g = 항력 * m / (1 + 항력 * m / 60); // 반암시(÷(1 + k|Δ|dt)) — 한 걸음에 물 속도를 넘어 튀지 않게
+  return [g * dx, g * dy + 0.6];
 }
 
 /** 장면 — 화면 글(영어) · 고정점 준비 · 힘 · 강성. 힘 크기는 그림용 단위. */
 export const 장면 = {
   세탁: {
-    en: 'Wash: the pulsator throws water outward along the bottom; it climbs the tub wall and sinks in the middle, so the shirt rolls round the tub',
+    en: 'Wash: the pulsator turns 1 s, rests 0.5 s, turns back 1 s. Water is thrown outward along the bottom, climbs the wall and sinks in the middle; the shirt is dragged round one loop in about 4–5 s',
     강성: 0.6, 준비: () => {}, 벽: 통,
     // 심장 꼴 흐름 — 아래가 세고 위가 약함 [C 특허 US 5865047] · 몇 바퀴마다 방향 바뀜 [C]
     // 옆에서 본 두 소용돌이(흐름 함수 ψ = sin 2πξ · sin πη): 바닥에서 날개가 물을 바깥으로 → 벽 타고 올라감 → 위에서 가운데로 → 가운데로 가라앉음 [I · 위 특허의 흐름 그림 꼴]
-    // 세기 = 날개가 돌 때 세고 멈출 때 약함(|sin|) · 바닥 쪽 더 셈 · 젖은 옷은 물과 거의 같은 무게라 무게 힘은 작게(0.6) [I]
-    힘: (i, x, y, t) => 물살(x, y, t),
+    // 옷은 물 속도를 항력으로 따라감(물힘) · 날개 1 초 돎 · 0.5 초 쉼 정역 · 바닥 쪽 셈
+    힘: (i, x, y, t, vx, vy) => 물힘(x, y, t, vx, vy),
   },
   탈수: {
     en: 'Spin: pressed to the tub wall, one sleeve catches first; the tub drags the rest sideways while water drains down',
