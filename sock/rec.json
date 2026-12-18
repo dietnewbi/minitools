@@ -1,0 +1,14 @@
+{
+  "_": "sock 2화 «Pick a fabric — how many wears until the first hole?» 클립 목록 — rec.py CLIPS 꼴. ?rec=1 이면 canvas 를 그 크기로 다시 그림(걷기 1600×1016 · 교통 지도 1600×1200 · cmp 는 둘 다 1600×900). 숫자 = window.__rec.nums. 날은 두 시계: walk = 신은 날(현실 맞춤) · traffic = 모델 날 — 한 장면에 섞지 않는다.",
+  "select": "canvas",
+  "clips": [
+    { "name": "k0_build", "page": "sock/walk.html", "steps": ["?rec=1&step=0", "?rec=1&step=1", "?rec=1&step=2", "?rec=1&step=3", "?rec=1&step=4"], "select": "#v", "acts": [["w", 2.5]], "note": "빈 종이 → 땅과 다리 → 양말 → 신발 → 닿는 힘 · 닳음 · 숫자" },
+    { "name": "k1_walk", "page": "sock/walk.html?rec=1&day=0&play=1", "select": "#v", "acts": [["w", 10]], "nums": ["cotton.toeWorn", "cotton.firstHoleDay"], "note": "면 — 49 일째 발가락 구멍" },
+    { "name": "k2_cmp_synthetic", "page": "sock/walk.html?rec=1&cmp=1&mt=synthetic&day=0&play=1", "select": "#v", "acts": [["w", 12]], "nums": ["cotton.firstHoleDay", "synthetic.firstHoleDay"], "note": "면 49 대 합성 237 (합성 값은 나일론 혼방 마모 ×4.3 을 전체에 씀 [C-weak])" },
+    { "name": "k3_cmp_wool", "page": "sock/walk.html?rec=1&cmp=1&mt=wool&day=0&play=1", "select": "#v", "acts": [["w", 6]], "nums": ["cotton.firstHoleDay", "wool.firstHoleDay", "wool.tighterPct"], "note": "면 49 대 울 21 · 울은 30 일에 14.9 % 조임" },
+    { "name": "k4_cmp_regenerated", "page": "sock/walk.html?rec=1&cmp=1&mt=regenerated&day=0&play=1", "select": "#v", "acts": [["w", 6]], "nums": ["cotton.firstHoleDay", "regenerated.firstHoleDay"], "note": "면 49 대 재생 12 (출처 갈림)" },
+    { "name": "m0_build", "page": "sock/traffic.html", "steps": ["?rec=1&day=120&step=0", "?rec=1&day=120&step=1", "?rec=1&day=120&step=2", "?rec=1&day=120&step=3", "?rec=1&day=120&step=4"], "select": "#m", "acts": [["w", 2.5]], "note": "빈 종이 → 코 지도 → 구역 이름 → 색 → 구멍 고리 · 숫자" },
+    { "name": "m1_days", "page": "sock/traffic.html?rec=1&day=0&play=1", "select": "#m", "acts": [["w", 10]], "nums": ["holes", "ballHoles", "heelHoles"], "note": "초록 → 노랑 → 주황 → 구멍" },
+    { "name": "m2_wrong_friction", "page": "sock/traffic.html?rec=1&cmp=1&day=200", "select": "#m", "acts": [["w", 10]], "nums": ["heelHolesOld", "heelHoles", "ballHolesOld", "ballHoles"], "note": "틀린 판 = 뒤꿈치가 가장 쓸림(만든길 23 앞): 뒤꿈치 구멍 20 → 3 · 발바닥앞 78 → 120" }
+  ]
+}

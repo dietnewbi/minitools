@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sock wear map — traffic view</title>
-<style>body{font:14px sans-serif;margin:12px;max-width:960px}canvas{border:1px solid #ccc;display:block;cursor:pointer}.줄{display:flex;gap:12px;align-items:center;margin:6px 0}.판{display:flex;gap:14px;align-items:flex-start}.표시 span{display:inline-block;width:22px;height:5px;margin:0 4px 2px 10px;vertical-align:middle}iframe{width:100%;height:640px;border:1px solid #ccc;margin-top:8px}</style><script type="module" src="sync.mjs"></script></head><body>
+<!-- 롱폼 쿼리(gal-p1ln2): ?day=0..600 · ?rec=1 1600×1200 다시 그림(글 · 조작 칸 숨김) · ?step=0..4 빈 종이 → 코 지도 → 구역 이름 → 색 → 구멍 고리 · 숫자 · ?cmp=1 옛 마찰(뒤꿈치가 가장 쓸림) 대 지금(발바닥앞) 나란히 1600×900 · ?play=1 날 흐름 · 숫자 = window.__rec.nums -->
+<style>body.rec{margin:0;max-width:none}body.rec>*:not(.판),body.rec .판>div{display:none}body.rec canvas{border:0}@media(max-width:640px){.판{flex-wrap:wrap}.줄{flex-wrap:wrap}.줄 input{max-width:100%;min-width:0}canvas{max-width:100%;height:auto}}body{font:14px sans-serif;margin:12px;max-width:960px}canvas{border:1px solid #ccc;display:block;cursor:pointer}.줄{display:flex;gap:12px;align-items:center;margin:6px 0}.판{display:flex;gap:14px;align-items:flex-start}.표시 span{display:inline-block;width:22px;height:5px;margin:0 4px 2px 10px;vertical-align:middle}iframe{width:100%;height:640px;border:1px solid #ccc;margin-top:8px}</style><script type="module" src="sync.mjs"></script></head><body>
 <h1 style="font-size:18px;margin:0 0 6px">Sock wear map — every stitch as a road, coloured like traffic</h1>
 <div class="줄"><button id="go">▶ Days</button><label>Day <input id="d" type="range" min="0" max="600" value="40" style="width:380px"></label><b id="dl"></b></div>
 <div class="표시">Fibres broken in the stitch:<span style="background:#2e9e4f"></span>under a third<span style="background:#e6b800"></span>a third to two thirds<span style="background:#e67e22"></span>more than two thirds<span style="background:#d0021b"></span>all gone (hole)</div>
@@ -7,38 +8,70 @@
 <iframe id="f" src="about:blank" title="One yarn wearing through"></iframe>
 <details><summary>Method</summary><small>The sock is cut open and laid flat: leg and cuff run down on the left, the heel pocket turns the corner, the foot runs right to the toe. Each short line is a group of 3 rows × 3 needles; across a line you go round the sock (sole in the middle of the foot band, instep at the top and bottom edges). Colour = share of the 24 modelled fibres broken in that stitch on that day (stitch.mjs: wear from the gait contact map, cotton wearing faster than nylon). Days are model days (same clock as the single-yarn view).</small></details>
 <script type="module">
-import { 줄표, 코 } from './stitch.mjs';
+import { 줄표, 코, 옛마찰배 } from './stitch.mjs';
 import { 올 } from './yarn.mjs';
 import { 바늘 } from './design.mjs';
 import { 기본코 } from './fray.mjs';
 const 표 = 줄표(), M = document.getElementById('m'), c = M.getContext('2d'), 걸음 = 3, 줄간 = 1.5, L = 30, T = 14;
 const 구간 = { 다리끝: 160, 발시작: 216 }, R0 = 30, P = [L + 바늘 + R0, T + 구간.다리끝 * 줄간]; // 뒤꿈치 모서리 중심(안쪽 반지름 R0 — 한 점에 몰리지 않게)
 const ρ = (n) => (n + 바늘 / 4) % 바늘; // 둘레를 옆선에서 자름 → 발 띠 가운데 = 발바닥(바늘 0..반)
-function 자리(r, n) { // 줄 r · 바늘 n → 펼친 지도 위 점
-  const p = ρ(n);
+function 자리(r, n, 옆 = 0) { // 줄 r · 바늘 n → 펼친 지도 위 점 · 옆 = 코 반폭(±1). 옆선 코는 지도 끝에서 멈춤 — n±1 을 그대로 넣으면 옆선을 넘는 코 하나가 줄 전체를 가로질러 색을 덮음(만든길 26)
+  const p = Math.max(0, Math.min(바늘 - 1, ρ(n) + 옆));
   if (r < 구간.다리끝) return [L + p, T + r * 줄간];
   const d = 바늘 - p + R0;
   if (r < 구간.발시작) { const θ = ((r - 구간.다리끝) / (구간.발시작 - 구간.다리끝)) * Math.PI / 2, α = Math.PI - θ; return [P[0] + d * Math.cos(α), P[1] + d * Math.sin(α)]; }
   return [P[0] + (r - 구간.발시작) * 줄간 * 1.2, P[1] + d];
 }
 const 색 = (s) => (s >= 1 ? '#d0021b' : s > 2 / 3 ? '#e67e22' : s > 1 / 3 ? '#e6b800' : '#2e9e4f');
+const q = new URLSearchParams(location.search), REC = q.get('rec') === '1', CMP = q.get('cmp') === '1', 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 빈 종이 · 1 코 지도 · 2 구역 이름 · 3 색 · 4 구멍 고리와 숫자
+if (REC) document.body.classList.add('rec');
+const 판폭 = CMP ? 460 : REC ? 560 : 540, 배 = REC ? (CMP ? 800 : 1600) / 판폭 : 1; // 배 = 화면 칸 / 그림 칸(늘림이 아니라 그 크기로 다시 그림)
+if (REC) { M.width = 1600; M.height = CMP ? 900 : 1200; M.style.width = '100%'; } else if (CMP) { M.width = 판폭 * 2; M.style.maxWidth = '100%'; }
+const 위 = REC && CMP ? 50 : 0; // 녹화 두 판은 세로 가운데로
+const 글px = REC ? Math.max(12, 30 / 배) : 12; // 녹화 글 ≥ 28px
 let 고른 = null, 붉은 = [], 날 = 40, 돌 = null; const 기 = 기본코(표);
-function 셈() { // 그날 모든 칸(3줄 × 3바늘) 상태
-  const 칸 = []; 붉은 = [];
-  for (let r = 기[0] % 걸음; r < 표.length; r += 걸음) for (let n = 기[1] % 걸음; n < 바늘; n += 걸음) { /* 칸 격자가 가장 센 코(기본코)를 지나게 */ const k = 코(r, n, 날, 표), 빔 = k.구멍 || (k.끊김 > 12 && 올(r, n, 날, 표).구멍), s = 빔 ? 1 : k.끊김 / 24; /* 구멍 = 다 닳음 또는 남은 올이 하중을 못 버팀(올 끊김 장면과 같은 정의) */ 칸.push([r, n, s]); if (s >= 1) 붉은.push([r, n]); }
-  return 칸;
+function 셈(옛 = false) { // 그날 모든 칸(3줄 × 3바늘) 상태 · 옛 = 옛 마찰 순서(날 × 옛마찰배)
+  const 칸 = [], 붉은 = [];
+  for (let r = 기[0] % 걸음; r < 표.length; r += 걸음) for (let n = 기[1] % 걸음; n < 바늘; n += 걸음) { /* 칸 격자가 가장 센 코(기본코)를 지나게 */ const D = 옛 ? 날 * 옛마찰배(r, n, 표) : 날, k = 코(r, n, D, 표), 빔 = k.구멍 || (k.끊김 > 12 && 올(r, n, D, 표).구멍), s = 빔 ? 1 : k.끊김 / 24; /* 구멍 = 다 닳음 또는 남은 올이 하중을 못 버팀(올 끊김 장면과 같은 정의) */ 칸.push([r, n, s]); if (s >= 1) 붉은.push([r, n]); }
+  const 수 = {}; for (const [r] of 붉은) 수[표[r].마찰구역] = (수[표[r].마찰구역] || 0) + 1;
+  return { 칸, 붉은, 수 };
 }
-let 칸 = 셈();
+let 칸 = [], 판들 = [];
+function 다시() { 판들 = CMP ? [셈(true), 셈()] : [셈()]; ({ 칸, 붉은 } = 판들[판들.length - 1]); }
+다시();
+const 범례 = [['#2e9e4f', 'under a third broken'], ['#e6b800', 'a third to two thirds'], ['#e67e22', 'over two thirds'], ['#d0021b', 'hole']];
+function 한판({ 칸, 붉은, 수 }, i, t) {
+  c.save(); c.setTransform(배, 0, 0, 배, i * 판폭 * 배, 위 * 배); c.beginPath(); c.rect(0, -위, 판폭, M.height / 배); c.clip();
+  if (단 >= 1) for (const [r, n, s] of 칸) { const a = 자리(r, n, -1), b = 자리(r, n, 1); c.strokeStyle = 단 >= 3 ? 색(s) : '#bbb'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+  if (단 >= 4) {
+    const 깜 = 0.45 + 0.45 * Math.sin(t / 180);
+    c.strokeStyle = `rgba(208,2,27,${깜})`; c.lineWidth = 1.5;
+    for (const [r, n] of 붉은) { const [x, y] = 자리(r, n); c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); }
+    if (고른 && !REC && i === 판들.length - 1) { const [x, y] = 자리(...고른); c.strokeStyle = '#000'; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.arc(x, y, 11, 0, 7); c.stroke(); c.setLineDash([]); }
+  }
+  c.fillStyle = '#333'; c.font = `${글px}px sans-serif`;
+  if (단 >= 2) {
+    const 밑 = P[1] + 바늘 + R0 + 2 + 글px;
+    c.fillText('Cuff', L + 바늘 + 6, T + 20 * 줄간); c.fillText('Leg', L + 바늘 + 6, T + 100 * 줄간); c.fillText('Heel', L, 밑); c.fillText('Foot', P[0] + 50 * 줄간 * 1.2, 밑); c.fillText('Toe', P[0] + 125 * 줄간 * 1.2, 밑);
+    c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText('sole', P[0] + 4, P[1] + R0 + 바늘 / 2 + 4); c.fillText('sole', P[0] + 4, P[1] + R0 + 바늘 / 2 + 4);
+  }
+  if ((REC || CMP) && 단 >= 3) { // 조작 칸을 숨기므로 색 풀이 · 날 · 구멍 수를 그림 안에
+    const X = L + 바늘 + 62; let y = 글px * 1.5;
+    c.fillStyle = '#000'; c.font = `bold ${글px * 1.1}px sans-serif`;
+    if (CMP) { c.fillText(i ? 'After: ball rubs most' : 'Before: heel rubs most', X - 12, y); y += 글px * 1.8; }
+    c.font = `bold ${글px * 1.7}px sans-serif`; c.fillText(`Day ${날}`, X, y + 글px * 0.3); y += 글px * 1.9;
+    c.font = `${글px}px sans-serif`;
+    for (const [색값, 말] of 범례) { c.fillStyle = 색값; c.fillRect(X, y - 글px * 0.55, 글px * 1.4, 글px * 0.4); c.fillStyle = '#333'; c.fillText(말, X + 글px * 1.8, y); y += 글px * 1.25; }
+    if (단 >= 4) { y += 글px * 0.6; c.fillStyle = '#d0021b'; c.font = `bold ${글px * 1.15}px sans-serif`; c.fillText(`Holes: heel ${수.뒤꿈치 || 0} · ball ${수.발바닥앞 || 0}`, X, y); }
+  }
+  c.restore();
+}
 function 그림(t = 0) {
-  c.clearRect(0, 0, M.width, M.height); c.lineCap = 'round';
-  for (const [r, n, s] of 칸) { const a = 자리(r, n - 1), b = 자리(r, n + 1); c.strokeStyle = 색(s); c.lineWidth = 3.2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
-  const 깜 = 0.45 + 0.45 * Math.sin(t / 180);
-  c.strokeStyle = `rgba(208,2,27,${깜})`; c.lineWidth = 1.5;
-  for (const [r, n] of 붉은) { const [x, y] = 자리(r, n); c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); }
-  if (고른) { const [x, y] = 자리(...고른); c.strokeStyle = '#000'; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.arc(x, y, 11, 0, 7); c.stroke(); c.setLineDash([]); }
-  c.fillStyle = '#333'; c.font = '12px sans-serif';
-  c.fillText('Cuff', L + 바늘 + 6, T + 20 * 줄간); c.fillText('Leg', L + 바늘 + 6, T + 100 * 줄간); c.fillText('Heel', L, P[1] + 바늘 + R0 + 14); c.fillText('Foot', P[0] + 50 * 줄간 * 1.2, P[1] + 바늘 + R0 + 14); c.fillText('Toe', P[0] + 125 * 줄간 * 1.2, P[1] + 바늘 + R0 + 14);
-  c.fillText('sole', P[0] + 4, P[1] + R0 + 바늘 / 2 + 4);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, M.width, M.height); c.lineCap = 'round';
+  판들.forEach((p, i) => 한판(p, i, t));
+  if (CMP) { c.fillStyle = '#999'; c.fillRect(M.width / 2 - 1, 0, 2, M.height); }
+  const 새 = 판들[판들.length - 1].수, 옛 = CMP ? 판들[0].수 : null;
+  window.__rec = { step: 단, day: 날, nums: { heelHoles: 새.뒤꿈치 || 0, ballHoles: 새.발바닥앞 || 0, toeHoles: 새.발가락 || 0, holes: 붉은.length, ...(옛 ? { heelHolesOld: 옛.뒤꿈치 || 0, ballHolesOld: 옛.발바닥앞 || 0 } : {}) } };
   requestAnimationFrame(그림);
 }
 const EN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe' };
@@ -50,13 +83,17 @@ function 요약() {
 function 고르기(r, n) {
   고른 = [r, n]; const k = 코(r, n, 날, 표);
   document.getElementById('sel').textContent = `Selected: ${EN[k.구역]} · row ${r + 1} · needle ${n + 1} · fibres broken ${k.끊김} of 24${k.구멍 ? ' · hole' : ''}`;
-  document.getElementById('f').src = `fray.html?r=${r}&c=${n}`;
+  if (!REC) document.getElementById('f').src = `fray.html?r=${r}&c=${n}`;
 }
-function 새날() { 칸 = 셈(); 요약(); }
+function 새날() { 다시(); 요약(); }
 document.getElementById('d').oninput = (e) => { 날 = +e.target.value; 새날(); };
 document.getElementById('go').onclick = (e) => { if (돌) { clearInterval(돌); 돌 = null; e.target.textContent = '▶ Days'; return; } e.target.textContent = 'Pause'; 돌 = setInterval(() => { const s = document.getElementById('d'); 날 = (+s.value + 5) % 601; s.value = 날; 새날(); }, 120); };
-M.onclick = (e) => { const b = M.getBoundingClientRect(), x = (e.clientX - b.left) * (M.width / b.width), y = (e.clientY - b.top) * (M.height / b.height); let 최 = [1e9, null];
+M.onclick = (e) => { const b = M.getBoundingClientRect(), x = ((e.clientX - b.left) * (M.width / b.width)) / 배 % 판폭, y = ((e.clientY - b.top) * (M.height / b.height)) / 배 - 위; let 최 = [1e9, null];
   for (const [r, n, s] of 칸) { const [u, v] = 자리(r, n), dd = (u - x) ** 2 + (v - y) ** 2 - (s >= 1 ? 30 : 0); if (dd < 최[0]) 최 = [dd, [r, n]]; } if (최[1]) 고르기(...최[1]); };
 요약(); 고르기(...(붉은[0] || 기)); requestAnimationFrame(그림);
+document.addEventListener('DOMContentLoaded', () => { // sync.mjs 의 날 맞춤 뒤에 — 쿼리의 날이 이김
+  if (q.has('day')) { const s = document.getElementById('d'); s.value = Math.max(0, Math.min(600, +q.get('day') || 0)); 날 = +s.value; 새날(); }
+  if (q.get('play') === '1') document.getElementById('go').click();
+});
 window.지도 = { 칸: () => 칸, 자리, 고르기 }; // 시험용
 </script></body></html>
