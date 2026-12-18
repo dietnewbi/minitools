@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desire paths: why a shortcut appears across the lawn</title>
+<!-- 게임 → 미니앱 넘김(gal-nj3vr) · 사용자 12-18 «원리와 현상을 이어보자. 그리고 어떻게 구현할지». 땅 = ground.mjs · 걷는 사람 = walker.mjs · 합침 = park.mjs. -->
+<style>
+body{font:14px sans-serif;margin:12px;max-width:980px;color:#222}
+canvas{border:1px solid #bbb;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.판{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.줄{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+table{border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}th{background:#f3f3f3}
+small{color:#555}
+</style></head><body>
+<h2>Desire paths: why a shortcut appears across the lawn</h2>
+<p>People walk between four gates. Each step wears the grass a little; unused ground grows back. People also drift toward paths they can already see. Watch the grass turn brown and the lines settle into a few shared paths.</p>
+<div class="판">
+<canvas id="c" width="480" height="360" aria-label="Top view of the lawn"></canvas>
+<div style="flex:1;min-width:260px">
+<div class="줄"><label>Ground <select id="땅"></select></label>
+<label>Walkers / day <input id="n" type="range" min="20" max="400" step="20" value="100"> <span id="nv">100</span></label></div>
+<div class="줄"><label><input id="끌" type="checkbox" checked> People follow visible paths</label>
+<label>Speed <select id="빠"><option value="0.25">¼ day/s</option><option value="1" selected>1 day/s</option><option value="3">3 days/s</option></select></label></div>
+<div class="줄"><button id="멈">Pause</button><button id="새">Reset</button></div>
+<p id="stat"></p>
+<small>Drag on the lawn to lay paving (grey). Shift-drag to remove it. Do people use your path, or walk past it?</small>
+</div></div>
+
+<h3>Same rule, different ground: days until a path shows</h3>
+<p>The only differences are how many steps halve the cover and how fast it grows back. <button id="비">Compare grounds</button></p>
+<table id="비표"><tr><th>Ground</th><th>Steps to halve cover</th><th>Grows back (days to 37 %)</th><th>First path (day)</th></tr></table>
+
+<h3>How it works</h3>
+<ul>
+<li>Ground: each person entering a 1 m cell wears it by a fixed share of what is left: cover after n steps = (1 − i)<sup>n</sup>. Alpine grass loses half its cover after about 445 steps (Cole 1995 trampling trials, 440–450). Tough grass: 1,600 (no clear loss up to that count). Snow and carpet values are our guesses.</li>
+<li>Regrowth: worn ground returns as e<sup>−t/T</sup>. T for grass = 120 days is our guess from "traces still visible a year later".</li>
+<li>Walking: direction = destination direction + pull toward visible worn ground within a few metres, then normalised (Helbing, Schweitzer, Keltsch &amp; Molnár 1997, Phys. Rev. E 56:2527, eq. 19–20). The pull strength is our fit; we cap it below the destination pull so nobody gets stuck.</li>
+<li>Result: with the pull on, the path system is about 22 % shorter after 90 days while people walk about 4 % farther: a compromise between "everyone goes straight" and "everyone shares one path", as Helbing describes.</li>
+</ul>
+
+<script type="module">
+import { 땅 as 땅표, 기본땅 } from './ground.mjs';
+import { 새공원, 걸음, 포장칠, 길새로, 지표, 걷는초, 날들 } from './park.mjs';
+
+const q = new URLSearchParams(location.search);
+const c = document.getElementById('c'), g = c.getContext('2d'), 칸 = 10;
+const 땅고름 = document.getElementById('땅');
+for (const [k, v] of Object.entries(땅표)) 땅고름.add(new Option(v.en, k, k === 기본땅, k === 기본땅));
+const $ = id => document.getElementById(id);
+let 판, 멈춤 = false;
+
+function 새로() {
+  판 = 새공원({ 종류: 땅고름.value, 하루사람: +$('n').value, A: $('끌').checked ? undefined : 0, 씨: +(q.get('seed') || 1) });
+  window.공원 = 판;
+}
+새로();
+const 미리 = +(q.get('days') || 0);
+if (미리) 날들(판, 미리);
+
+const 작은 = document.createElement('canvas'); 작은.width = 판.w; 작은.height = 판.h;
+const sg = 작은.getContext('2d');
+function 그림() {
+  const { w, h, 땅: m } = 판, [풀, 흙] = 땅표[m.종류].색, img = sg.createImageData(w, h);
+  for (let k = 0; k < w * h; k++) {
+    let col;
+    if (m.포장[k]) col = [176, 176, 176];
+    else { const t = m.G[k]; col = [0, 1, 2].map(j => 풀[j] + (흙[j] - 풀[j]) * t); }
+    img.data.set([col[0], col[1], col[2], 255], k * 4);
+  }
+  sg.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(작은, 0, 0, w * 칸, h * 칸);
+  g.fillStyle = '#c0392b';
+  for (const [x, y] of 판.문) g.fillRect(x * 칸 - 4, y * 칸 - 4, 칸 + 8, 칸 + 8);
+  g.fillStyle = '#111';
+  for (const s of 판.사람) { g.beginPath(); g.arc(s.p[0] * 칸 + 칸 / 2, s.p[1] * 칸 + 칸 / 2, 3, 0, 7); g.fill(); }
+  const 지 = 판.기록[판.기록.length - 1] || 지표(판);
+  $('stat').innerHTML = `<b>Day ${판.날}</b> · worn path cells (cover &lt; 50 %): <b>${지.길칸}</b> · bare (&lt; 10 %): <b>${지.흙칸}</b><br>` +
+    `Walk length vs straight line: <b>${지.돌아감.toFixed(3)}×</b> · steps on paving: <b>${(지.포장몫 * 100).toFixed(0)} %</b><br>` +
+    `First visible path: <b>${판.첫길날 ? 'day ' + 판.첫길날 : 'not yet'}</b>`;
+}
+function 돌기() {
+  if (!멈춤) 걸음(판, Math.max(1, Math.round(걷는초 * +$('빠').value / 60)));
+  그림(); requestAnimationFrame(돌기);
+}
+돌기();
+
+$('n').oninput = () => { $('nv').textContent = $('n').value; 판.하루사람 = +$('n').value; };
+$('끌').onchange = () => { 판.걷기.A = $('끌').checked ? 8 : 0; };
+땅고름.onchange = 새로; $('새').onclick = 새로;
+$('멈').onclick = () => { 멈춤 = !멈춤; $('멈').textContent = 멈춤 ? 'Play' : 'Pause'; };
+
+let 끄는중 = false;
+function 칠(e) {
+  const r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 판.w), y = Math.floor((e.clientY - r.top) / r.height * 판.h);
+  포장칠(판, x, y, e.shiftKey ? 0 : 1);
+}
+c.onpointerdown = e => { 끄는중 = true; 칠(e); };
+c.onpointermove = e => { if (끄는중) 칠(e); };
+window.onpointerup = () => { if (끄는중) { 끄는중 = false; 길새로(판); } };
+
+$('비').onclick = async () => {
+  $('비').disabled = true;
+  for (const [k, v] of Object.entries(땅표)) {
+    const p = 새공원({ 종류: k, 하루사람: 100 });
+    for (let d = 0; d < 120 && p.첫길날 === null; d++) { 날들(p, 1); if (d % 5 === 0) await new Promise(r => setTimeout(r)); }
+    const tr = $('비표').insertRow();
+    [v.en, v.n50.toLocaleString('en'), isFinite(v.T) ? v.T : 'never', p.첫길날 ?? '> 120'].forEach(t => tr.insertCell().textContent = t);
+  }
+};
+</script>
+</body></html>
