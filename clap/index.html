@@ -29,7 +29,8 @@ const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2
 const 열 = 20, 줄 = 10, dt = 0.005, 창 = 30;
 const q = new URLSearchParams(location.search), REC = q.get('rec') === '1', 한모드 = q.get('mode') === '1only';
 const 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 빈 객석 · 1 점 · 2 깜빡 · 3 r 선 · 4 박 수 선
-const S = REC ? 1600 / 760 : 1, 글 = REC ? 14 : 12, 작은글 = REC ? 14 : 11; // 녹화: 14 × 2.1 ≈ 29px
+const 폰 = REC ? 1 : Math.min(1.8, Math.max(1, 760 / (document.getElementById('c').clientWidth || 760))); // 좁은 화면에선 캔버스가 줄어 글이 깨알 — ui-gen 마무리
+const S = REC ? 1600 / 760 : 1, 글 = REC ? 14 : Math.round(12 * 폰), 작은글 = REC ? 14 : Math.round(11 * 폰); // 녹화: 14 × 2.1 ≈ 29px
 if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = Math.round(250 * S); gv.width = 1600; gv.height = Math.round(190 * S); }
 let s, 기록, 누름 = false, 앞박 = 0, 다음 = 0, 소리 = null;
 const 자리 = [...Array(열 * 줄)].map((_, i) => { const c = i % 열, r = Math.floor(i / 열); return [72 + c * 31 + (r % 2) * 8, 52 + r * 18.5]; });
@@ -77,7 +78,7 @@ function 그래프() {
     보임.forEach((x, i) => (i ? h.lineTo : h.moveTo).call(h, X(x.t), Y(x[키])));
     h.stroke();
   }
-  h.fillText('shaded = slow and together', REC ? 560 : 600, 24);
+  { const 글줄 = 'shaded = slow and together'; h.fillText(글줄, Math.min(REC ? 560 : 600, 752 - h.measureText(글줄).width), 24); }
 }
 function 숫자() {
   const { r } = 맞춤(s);

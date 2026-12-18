@@ -14,7 +14,7 @@ button{font:inherit;padding:4px 10px}
 body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0;max-width:none}
 </style></head><body>
 <h2>Why a coffee cup leaves a ring</h2>
-<p>You lift the cup and a dark circle stays on the table: clear in the middle, brown at the edge. <b id="t"></b></p>
+<p><b id="t"></b></p>
 <div class="줄"><label>Step <input id="s" type="range" min="1" max="4" value="1"></label>
 <button id="go">Play drying</button> <button id="again">Put the cup down again</button> <button id="reset">Clean table</button></div>
 <canvas id="c" width="560" height="380" aria-label="Top view of a table with a coffee cup ring"></canvas>
@@ -23,7 +23,7 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <div class="줄"><label><input id="m" type="checkbox"> Edge slips (stick-slip)</label>
 <label><input id="e" type="checkbox"> Long grains instead of round</label></div>
 <p id="num" role="status" aria-live="polite"></p>
-<h3>How it works</h3>
+<details><summary>How it works</summary>
 <ol>
 <li><b>Water from nowhere.</b> A cold cup cools the air next to it below the dew point, so drops form on the outside, roll down and collect around the cup's foot. More humid air, more water.</li>
 <li><b>Same size as the cup.</b> Usually only the rim of the foot touches the table. The narrow gap pulls the water around it, so the ring is as wide as the foot.</li>
@@ -34,7 +34,7 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <li>Long, stretched grains clump together on the water surface and can't reach the edge, so the stain dries evenly (Yunker 2011).</li>
 <li>Finished wood: trapped moisture in the varnish scatters light and shows as a white haze. Raw wood: water runs further along the grain, so the ring stretches into an oval.</li>
 <li><small>Our guesses, not measured: how humidity sets the puddle angle, when and how far the edge slips, how sticky long grains are, the 1.4 oval ratio on raw wood.</small></li>
-</ul>
+</ul></details>
 <script type="module">
 import rough from '../sock/vendor/rough.esm.js';
 import { 마르기, 테두리몫, 바닥, 첫각, λ } from './ring.mjs';
