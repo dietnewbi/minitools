@@ -37,3 +37,12 @@ assert(Math.abs(양말세탁배() - 1) < 1e-12 && 양말세탁배(셈) > 1 && �
 import { 세탁닳음기준 } from './wash.mjs';
 import { 세탁뒤 } from '../sock/life.mjs';
 { const n = 50, 표 = 빨래(옷.양말, 양말기본, n).닳음, 수 = 1 - 세탁뒤(n).세기; assert(Math.abs(표 - 수) < 1e-9 && Math.abs(표 - 세탁닳음기준 * n) < 1e-9, `양말 50번: 세탁 표 ${표} = 양말 수명 ${수}`); }
+// 재질별 세탁(사용자 12-18 «A 재질별 세탁») — 면 = 1 · 줄음 울 > 재생 > 면 > 합성 · 울은 첫 몇 번 뒤에도 계속 줆 · 울 코스가 펠트를 줄임 · 세탁 표 = 양말 수명 세기(재질마다)
+import { 재질세탁 } from './wash.mjs';
+{ assert(Object.values(재질세탁.면).every((v) => v === 1 || v === 0), '면 배 = 1');
+  const L = (k, n = 50, s = 양말기본) => 빨래(옷.양말, s, n, k).길이;
+  assert(L('울') < L('재생') && L('재생') < L('면') && L('면') < L('합성'), `줄음 순서 ${['울', '재생', '면', '합성'].map((k) => L(k))}`);
+  assert(L('울', 20) - L('울', 10) < -1 && Math.abs(L('면', 20) - L('면', 10)) < 0.2, '울만 계속 줆');
+  assert(L('울', 20, { ...양말기본, 코스: '울' }) > L('울', 20), '울 코스 = 펠트 적음');
+  for (const k of Object.keys(재질세탁)) { const 표 = 빨래(옷.양말, 양말기본, 50, k).닳음, 수 = 1 - 세탁뒤(50, 1, k).세기; assert(Math.abs(표 - 수) < 1e-9, `${k} 세탁 표 ${표} = 수명 ${수}`); }
+  console.log('OK 재질별 세탁', JSON.stringify(Object.fromEntries(Object.keys(재질세탁).map((k) => [k, L(k)])))); }
