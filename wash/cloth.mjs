@@ -111,6 +111,9 @@ export function 물힘(x, y, t, vx, vy) {
   return [g * dx, g * dy + 0.6];
 }
 
+/** 옛 물살(칸 7 · f67a8bf) — 틀린 판을 지우지 않고 남김(롱폼 전/후 · `tshirt.html?cmp=1`). 옆으로 ±14y² + 늘 아래로 2 → 바닥 한쪽 구석에 뭉침(칸 8 «원인»). **순수.** */
+export const 옛물살 = (i, x, y, t) => [(Math.sign(Math.sin(t * 2.2)) || 1) * 14 * y * y, 2];
+
 /** 장면 — 화면 글(영어) · 고정점 준비 · 힘 · 강성. 힘 크기는 그림용 단위. */
 export const 장면 = {
   세탁: {

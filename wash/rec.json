@@ -1,0 +1,13 @@
+{
+  "_": "wash 1화 «Why does a T-shirt neck stretch in the wash?» 클립 목록 — rec.py CLIPS 꼴(이름 · 페이지 · 동작). 페이지는 ?rec=1 이면 주 canvas 를 1600×900 으로 다시 그림 → 자르기 = '#cv' 통째(손 CROP 없음). 숫자는 매 프레임 window.__rec.nums.",
+  "viewport": [1600, 900],
+  "select": "#cv",
+  "clips": [
+    { "name": "w0_build", "page": "wash/tshirt.html", "steps": ["?rec=1&scene=wash&step=0", "?rec=1&scene=wash&step=1", "?rec=1&scene=wash&step=2", "?rec=1&scene=wash&step=3", "?rec=1&scene=wash&step=4", "?rec=1&scene=wash&step=5"], "acts": [["w", 2.5]], "note": "빈 종이 → 통 → 물 → 날개 → 면티 → 목 립 색 · 단마다 2.5 초" },
+    { "name": "w1_before_after", "page": "wash/tshirt.html?rec=1&cmp=1", "acts": [["w", 10]], "nums": ["neckNowBefore", "neckNow", "neckPeak"], "note": "칸 7 → 8 틀림 · 고침: 옛 물살 구석 뭉침(목 립 최대 13.5 %) 대 두 소용돌이(5 % 안팎)" },
+    { "name": "w2_wash", "page": "wash/tshirt.html?rec=1&scene=wash&t=3", "acts": [["w", 9]], "nums": ["neckNow", "neckPeak", "touching"], "note": "날개 1 s 돎 · 0.5 s 쉼 · 반대 · 한 바퀴 4.5 초" },
+    { "name": "w3_spin", "page": "wash/tshirt.html?rec=1&scene=spin", "acts": [["w", 6]], "nums": ["neckNow", "neckPeak"], "note": "한쪽 소매 위 · 반대쪽 아래 대각선" },
+    { "name": "w4_hang", "page": "wash/tshirt.html?rec=1&scene=hang", "acts": [["w", 6]], "nums": ["neckNow", "neckPeak"], "note": "젖은 무게 1.6 배가 어깨에 · 그 길이로 굳음" },
+    { "name": "w5_share", "page": "wash/tshirt.html?rec=1&scene=hang&t=4", "acts": [["w", 6]], "nums": ["neckShareWash", "neckShareRinse", "neckShareSpin", "neckShareHang"], "note": "목 늘어남 몫 세탁 51 · 헹굼 32 · 탈수 15 · 널기 1 % — 숫자 굴림은 녹화기가 nums 로" }
+  ]
+}

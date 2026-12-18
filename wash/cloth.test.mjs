@@ -37,3 +37,12 @@ import { 옮기기, 밀어내기, 날개방향, 날개, 립늘음 } from './clot
   const 방 = new Set(); for (let t = 0; t < 12; t += 0.25) 방.add(날개방향(t)); assert(방.size === 2, '날개 방향이 바뀜');
   assert(날개(0.5) === 1 && 날개(1.2) === 0 && 날개(2) === -1 && 날개(2.7) === 0, '날개 1 s 돎 · 0.5 s 쉼 · 반대 1 s · 0.5 s 쉼');
   console.log('OK 두 옷 부딪힘', 합, 뒤, '→', 또, '립최대', (립최 * 100).toFixed(1)); }
+
+// 틀린 판 남김(칸 7 → 8 · 롱폼 전/후): 옛 물살은 바닥 구석에 뭉침 · 지금 물살은 통을 위아래로 돎
+import { 옛물살 } from './cloth.mjs';
+{ const 잼 = (f) => { const c = 새천(); const ys = []; for (let s = 0; s < 600; s++) { 한걸음(c, f, s / 60, { 강성: 0.6, 벽: 장.세탁.벽 }); if (s >= 120) { let sy = 0; for (let i = 0; i < c.n; i++) sy += c.p[2 * i + 1]; ys.push(sy / c.n); } }
+    return { 폭: Math.max(...ys) - Math.min(...ys), 평균: ys.reduce((a, b) => a + b) / ys.length }; };
+  const 옛 = 잼(옛물살), 새 = 잼(장.세탁.힘);
+  assert(옛.폭 < 0.2 && 옛.평균 > 1.0, `옛 물살 — 바닥에 머묾(세로 폭 ${옛.폭.toFixed(2)} · 평균 ${옛.평균.toFixed(2)})`);
+  assert(새.폭 > 0.5, `지금 물살 — 위아래로 돎(세로 폭 ${새.폭.toFixed(2)})`);
+  console.log('OK 옛 물살 대 지금 — 세로 폭', 옛.폭.toFixed(2), '→', 새.폭.toFixed(2)); }

@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One cotton T-shirt through wash, spin and drying</title>
+<!-- 롱폼 녹화 쿼리(gal-p1ln2 · 미니앱_롱폼_부족분_1218.md §3.1): ?rec=1 1600×900 다시 그림 · ?scene=wash|spin|hang · ?t=초 미리 돌림 · ?step=0..5 빈 종이 → 통 → 물 → 날개 → 면티 → 목 립 색 · ?cmp=1 옛 물살 대 두 소용돌이 나란히. 숫자 = window.__rec. -->
 <!-- 사용자 «시뮬레이션 창을 크게» · 렌더 규칙: 면티만 칠함 · 통 · 옷걸이는 스케치 선. 천 = cloth.mjs(holocloth MIT 꼴). -->
-<style>body{margin:12px;font-family:sans-serif;color:#000;background:#fff}button{margin-right:6px}#cv{border:1px solid #ccc;max-width:100%}small{color:#555}</style>
+<style>body.rec{margin:0;background:#fff}body.rec>p{display:none}body.rec #cv{border:0;max-width:none}body{margin:12px;font-family:sans-serif;color:#000;background:#fff}button{margin-right:6px}#cv{border:1px solid #ccc;max-width:100%}small{color:#555}</style>
 </head><body>
 <p><button data-s="세탁">Wash</button><button data-s="탈수">Spin</button><button data-s="널기">Hang to dry</button>
 <b id="r"></b></p>
@@ -11,14 +12,32 @@
 <p id="d"></p>
 <p><small>Typical settings: top-loading washer · Normal course · Medium spin · 100% cotton T-shirt. The neck band colour shows how far it is stretched (white = rest, red = most). Stretch % is for comparing scenes, not a lab value. Force directions: <a href="index.html">wash table</a>.</small></p>
 <script type="module">
-import { 천, 걸음, 립늘음, 장면, 옮기기, 밀어내기, 날개방향, 날개 } from './cloth.mjs';
-const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 420, OX = 240, OY = 130;
+import { 천, 걸음, 립늘음, 장면, 옮기기, 밀어내기, 날개방향, 날개, 물살, 옛물살 } from './cloth.mjs';
+import { 목몫 } from './tshirt.mjs';
+const Q = new URLSearchParams(location.search), REC = Q.get('rec') === '1', CMP = Q.get('cmp') === '1';
+const 키 = { wash: '세탁', spin: '탈수', hang: '널기' }, 영 = { 세탁: 'wash', 탈수: 'spin', 널기: 'hang' };
+const 단 = Q.has('step') ? Math.max(0, Math.min(5, Math.floor(+Q.get('step')) || 0)) : 5; // 0 빈 종이 · 1 통(옷걸이) · 2 물(힘) · 3 날개 · 4 면티 · 5 목 립 색
+const 미리 = Math.max(0, Math.min(120, +Q.get('t') || 0)); // 초 — 이만큼 돌린 장면에서 시작
+const 단글 = { 세탁: ['', 'Tub', 'Water flow', 'Pulsator', 'T-shirt', 'Neck band stretch'], 탈수: ['', 'Tub', 'Spin force', 'Spin force', 'T-shirt', 'Neck band stretch'], 널기: ['', 'Hanger', 'Gravity', 'Gravity', 'T-shirt', 'Neck band stretch'] };
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 420, OX = 240, OY = 130, BW = 900, BH = 760;
+if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = 900; } else if (CMP) cv.width = 2 * BW;
 const X = (x) => OX + x * S, Y = (y) => OY + y * S;
-let 이름 = '널기', c, c2 = null, t = 0, 최대 = 0, 닿음 = 0, 각 = 0;
+// 판 — 화면에 그릴 시뮬 하나(보통 1 · cmp 는 옛 물살 대 지금 물살 2)
+const 판들 = CMP ? [{ 힘: 옛물살, 머리: 'Before: piles up in a corner' }, { 힘: null, 머리: 'After: loops round the tub' }] : [{ 힘: null, 머리: '' }];
+판들.forEach((d, k) => { // 판 자리 — 기본 좌표(900×760)를 화면에 맞춰 다시 그림(늘림 아님)
+  const W = REC ? (CMP ? 800 : 1600) : BW, H = REC ? 900 : BH, s = Math.min(W / BW, (H - (REC ? 90 : 0)) / BH);
+  Object.assign(d, { s, ox: k * W + (W - BW * s) / 2, oy: REC ? 80 : 0 });
+});
+const 글 = (d, txt, x, y, px, 색 = '#000') => { g.fillStyle = 색; g.font = `${(REC ? Math.max(28, px) : px) / d.s}px sans-serif`; g.fillText(txt, x, y); }; // 녹화 땐 화면 28px 아래로 안 내림
+let 이름 = 키[Q.get('scene')] || (CMP ? '세탁' : '널기');
 function 시작(n) {
-  이름 = n; c = 천(); 장면[n].준비(c); t = 0; 최대 = 0; 각 = 0;
-  c2 = n === '세탁' ? 옮기기(천(0.6), 0.55, 0.5) : null; // 세탁엔 다른 옷(작은 면티) 하나 더 — 부딪힘 · 엉킴
+  이름 = n;
+  for (const d of 판들) {
+    d.c = 천(); 장면[n].준비(d.c); d.t = 0; d.최대 = 0; d.각 = 0; d.닿음 = 0;
+    d.c2 = n === '세탁' && !CMP ? 옮기기(천(0.6), 0.55, 0.5) : null; // 세탁엔 다른 옷(작은 면티) 하나 더 — 부딪힘 · 엉킴 (cmp 는 칸 7 · 8 그대로 한 벌)
+  }
   document.getElementById('d').textContent = 장면[n].en;
+  for (let s = 0; s < 미리 * 60; s++) 한걸음();
 }
 function 스케치() {
   g.strokeStyle = '#555'; g.lineWidth = 1.2; g.setLineDash([]);
@@ -27,9 +46,19 @@ function 스케치() {
     g.moveTo(X(0.18), Y(0.15)); g.quadraticCurveTo(X(0.5), Y(-0.02), X(0.82), Y(0.15)); g.moveTo(X(0.5), Y(0.03)); g.lineTo(X(0.5), Y(-0.12)); g.arc(X(0.53), Y(-0.12), 0.03 * S, Math.PI, 0);
   } else { // 통 — 스케치 선
     const b = 장면.세탁.벽; g.rect(X(b[0]), Y(b[1]), (b[2] - b[0]) * S, (b[3] - b[1]) * S);
-    if (이름 === '세탁') { g.moveTo(X(0.2), Y(1.28)); g.lineTo(X(0.8), Y(1.28)); }
   }
   g.stroke();
+}
+function 화살(x, y, ax, ay, 색) { // 기본 좌표 (x, y) 에서 (ax, ay) 픽셀만큼
+  const L = Math.hypot(ax, ay); if (L < 2) return;
+  g.strokeStyle = 색; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ax, y + ay);
+  const a = Math.atan2(ay, ax); g.lineTo(x + ax - 6 * Math.cos(a - 0.5), y + ay - 6 * Math.sin(a - 0.5)); g.moveTo(x + ax, y + ay); g.lineTo(x + ax - 6 * Math.cos(a + 0.5), y + ay - 6 * Math.sin(a + 0.5)); g.stroke();
+}
+function 물(d) { // 단 2 — 물 흐름(세탁) · 힘 방향(탈수 · 널기)
+  if (이름 === '세탁') {
+    const f = d.힘 || ((i, x, y, t) => 물살(x, y, t));
+    for (let y = -0.2; y <= 1.25; y += 0.15) for (let x = -0.15; x <= 1.2; x += 0.15) { const [u, v] = f(0, x, y, d.t / 60, 0, 0); const k = d.힘 ? 1.2 : 14; 화살(X(x), Y(y), u * k, v * k, 'rgba(60,120,200,0.55)'); }
+  } else { const [u, v] = 장면[이름].힘(0, 0, 0, 0); for (const [x, y] of [[0.3, 0.5], [0.5, 0.75], [0.7, 1.0]]) 화살(X(x), Y(y), u * 5, v * 5, 'rgba(200,80,60,0.7)'); }
 }
 function 칠(c, 색 = 'rgba(214,222,234,0.95)', 립보임 = true) {
   const p = c.p;
@@ -52,28 +81,47 @@ function 칠(c, 색 = 'rgba(214,222,234,0.95)', 립보임 = true) {
   }
   g.lineWidth = 1;
 }
-function 위에서() { // 통을 위에서 본 작은 그림 — 날개가 한쪽으로 돌다 반대로 · 옷이 따라 돎
-  const cx = 840, cy = 70, R = 50, d = 날개방향(t / 60);
+function 위에서(d) { // 통을 위에서 본 작은 그림 — 날개가 한쪽으로 돌다 반대로 · 옷이 따라 돎
+  const cx = 840, cy = 70, R = 50, t = d.t / 60, dd = 날개방향(t);
   g.strokeStyle = '#555'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
   g.beginPath(); g.arc(cx, cy, 14, 0, 7); g.stroke();
-  g.strokeStyle = 날개(t / 60) ? '#2a6' : '#bbb'; g.lineWidth = 2; g.beginPath(); const a0 = t / 60 * 3 * d; g.arc(cx, cy, 30, a0, a0 + 1.6 * d, d < 0); g.stroke();
-  const ae = a0 + 1.6 * d; g.beginPath(); g.moveTo(cx + 30 * Math.cos(ae), cy + 30 * Math.sin(ae)); g.lineTo(cx + 30 * Math.cos(ae) - 6 * Math.cos(ae + d * 1.2), cy + 30 * Math.sin(ae) - 6 * Math.sin(ae + d * 1.2)); g.stroke();
-  g.fillStyle = 'rgba(160,175,200,0.9)'; g.beginPath(); g.arc(cx + 42 * Math.cos(각), cy + 42 * Math.sin(각), 7, 0, 7); g.fill();
-  g.fillStyle = '#000'; g.font = '12px sans-serif'; g.fillText('Top view', cx - 26, cy + R + 16); g.fillText(!날개(t / 60) ? 'pulsator: pause' : d > 0 ? 'pulsator: clockwise' : 'pulsator: anticlockwise', cx - 60, cy + R + 30);
+  g.strokeStyle = 날개(t) ? '#2a6' : '#bbb'; g.lineWidth = 2; g.beginPath(); const a0 = t * 3 * dd; g.arc(cx, cy, 30, a0, a0 + 1.6 * dd, dd < 0); g.stroke();
+  const ae = a0 + 1.6 * dd; g.beginPath(); g.moveTo(cx + 30 * Math.cos(ae), cy + 30 * Math.sin(ae)); g.lineTo(cx + 30 * Math.cos(ae) - 6 * Math.cos(ae + dd * 1.2), cy + 30 * Math.sin(ae) - 6 * Math.sin(ae + dd * 1.2)); g.stroke();
+  if (d.c2) { g.fillStyle = 'rgba(160,175,200,0.9)'; g.beginPath(); g.arc(cx + 42 * Math.cos(d.각), cy + 42 * Math.sin(d.각), 7, 0, 7); g.fill(); }
+  if (!REC) { 글(d, 'Top view', cx - 26, cy + R + 16, 12); 글(d, !날개(t) ? 'pulsator: pause' : dd > 0 ? 'pulsator: clockwise' : 'pulsator: anticlockwise', cx - 60, cy + R + 30, 12); }
+  g.strokeStyle = 날개(t) ? '#2a6' : '#bbb'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0.2), Y(1.28)); g.lineTo(X(0.8), Y(1.28)); g.stroke(); g.lineWidth = 1; // 바닥 날개
 }
-function 돌기() {
-  for (let k = 0; k < 1; k++) { // 한 화면에 한 걸음(1/60 s) — 화면 시간 = 시뮬 시간(날개 3 초 주기 · 한 바퀴 4.5 초가 그대로 보임)
-    if (c2) { 닿음 = 밀어내기(c, c2); 각 += 날개(t / 60) * 0.02; } // 밀어낸 뒤 걸음 — 천 제약이 밀린 자리를 다시 고름(거꾸로 하면 목 립이 튐)
-    걸음(c, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null });
-    if (c2) 걸음(c2, 장면[이름].힘, t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 });
-    t++;
+function 한걸음() {
+  for (const d of 판들) {
+    const f = (이름 === '세탁' && d.힘) || 장면[이름].힘; // 옛 물살은 세탁 장면에만
+    if (d.c2) { d.닿음 = 밀어내기(d.c, d.c2); d.각 += 날개(d.t / 60) * 0.02; } // 밀어낸 뒤 걸음 — 천 제약이 밀린 자리를 다시 고름(거꾸로 하면 목 립이 튐)
+    걸음(d.c, f, d.t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 || null });
+    if (d.c2) 걸음(d.c2, f, d.t / 60, { 강성: 장면[이름].강성, 벽: 장면[이름].벽 });
+    d.t++; d.최대 = Math.max(d.최대, 립늘음(d.c));
   }
-  const e = 립늘음(c); 최대 = Math.max(최대, e);
-  g.clearRect(0, 0, cv.width, cv.height); 스케치(); if (c2) 칠(c2, 'rgba(232,214,190,0.95)', false); 칠(c); if (c2) 위에서();
-  document.getElementById('r').textContent = `Neck band stretch: ${(e * 100).toFixed(1)}% now · ${(최대 * 100).toFixed(1)}% peak` + (c2 ? ` · touching the other garment at ${닿음} points` : '');
-  requestAnimationFrame(돌기);
 }
+const 몫 = Object.fromEntries(목몫(600).map((x) => [{ 세탁: 'neckShareWash', 헹굼: 'neckShareRinse', 탈수: 'neckShareSpin', 널기: 'neckShareHang' }[x.이름], +(x.몫 * 100).toFixed(1)]));
+function 그리기() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const 줄 = [];
+  for (const d of 판들) {
+    g.setTransform(d.s, 0, 0, d.s, d.ox, d.oy);
+    if (단 >= 1) 스케치(); if (단 >= 2) 물(d); if (단 >= 3 && 이름 === '세탁') 위에서(d);
+    if (단 >= 4) { if (d.c2) 칠(d.c2, 'rgba(232,214,190,0.95)', false); 칠(d.c, undefined, 단 >= 5); }
+    const e = 립늘음(d.c); d.e = e;
+    줄.push(`Neck band stretch: ${(e * 100).toFixed(1)}% now · ${(d.최대 * 100).toFixed(1)}% peak` + (d.c2 ? ` · touching the other garment at ${d.닿음} points` : ''));
+    if (REC) { g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.translate(CMP ? 판들.indexOf(d) * 800 + 20 : 30, 50); const dd = { s: 1 };
+      글(dd, CMP ? d.머리 : { 세탁: 'Wash', 탈수: 'Spin', 널기: 'Hang to dry' }[이름], 0, 0, 34);
+      if (단 >= 5) 글(dd, `Neck band: ${(e * 100).toFixed(1)}%`, 0, 830, 28, '#b02020'); else if (단 >= 1) 글(dd, 단글[이름][단], 0, 830, 28, '#555');
+      g.restore(); }
+    else if (CMP) { g.setTransform(1, 0, 0, 1, 판들.indexOf(d) * BW, 0); 글({ s: 1 }, d.머리, 20, 740, 16); }
+  }
+  document.getElementById('r').textContent = 줄.join('  |  ');
+  const d = 판들[판들.length - 1];
+  window.__rec = { scene: 영[이름], step: 단, t: +(d.t / 60).toFixed(2), nums: { neckNow: +(d.e * 100).toFixed(1), neckPeak: +(d.최대 * 100).toFixed(1), ...(CMP ? { neckNowBefore: +(판들[0].e * 100).toFixed(1) } : {}), ...(d.c2 ? { touching: d.닿음 } : {}), ...몫 } };
+}
+function 돌기() { 한걸음(); 그리기(); requestAnimationFrame(돌기); } // 한 화면에 한 걸음(1/60 s) — 화면 시간 = 시뮬 시간
 for (const b of document.querySelectorAll('button')) b.onclick = () => 시작(b.dataset.s);
-시작('널기'); 돌기();
+시작(이름); 돌기();
 </script>
 </body></html>
