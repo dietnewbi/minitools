@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why the first bowl of granola is all big clusters</title>
+<!-- gal-gqb7w 개념 넘김 4번 · 근거 = game/data/game/tft/trunk_흔들어정렬.md · 모형 = shake.mjs · 펜 = rough.js(sock/vendor · MIT) · 그래프 틀 = clap/index.html · 글 최소 = ui-gen 05 1 -->
+<style>
+body{font:14px sans-serif;margin:12px;max-width:780px;color:#222}
+canvas{border:1px solid #999;display:block;max-width:100%;height:auto}
+.줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input[type=range]{width:140px}
+small{color:#555}
+button{font:inherit;padding:4px 10px}
+#num{min-height:3em}
+</style></head><body>
+<h2>Why the first bowl of granola is all big clusters</h2>
+<div class="줄"><button id="go">Shake</button> <button id="pour">Pour</button> <button id="again">Start over</button>
+<label>Shake strength Γ <input id="g" type="range" min="0.5" max="3" step="0.1" value="2"> <b id="gv"></b></label></div>
+<div class="줄"><label><input id="flare" type="checkbox"> Flared walls</label>
+<label>Big clusters <select id="w"><option value="">same weight</option><option value="2.5">heavy</option><option value="0.4">light</option></select></label>
+<label><input id="air" type="checkbox" checked> Air</label>
+<label><input id="flat" type="checkbox"> Keep the long chip lying flat</label></div>
+<canvas id="c" width="760" height="300" aria-label="Side view of a bag of granola: small crumbs, a few big clusters and one long coconut chip"></canvas>
+<canvas id="gr" width="760" height="150" aria-label="How high the big clusters sit compared with everything, per shake"></canvas>
+<p id="num" role="status" aria-live="polite"></p>
+<p><small>Model: Monte Carlo shaking (Rosato 1987) plus wall-driven flow (Knight, Jaeger &amp; Nagel 1993); long pieces climb when upright (Gajjar 2021). Our guesses: how much the pile loosens per shake, wall band width, how much weight matters in air.</small></p>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 만들기, 흔들기, 분리, 붓기, 반폭, 값 } from './shake.mjs';
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), gv = $('gr'), h = gv.getContext('2d');
+const 바닥Y = 285, 가운데X = 260, 색 = { 작은: '#d9b77a', 큰: '#7a4a22', 길쭉: '#f4ecd8' };
+let s, 기록, 도나 = false, 그릇 = null, 흔들림 = 0;
+const 옵 = () => ({ 씨: 1, 벌린벽: $('flare').checked, 공기: $('air').checked, 눕힘: $('flat').checked, 큰무게: $('w').value ? [+$('w').value] : null });
+function 시작() { s = 만들기(옵()); 기록 = [{ 번: 0, 분리: 분리(s) }]; 그릇 = null; }
+function 한번() { 흔들기(s, +$('g').value); 기록.push({ 번: s.흔든수, 분리: 분리(s) }); if (기록.length > 600) 기록.shift(); }
+let 벽판 = null, 벽열쇠 = '';
+function 벽그림() {
+  const 열쇠 = String(s.벌린벽); if (열쇠 === 벽열쇠) return 벽판; 벽열쇠 = 열쇠;
+  벽판 = document.createElement('canvas'); 벽판.width = cv.width; 벽판.height = cv.height;
+  const rc = rough.canvas(벽판), 위 = 바닥Y - 250, w0 = 반폭(s, 0), w1 = 반폭(s, 250);
+  rc.linearPath([[가운데X - w1, 위], [가운데X - w0, 바닥Y], [가운데X + w0, 바닥Y], [가운데X + w1, 위]], { stroke: '#000', strokeWidth: 1.6, roughness: 0.8, seed: 3 });
+  return 벽판;
+}
+function 판() {
+  g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, cv.width, cv.height);
+  const 흔 = 도나 && +$('g').value > 1 ? Math.sin(흔들림) * Math.min(4, +$('g').value * 1.5) : 0;
+  g.save(); g.translate(0, 흔);
+  g.drawImage(벽그림(), 0, 0);
+  for (const a of s.알) {
+    g.fillStyle = 색[a.종류]; g.strokeStyle = '#3b2a17'; g.lineWidth = 0.7;
+    g.beginPath();
+    if (a.조각.length > 1) g.ellipse(가운데X + a.x, 바닥Y - a.y, 값.길간 + a.r, a.r, -a.θ, 0, 7);
+    else g.arc(가운데X + a.x, 바닥Y - a.y, a.r - 0.3, 0, 7);
+    g.fill(); g.stroke();
+  }
+  g.restore();
+  if (그릇) 그릇그림();
+}
+function 그릇그림() {
+  g.font = '12px sans-serif'; g.fillStyle = '#000'; g.fillText('poured, top first', 540, 22);
+  그릇.forEach((b, k) => {
+    const y = 40 + k * 50;
+    g.strokeStyle = '#000'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(590, y + 16, 46, 14, 0, 0, Math.PI); g.stroke();
+    g.fillStyle = '#000'; g.fillText(`${k + 1}`, 530, y + 20);
+    const 줄 = [...Array(b.큰).fill('큰'), ...Array(b.길쭉).fill('길쭉')];
+    줄.forEach((t, i) => { g.fillStyle = 색[t]; g.beginPath(); t === '길쭉' ? g.ellipse(558 + i * 15, y + 12, 10, 5, 0, 0, 7) : g.arc(558 + i * 15, y + 12, 7, 0, 7); g.fill(); g.stroke(); });
+    g.fillStyle = '#555'; g.fillText(`${b.큰} big · ${b.작은} crumbs`, 645, y + 20);
+  });
+}
+function 그래프() {
+  h.clearRect(0, 0, gv.width, gv.height); h.font = '11px sans-serif'; h.fillStyle = h.strokeStyle = '#000';
+  const 끝 = Math.max(200, s.흔든수), X = (n) => 40 + ((n - (끝 - 200)) / 200) * 700, Y = (v) => 135 - (v / 2.5) * 120;
+  h.lineWidth = 0.6; h.beginPath(); h.moveTo(40, 135); h.lineTo(740, 135); h.stroke();
+  h.setLineDash([4, 4]); h.beginPath(); h.moveTo(40, Y(1)); h.lineTo(740, Y(1)); h.stroke(); h.setLineDash([]);
+  h.fillText('big clusters height ÷ average height', 46, 14); h.fillText('1 = mixed', 742 - 60, Y(1) - 4); h.fillText('0', 28, 139); h.fillText('2', 28, Y(2) + 4);
+  h.lineWidth = 1.5; h.beginPath();
+  기록.filter((x) => x.번 >= 끝 - 200).forEach((x, i) => (i ? h.lineTo : h.moveTo).call(h, X(x.번), Y(x.분리)));
+  h.stroke(); h.fillText(`shakes: ${s.흔든수}`, 660, 148);
+}
+function 숫자() {
+  const Γ = +$('g').value, 지 = 분리(s);
+  $('num').textContent = (Γ <= 1 ? `Γ = ${Γ.toFixed(1)}: the bag never leaves the floor, so nothing moves. ` : '') +
+    `Big clusters sit at ${지.toFixed(2)}× the average height` + (지 > 1.2 ? ' — on top.' : 지 < 0.85 ? ' — at the bottom.' : ' — still mixed.') +
+    (그릇 ? ` First bowl: ${그릇[0].큰} big. Last bowl: ${그릇.at(-1).큰} big.` : '');
+}
+function 돌기() {
+  if (도나) { for (let k = 0; k < 2; k++) 한번(); 흔들림 += 1.3; }
+  판(); 그래프(); 숫자();
+  requestAnimationFrame(돌기);
+}
+// 화면 찍기용: ?n=흔든 수 · &g=Γ · &flare=1 · &w=2.5 · &air=0 · &flat=1 · &pour=1
+const q = new URLSearchParams(location.search);
+if (q.get('g')) $('g').value = q.get('g');
+$('flare').checked = q.get('flare') === '1'; $('air').checked = q.get('air') !== '0'; $('flat').checked = q.get('flat') === '1'; if (q.get('w')) $('w').value = q.get('w');
+$('gv').textContent = (+$('g').value).toFixed(1);
+시작();
+for (let k = 0; k < +(q.get('n') ?? 0); k++) 한번();
+if (q.get('pour')) 그릇 = 붓기(s);
+$('go').onclick = () => { 도나 = !도나; $('go').textContent = 도나 ? 'Stop' : 'Shake'; 그릇 = null; };
+$('pour').onclick = () => { 도나 = false; $('go').textContent = 'Shake'; 그릇 = 붓기(s); };
+$('again').onclick = 시작;
+for (const id of ['flare', 'w', 'air', 'flat']) $(id).onchange = 시작;
+$('g').oninput = () => { $('gv').textContent = (+$('g').value).toFixed(1); };
+requestAnimationFrame(돌기);
+</script>
+</body></html>
