@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sock · fabric swatches</title>
 <!-- 사용자 12-18 «디자이너들 패브릭 원단 조그만 한 2x2 … 원단 리스트 … 그 원단의 질감 살리면서 … 클릭했을 때 … 양말에 더 씌워지게 … 옆에다가 배치 … 색상의 개념보다 재질의 개념 … 어차피 많진 않잖아».
-     질감 = 코(V) 굵기 · 잔털 · 광택 · 고리 — 재질마다 값만 다름(색은 거의 같은 흰 바탕). 섞음은 design.mjs 실(몸실 · 보강실) [C], 울 · 폴리 · 테리 질감 값은 눈대중 [G] — 닳음 숫자 없음. -->
+     질감 = 코(V) 굵기 · 잔털 · 광택 · 고리 — 재질마다 값만 다름(색은 거의 같은 흰 바탕). 섞음은 design.mjs 실(몸실 · 보강실) [C], 울 · 폴리 · 테리 · 대나무 질감 값은 눈대중 [G].
+     사용자 12-18 «양말은 이정도 디벨롭이 끝인가? … 더할수있을거같은디» → 2화 «재질을 고르면 며칠 가나»: 카드 → water.mjs 큰 결 넷(면 · 합성 · 울 · 재생) → life.mjs 재질비교 · 종류비교 첫 구멍(신은 횟수). 새 계산 없음. -->
 <style>
 body{margin:16px;max-width:900px;font-family:sans-serif;color:#000;background:#fff}
 #wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
@@ -15,27 +16,36 @@ body{margin:16px;max-width:900px;font-family:sans-serif;color:#000;background:#f
 .card.on{outline:2px solid #000}
 #sock{border:1px solid #999}
 #info{font-size:13px;max-width:360px}
+#life{font-size:12px;max-width:360px;margin-top:6px}#life div{display:flex;align-items:center;gap:6px;margin:2px 0}#life span{display:inline-block;height:9px;background:#999}#life .on span{background:#000}#life .on{font-weight:bold}#life i{width:104px;font-style:normal}
 </style>
 <script type="module" src="sync.mjs"></script></head><body>
 <h2>Sock: pick a fabric</h2>
-<p>Swatch cards on the left (about 2 × 2 cm each). Tap one and the sock wears it. Material, not colour.</p>
+<p>Swatch cards on the left (about 2 × 2 cm each). Tap one and the sock wears it. Material, not colour. Each card also says how many wears until the first hole.</p>
 <div id="wrap">
   <div id="cards"></div>
-  <div><canvas id="sock" width="360" height="440"></canvas><p id="info"></p></div>
+  <div><canvas id="sock" width="360" height="440"></canvas><p id="info"></p><div id="life"></div></div>
 </div>
 <script type="module">
 import rough from './vendor/rough.esm.js';
 import { 실 } from './design.mjs';
+import { 재질비교, 종류비교, 현실배율 } from './life.mjs';
+import { 재질 as 물재질 } from './water.mjs';
 const 섞음글 = (s) => Object.entries(s.섞음).map(([k, v]) => `${{ 면: 'cotton', 나일론: 'nylon', 스판: 'spandex' }[k]} ${Math.round(v)}%`).join(' · ');
 // 재질 = 질감 값. 굵기(코 선 px) · 털(잔털 수) · 털길이 · 광(0~1) · 고리(테리 고리) · 바탕 · 근거
 const 재질 = [
-  { en: 'Cotton 100%', 굵기: 2.2, 털: 26, 털길이: 2.5, 광: 0.05, 바탕: '#efebe3', 말: 'Matte, short fuzz. Soaks sweat, wears fastest.', 근거: 'texture only [G]' },
-  { en: 'Cotton · nylon', 굵기: 2.2, 털: 16, 털길이: 2, 광: 0.25, 바탕: '#eeebe5', 말: `Our base sock body yarn: ${섞음글(실.몸실)}.`, 근거: 'blend from design.mjs [C] · wear sim uses this' },
-  { en: 'Nylon', 굵기: 1.5, 털: 0, 털길이: 0, 광: 0.7, 바탕: '#e9e9ea', 말: `Smooth filament with a sheen. Laid under heel, toe and forefoot: ${섞음글(실.보강실)}.`, 근거: 'reinforcement yarn in design.mjs [C]' },
-  { en: 'Merino wool', 굵기: 3, 털: 60, 털길이: 4.5, 광: 0.05, 바탕: '#f1ece0', 말: 'Thick soft loops with a fuzzy halo. Warm, holds less wet feel.', 근거: 'texture only [G] · no wear numbers yet' },
-  { en: 'Polyester', 굵기: 1.8, 털: 4, 털길이: 1.5, 광: 0.45, 바탕: '#f4f4f4', 말: 'Crisp and even. Dries fast.', 근거: 'texture only [G] · no wear numbers yet' },
-  { en: 'Terry cushion', 굵기: 2.2, 털: 14, 털길이: 2, 광: 0.1, 고리: true, 바탕: '#eeeae2', 말: 'Raised loops for padding (hiking sock, under heel and forefoot).', 근거: 'life.mjs hiking sock [C] · texture [G]' },
+  { en: 'Cotton 100%', 굵기: 2.2, 털: 26, 털길이: 2.5, 광: 0.05, 바탕: '#efebe3', 말: 'Matte, short fuzz. Soaks sweat, wears fastest.', 근거: 'texture only [G]', 키: '면', 같이: 'Cotton · nylon' },
+  { en: 'Cotton · nylon', 굵기: 2.2, 털: 16, 털길이: 2, 광: 0.25, 바탕: '#eeebe5', 말: `Our base sock body yarn: ${섞음글(실.몸실)}.`, 근거: 'blend from design.mjs [C] · wear sim uses this', 키: '면' },
+  { en: 'Nylon', 굵기: 1.5, 털: 0, 털길이: 0, 광: 0.7, 바탕: '#e9e9ea', 말: `Smooth filament with a sheen. Laid under heel, toe and forefoot: ${섞음글(실.보강실)}.`, 근거: 'reinforcement yarn in design.mjs [C]', 키: '합성' },
+  { en: 'Merino wool', 굵기: 3, 털: 60, 털길이: 4.5, 광: 0.05, 바탕: '#f1ece0', 말: 'Thick soft loops with a fuzzy halo. Warm, holds less wet feel.', 근거: 'texture [G]', 키: '울' },
+  { en: 'Polyester', 굵기: 1.8, 털: 4, 털길이: 1.5, 광: 0.45, 바탕: '#f4f4f4', 말: 'Crisp and even. Dries fast.', 근거: 'texture [G]', 키: '합성', 같이: 'Nylon' },
+  { en: 'Bamboo · modal', 굵기: 2, 털: 6, 털길이: 1.5, 광: 0.35, 바탕: '#f2efe9', 말: 'Silky and cool. Drinks water and gets weak when wet.', 근거: 'texture [G]', 키: '재생' },
+  { en: 'Terry cushion', 굵기: 2.2, 털: 14, 털길이: 2, 광: 0.1, 고리: true, 바탕: '#eeeae2', 말: 'Raised loops for padding (hiking sock, under heel and forefoot).', 근거: 'life.mjs hiking sock [C] · texture [G]', 키: '면', 종류: '하이킹' },
 ];
+// 수명 — life.mjs 재질비교 · 종류비교 그대로(현실 맞춤 배율 한 번 · 땀 보통). 첫 구멍 = 신은 횟수. 7 켤레 돌려 신기(life.mjs 구매주기)로 달 수.
+const 배 = 현실배율('보통'), 재비 = 재질비교('보통', 배), 종비 = 종류비교(배);
+const 횟수 = (m) => (m.종류 ? Math.min(...Object.values(종비[m.종류].구역)) : 재비[m.키].첫구멍);
+const 부위 = (m) => ({ 발가락: 'toe', 발바닥앞: 'forefoot', 뒤꿈치: 'heel', 발: 'sole' })[m.종류 ? Object.entries(종비[m.종류].구역).sort((a, b) => a[1] - b[1])[0][0] : 재비[m.키].부위];
+const 달 = (n) => (n * 7) / 30.4;
 // 씨앗 난수 — 같은 재질은 늘 같은 무늬
 const 난수 = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 /** 64 px 타일 = 코 4 × 줄 4 (평편 V 코). 재질 값으로만 달라짐. */
@@ -58,7 +68,7 @@ const 타일들 = 재질.map(타일);
 // 카드 = 원단 견본(2 × 2 cm) — 확대된 타일 그대로
 const cards = document.getElementById('cards');
 재질.forEach((m, i) => {
-  const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<canvas width="76" height="76"></canvas><b>${m.en}</b><small>${m.근거.split(' · ')[0]}</small>`;
+  const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<canvas width="76" height="76"></canvas><b>${m.en}</b><small>≈ ${횟수(m)} wears</small>`;
   const c = d.querySelector('canvas').getContext('2d'); c.fillStyle = c.createPattern(타일들[i], 'repeat'); c.fillRect(0, 0, 76, 76);
   d.onclick = () => 입히기(i); cards.appendChild(d);
 });
@@ -80,7 +90,10 @@ function 입히기(i) {
   for (const y of [44, 56, 68, 80]) rc.line(91, y, 200, y, { ...o, strokeWidth: 0.7, seed: y });
   rc.curve([[80, 300], [112, 330], [118, 370], [104, 398]], { ...o, strokeWidth: 0.8, seed: 9 });
   rc.curve([[300, 326], [290, 360], [296, 398]], { ...o, strokeWidth: 0.8, seed: 11 });
-  document.getElementById('info').innerHTML = `<b>${m.en}</b><br>${m.말}<br><small>${m.근거}</small>`;
+  const n = 횟수(m), 결 = 물재질[m.키];
+  document.getElementById('info').innerHTML = `<b>${m.en}</b><br>${m.말}<br>First hole after about <b>${n} wears</b> (${부위(m)}) ≈ ${달(n).toFixed(1)} months with 7 pairs in rotation.<br><small>${m.근거} · wear model class: ${결.en}${m.같이 ? ` (same class as ${m.같이}: blend ratio not split)` : ''}${결.갈림 ? ' · sources disagree' : ''}${m.종류 ? ' · terry under heel, forefoot, toe' : ''}</small>`;
+  const 최대 = Math.max(...재질.map(횟수));
+  document.getElementById('life').innerHTML = '<b>Wears until first hole</b>' + 재질.map((x, k) => `<div class="${k === i ? 'on' : ''}"><i>${x.en}</i><span style="width:${Math.max(2, (170 * 횟수(x)) / 최대)}px"></span>${횟수(x)}</div>`).join('');
 }
 입히기(1);
 </script>
