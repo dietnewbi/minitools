@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Desire paths: why a shortcut appears across the lawn</title>
-<!-- 롱폼 쿼리(gal-p1ln2): ?a=끌림 · ?cap=0 상한 없음 · ?paved=1 포장 둘레 · ?n=하루 사람 · ?days= 미리 · ?seed= · ?rec=1 1600×1200 다시 그림 · ?step=0..4 잔디 → 문 → 사람 → 닳음 색 → 숫자 · ?cmp=1 끌림 끔/켬 나란히. 숫자 = window.__rec. 틀린 네 판 = 만든길 칸 1a~1d. -->
+<!-- 롱폼 쿼리(gal-p1ln2): ?a=끌림 · ?cap=0 상한 없음 · ?paved=1 포장 둘레 · ?n=하루 사람 · ?days= 미리 · ?seed= · ?rec=1 1600×1200 다시 그림 · ?step=0..4 잔디 → 문 → 사람 → 닳음 색 → 숫자 · ?cmp=1 끌림 끔/켬 나란히 · ?cmp=ground 땅 넷 2×2(같은 규칙 · 같은 씨). 숫자 = window.__rec. 틀린 네 판 = 만든길 칸 1a~1d. -->
 <!-- 게임 → 미니앱 넘김(gal-nj3vr) · 사용자 12-18 «원리와 현상을 이어보자. 그리고 어떻게 구현할지». 땅 = ground.mjs · 걷는 사람 = walker.mjs · 합침 = park.mjs. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:980px;color:#222}
-canvas{border:1px solid #bbb;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+canvas{border:1px solid #bbb;display:block;max-width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:none}
 .판{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .줄{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
 table{border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}th{background:#f3f3f3}
@@ -44,7 +44,7 @@ import { 땅 as 땅표, 기본땅 } from './ground.mjs';
 import { 새공원, 걸음, 포장칠, 길새로, 지표, 걷는초, 날들 } from './park.mjs';
 
 const q = new URLSearchParams(location.search);
-const REC = q.get('rec') === '1', CMP = q.get('cmp') === '1', 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 잔디 · 1 문 · 2 사람 · 3 닳음 색 · 4 숫자(녹화)
+const REC = q.get('rec') === '1', 땅넷 = q.get('cmp') === 'ground', CMP = q.get('cmp') === '1' || 땅넷, 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 잔디 · 1 문 · 2 사람 · 3 닳음 색 · 4 숫자(녹화)
 const 단글 = ['Lawn', 'Gates', 'Walkers', 'Wear', ''];
 const c = document.getElementById('c'), g = c.getContext('2d');
 const 땅고름 = document.getElementById('땅');
@@ -53,16 +53,19 @@ const $ = id => document.getElementById(id);
 if (q.has('n')) { $('n').value = q.get('n'); $('nv').textContent = q.get('n'); }
 if (REC) document.body.classList.add('rec');
 // 판 자리 — 보통 480×360(칸 10) · 녹화는 같은 격자를 큰 칸으로 다시 그림(늘림 아님)
-const 판들 = CMP ? [{ A: 0, 머리: 'Pull off: everyone walks straight' }, { A: undefined, 머리: 'Pull on: people drift onto visible paths' }] : [{ A: null, 머리: '' }];
-const 칸 = REC ? (CMP ? 16 : 1600 / 48) : 10, 윗 = REC && CMP ? 120 : 0;
-c.width = REC ? 1600 : 판들.length * 480 + (CMP ? 20 : 0); c.height = REC ? (CMP ? 900 : 1200) : 360;
-판들.forEach((d, k) => { d.ox = CMP ? (REC ? 16 + k * 800 : k * 500) : 0; d.oy = 윗; });
+const 판들 = 땅넷 ? Object.entries(땅표).map(([k, v]) => ({ A: null, 종류: k, 머리: v.en })) : CMP ? [{ A: 0, 머리: 'Pull off: everyone walks straight' }, { A: undefined, 머리: 'Pull on: people drift onto visible paths' }] : [{ A: null, 머리: '' }];
+const 칸 = REC ? (CMP ? 16 : 1600 / 48) : 10, 윗 = REC && CMP && !땅넷 ? 120 : 0;
+c.width = REC ? 1600 : 땅넷 ? 980 : 판들.length * 480 + (CMP ? 20 : 0); c.height = REC ? (땅넷 ? 1200 : CMP ? 900 : 1200) : 땅넷 ? 740 : 360;
+판들.forEach((d, k) => {
+  if (땅넷) { d.ox = (k % 2) * (REC ? 800 : 500) + (REC ? 16 : 0); d.oy = Math.floor(k / 2) * (REC ? 600 : 380) + (REC ? 8 : 0); } // 2×2 — 녹화 판 768×576 넷
+  else { d.ox = CMP ? (REC ? 16 + k * 800 : k * 500) : 0; d.oy = 윗; }
+});
 let 판, 멈춤 = false;
 
 function 새로() {
   for (const d of 판들) {
     const A = d.A === null ? ($('끌').checked ? (q.has('a') ? +q.get('a') : undefined) : 0) : d.A;
-    d.판 = 새공원({ 종류: 땅고름.value, 하루사람: +$('n').value, A, 씨: +(q.get('seed') || 1), 둘레: q.get('paved') === '1', ...(q.get('cap') === '0' ? { 상한: Infinity } : {}) });
+    d.판 = 새공원({ 종류: d.종류 || 땅고름.value, 하루사람: +$('n').value, A, 씨: +(q.get('seed') || 1), 둘레: q.get('paved') === '1', ...(q.get('cap') === '0' ? { 상한: Infinity } : {}) });
   }
   판 = 판들[판들.length - 1].판; window.공원 = 판;
 }
@@ -92,9 +95,10 @@ function 한판(d) {
   d.지 = P.기록[P.기록.length - 1] || 지표(P);
   if (REC) {
     const x0 = d.ox + 24, px = CMP ? 30 : 40;
-    if (CMP) 글(d.머리, x0 - 8, 60, 30);
-    if (단 >= 4) { 글(`Day ${P.날}`, x0, d.oy + 60, px); 글(`Worn path cells: ${d.지.길칸}`, x0, d.oy + 60 + px * 1.5, px); 글(`Walk vs straight: ${d.지.돌아감.toFixed(2)}×`, x0, d.oy + 60 + px * 3, px); }
-    else if (단글[단]) 글(단글[단], x0, d.oy + 60, px, '#555');
+    const y0 = 땅넷 ? d.oy + 48 + px * 1.5 : d.oy + 60;
+    if (CMP) 글(d.머리, x0 - 8, 땅넷 ? d.oy + 48 : 60, 30);
+    if (단 >= 4) { 글(`Day ${P.날}`, x0, y0, px); 글(`Worn path cells: ${d.지.길칸}`, x0, y0 + px * 1.5, px); 글(`Walk vs straight: ${d.지.돌아감.toFixed(2)}×`, x0, y0 + px * 3, px); }
+    else if (단글[단]) 글(단글[단], x0, y0, px, '#555');
   } else if (CMP) { g.fillStyle = '#111'; g.font = '13px sans-serif'; g.fillText(d.머리, d.ox + 6, d.oy + 16); }
 }
 function 그림() {
@@ -104,7 +108,7 @@ function 그림() {
   $('stat').innerHTML = `<b>Day ${판.날}</b> · worn path cells (cover &lt; 50 %): <b>${지.길칸}</b> · bare (&lt; 10 %): <b>${지.흙칸}</b><br>` +
     `Walk length vs straight line: <b>${지.돌아감.toFixed(3)}×</b> · steps on paving: <b>${(지.포장몫 * 100).toFixed(0)} %</b><br>` +
     `First visible path: <b>${판.첫길날 ? 'day ' + 판.첫길날 : 'not yet'}</b>`;
-  window.__rec = { step: 단, day: 판.날, nums: { pathCells: 지.길칸, bareCells: 지.흙칸, detour: +지.돌아감.toFixed(3), paved: +지.포장몫.toFixed(2), firstPathDay: 판.첫길날, ...(CMP ? { pathCellsOff: 판들[0].지.길칸, detourOff: +판들[0].지.돌아감.toFixed(3) } : {}) } };
+  window.__rec = { step: 단, day: 판.날, nums: { pathCells: 지.길칸, bareCells: 지.흙칸, detour: +지.돌아감.toFixed(3), paved: +지.포장몫.toFixed(2), firstPathDay: 판.첫길날, ...(땅넷 ? { grounds: Object.fromEntries(판들.map(d => [d.머리, d.지.길칸])) } : CMP ? { pathCellsOff: 판들[0].지.길칸, detourOff: +판들[0].지.돌아감.toFixed(3) } : {}) } };
 }
 function 돌기() {
   if (!멈춤) for (const d of 판들) 걸음(d.판, Math.max(1, Math.round(걷는초 * +$('빠').value / 60)));

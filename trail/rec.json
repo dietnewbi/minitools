@@ -5,6 +5,7 @@
     { "name": "t0_build", "page": "trail/index.html", "steps": ["?rec=1&step=0", "?rec=1&step=1", "?rec=1&step=2", "?rec=1&step=3", "?rec=1&step=4"], "acts": [["w", 2.5]], "note": "잔디 → 문 넷 → 사람 점 → 닳음 색 → 숫자" },
     { "name": "t1_grow", "page": "trail/index.html?rec=1", "acts": [["w", 20]], "nums": ["pathCells", "detour", "firstPathDay"], "note": "1 day/s · 14 일째 첫 길" },
     { "name": "t2_cmp", "page": "trail/index.html?rec=1&cmp=1&days=30", "acts": [["w", 60]], "nums": ["pathCellsOff", "pathCells", "detourOff", "detour"], "note": "끌림 끔 250 대 켬 192 (−22 %) · 돌아감 1.00 대 1.03" },
+    { "name": "t2b_grounds", "page": "trail/index.html?rec=1&cmp=ground&days=30", "acts": [["w", 30]], "nums": ["grounds"], "note": "땅 넷 2×2 — 같은 규칙 · 30 일째 길 칸 눈 93 · 고산 풀 13 · 질긴 풀 0 · 카펫 0 (n50 · T 만 다름)" },
     { "name": "t3_wrong_a16", "page": "trail/index.html?rec=1&a=1.6&days=60", "acts": [["w", 10]], "note": "1a 끌림 1.6 — 안 묶임" },
     { "name": "t4_wrong_stuck", "page": "trail/index.html?rec=1&a=10&cap=0&paved=1&days=5", "acts": [["w", 10]], "nums": ["detour"], "note": "1b 상한 없음 — 모서리에 갇힘 · 돌아감 4.4" },
     { "name": "t5_wrong_paved", "page": "trail/index.html?rec=1&paved=1&days=60", "acts": [["w", 10]], "nums": ["detour", "paved"], "note": "1c 포장 둘레 — 돌아감 1.40 · 포장 몫 0.71" },
