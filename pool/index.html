@@ -3,12 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your pool's water and your swimsuit</title>
 <!-- 빌드업 7(gal-8m14c) · 사용자 12-18 «다음 빌드업 진행해 … 숏폼 올리듯이 … 가볍게 툭툭». 물 = pool.mjs · 수영복 수명 = wash.mjs. -->
+<!-- 롱폼 쿼리(gal-p1ln2): ?step=0..4 빈 물 → 레인 줄 → 사람 점 → 물 색(염소) → 글 · 사람 점은 레인을 돌며 왕복(간격 5 초 · 페이스대로 · ?speed=배 · 기본 4) · ?t=초 미리 · ?p= ?temp= ?m= ?k= · ?rec=1 1600×640 다시 그림(조작 칸 숨김). 숫자 = window.__rec. 클립 = rec.json. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:900px;color:#222}
 canvas{border:1px solid #bbb;display:block}
 .줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
 table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid #ccc;padding:3px 10px;text-align:right}th{background:#f3f3f3}
 small{color:#555}
+body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0}
 </style></head><body>
 <h2>Your pool's water and your swimsuit</h2>
 <p>Same swimsuit, different pool. Stronger chlorine and warmer water both eat the stretch faster.</p>
@@ -29,26 +31,52 @@ small{color:#555}
 <script type="module">
 import { 염소배, 물수명, 레인, 레인정원, 붐빔, 간격초 } from './pool.mjs';
 import { 수영복재질 } from '../wash/wash.mjs';
-const $ = id => document.getElementById(id), g = $('c').getContext('2d');
+const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
+const q = new URLSearchParams(location.search), REC = q.get('rec') === '1';
+const W = 500, H = 200, S = REC ? 1600 / W : 1, 빠름 = +(q.get('speed') ?? 4);
+const 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 빈 물 · 1 레인 줄 · 2 사람 점 · 3 물 색 · 4 글
+if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = Math.round(H * S); }
+for (const [키, id] of [['p', 'p'], ['temp', 't'], ['m', 'm'], ['k', 'k']]) if (q.has(키)) $(id).value = q.get(키);
+let 초 = +(q.get('t') ?? 60), 지금물 = null; // 기본 60 초 = 모두 물에 든 뒤 · ?t=0 이면 벽에서 차례로 출발
 function 그림(물) {
-  const W = 500, H = 200, k = Math.min(1, 물.ppm / 5);
-  g.fillStyle = `rgb(${Math.round(120 - 60 * k)},${Math.round(190 + 30 * k)},${Math.round(230 - 30 * k)})`; g.fillRect(0, 0, W, H);
+  const k = Math.min(1, 물.ppm / 5);
+  g.setTransform(S, 0, 0, S, 0, 0);
+  g.fillStyle = 단 >= 3 ? `rgb(${Math.round(120 - 60 * k)},${Math.round(190 + 30 * k)},${Math.round(230 - 30 * k)})` : 'rgb(150,200,225)'; g.fillRect(0, 0, W, H);
+  if (단 < 1) return;
   g.strokeStyle = '#fff'; g.lineWidth = 2;
   for (let i = 1; i < 레인.수; i++) { g.setLineDash([6, 6]); g.beginPath(); g.moveTo(0, i * H / 레인.수); g.lineTo(W, i * H / 레인.수); g.stroke(); }
-  g.setLineDash([]); g.fillStyle = '#1b3a5c'; g.font = '12px sans-serif';
-  g.fillText(`${레인.길이} m × ${레인.수} lanes · ${물.ppm.toFixed(1)} ppm · ${물.온도} °C`, 8, H - 8);
+  g.setLineDash([]);
+}
+// 사람 점: 레인마다 한쪽 방향으로 돎(위 반쪽 가고 아래 반쪽 옴) · 같은 레인 사람끼리 간격초 만큼 떨어져 출발
+function 점들(사람, 페, 넘침) {
+  if (단 < 2) return;
+  const 왕복 = 2 * 레인.길이, 속 = 100 / 페, 레인높 = H / 레인.수;
+  g.fillStyle = 넘침 ? '#c0392b' : '#1b3a5c';
+  const 정 = 레인정원(페);
+  for (let i = 0; i < 사람; i++) {
+    const l = i % 레인.수, j = Math.floor(i / 레인.수), 떠남 = 초 - j * 간격초 - l * 1.7; // 레인마다 1.7 초 엇갈림
+    let x, y;
+    if (j >= 정 || 떠남 < 0) { g.globalAlpha = 0.55; x = 8 + ((j >= 정 ? j - 정 : j) % 4) * 7; y = (l + 0.5) * 레인높 + ((j % 2) - 0.5) * 0.3 * 레인높; } // 자리 없음 · 아직 차례 아님 → 벽에서 기다림
+    else { const d = (떠남 * 속) % 왕복, 감 = d < 레인.길이; x = 14 + ((감 ? d : 왕복 - d) / 레인.길이) * (W - 28); y = (l + 0.5) * 레인높 + (감 ? -0.22 : 0.22) * 레인높; }
+    g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.globalAlpha = 1;
+  }
+}
+function 판() {
+  const 물 = 지금물, 사람 = +$('m').value, 페 = +$('k').value, b = 붐빔(사람, 페);
+  그림(물); 점들(사람, 페, b > 1);
+  if (단 >= 4) {
+    const 글 = `${레인.길이} m × ${레인.수} lanes · ${물.ppm.toFixed(1)} ppm · ${물.온도} °C`;
+    g.font = '12px sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(4, H - 22, g.measureText(글).width + 8, 18);
+    g.fillStyle = '#1b3a5c'; g.fillText(글, 8, H - 8);
+  }
+  window.__rec = { step: 단, t: +초.toFixed(1), nums: { ppm: 물.ppm, tempC: 물.온도, dose: +염소배(물).toFixed(2), suitSwims: 물수명(물, '나일론 스판'), swimmers: 사람, perLane: 레인정원(페), full: +b.toFixed(2) } };
 }
 function 셈() {
-  const 물 = { ppm: +$('p').value, 온도: +$('t').value };
+  const 물 = { ppm: +$('p').value, 온도: +$('t').value }; 지금물 = 물;
   $('pv').textContent = 물.ppm.toFixed(1); $('tv').textContent = 물.온도;
-  그림(물);
   const 사람 = +$('m').value, 페 = +$('k').value, 정 = 레인정원(페), b = 붐빔(사람, 페);
   $('mv').textContent = 사람; $('kv').textContent = `${Math.floor(페 / 60)}:${String(페 % 60).padStart(2, '0')}`;
-  g.fillStyle = b > 1 ? '#c0392b' : '#1b3a5c';
-  for (let i = 0; i < 사람; i++) { const l = i % 레인.수, j = Math.floor(i / 레인.수); g.beginPath(); g.arc(14 + j * 18 % 480, (l + 0.5) * 200 / 레인.수, 4, 0, 7); g.fill(); }
-  const 글 = `${레인.길이} m × ${레인.수} lanes · ${물.ppm.toFixed(1)} ppm · ${물.온도} °C`;
-  g.font = '12px sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(4, 200 - 22, g.measureText(글).width + 8, 18);
-  g.fillStyle = '#1b3a5c'; g.fillText(글, 8, 200 - 8);
+  판();
   $('lane').textContent = `Each lane fits ${정} swimmers circling ${간격초} s apart; ${레인.수} lanes fit ${정 * 레인.수}. Now: ${Math.round(b * 100)} % full${b > 1 ? ' — people start waiting at the wall.' : '.'}`;
   const t = $('w'); while (t.rows.length > 1) t.deleteRow(1);
   for (const [k, v] of Object.entries(수영복재질)) {
@@ -57,6 +85,9 @@ function 셈() {
   }
 }
 ['p', 't', 'm', 'k'].forEach((id) => ($(id).oninput = 셈)); 셈();
+let 앞 = performance.now();
+function 돌기(지금) { 초 += Math.min(0.1, (지금 - 앞) / 1000) * 빠름; 앞 = 지금; 판(); requestAnimationFrame(돌기); }
+requestAnimationFrame(돌기);
 window.수영장 = { 셈 };
 </script>
 </body></html>

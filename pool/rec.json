@@ -1,0 +1,10 @@
+{
+  "_": "pool 롱폼(swimday 와 한 편 · 앞 장) 클립 목록 — rec.py CLIPS 꼴. ?rec=1 이면 #c 1600×640 다시 그림. 사람 점은 ?speed=배(기본 4)로 레인을 돎 · ?t=초. 숫자 = window.__rec.nums.",
+  "select": "#c",
+  "clips": [
+    { "name": "p0_build", "page": "pool/index.html", "steps": ["?rec=1&step=0&speed=0", "?rec=1&step=1&speed=0", "?rec=1&step=2", "?rec=1&step=3", "?rec=1&step=4"], "acts": [["w", 2.5]], "note": "빈 물 → 레인 줄 → 사람 점(돎) → 물 색(염소) → 글" },
+    { "name": "p1_start", "page": "pool/index.html?rec=1&t=0", "acts": [["w", 16]], "nums": ["swimmers", "perLane", "full"], "note": "벽에서 5 초 간격으로 차례로 출발 · 60 명 63 %" },
+    { "name": "p2_crowd", "steps": ["pool/index.html?rec=1&m=60", "pool/index.html?rec=1&m=96", "pool/index.html?rec=1&m=200"], "acts": [["w", 4]], "nums": ["swimmers", "full"], "note": "레인 정원 12 · 8 레인 96 명 넘으면 벽에서 기다림(빨강)" },
+    { "name": "p3_chlorine", "steps": ["pool/index.html?rec=1&p=1.5", "pool/index.html?rec=1&p=3", "pool/index.html?rec=1&p=5"], "acts": [["w", 3]], "nums": ["ppm", "dose", "suitSwims"], "note": "물 색 · 염소 배 · 수영복 번(1.5 ppm 39 번)" }
+  ]
+}
