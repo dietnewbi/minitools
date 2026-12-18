@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why applause falls into one beat</title>
+<!-- gal-ie6v7 개념 넘김 2번 · 근거 = game/data/game/tft/trunk_박수동기화.md · 모형 = clap.mjs · 펜 = rough.js(sock/vendor · MIT) · 그래프 틀 = sock/walk.html 그래프() · 글 최소 = ui-gen 05 1 -->
+<style>
+body{font:14px sans-serif;margin:12px;max-width:780px;color:#222}
+canvas{border:1px solid #999;display:block;max-width:100%;height:auto}
+.줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input[type=range]{width:160px}
+small{color:#555}
+button{font:inherit;padding:4px 10px}
+#num{min-height:3em}
+</style></head><body>
+<h2>Why applause falls into one beat</h2>
+<div class="줄"><button id="loud">Louder!</button> <button id="again">Start over</button>
+<label>Stubborn people <input id="k" type="range" min="0" max="160" step="10" value="0"> <b id="kv"></b></label>
+<label><input id="snd" type="checkbox"> Sound</label></div>
+<canvas id="c" width="760" height="250" aria-label="Top view of an audience; each dot flashes when that person claps"></canvas>
+<canvas id="gr" width="760" height="190" aria-label="Last 30 seconds: how together the claps are, and claps per person per second"></canvas>
+<p id="num" role="status" aria-live="polite"></p>
+<p><small>Model: Kuramoto phase pull; doubled beat from Néda et al., Nature 2000. Our guesses: speed spread, listening strength, when people slow down, how fast they speed up.</small></p>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 만들기, 걸음, 맞춤 } from './clap.mjs';
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), gv = $('gr'), h = gv.getContext('2d');
+const 열 = 20, 줄 = 10, dt = 0.005, 창 = 30;
+let s, 기록, 누름 = false, 앞박 = 0, 다음 = 0, 소리 = null;
+const 자리 = [...Array(열 * 줄)].map((_, i) => { const c = i % 열, r = Math.floor(i / 열); return [72 + c * 31 + (r % 2) * 8, 52 + r * 18.5]; });
+const 바닥 = document.createElement('canvas'); 바닥.width = cv.width; 바닥.height = cv.height;
+{ const rc = rough.canvas(바닥), b = 바닥.getContext('2d');
+  b.fillStyle = '#f7f3ea'; b.fillRect(0, 0, 바닥.width, 바닥.height);
+  rc.rectangle(230, 8, 300, 22, { stroke: '#000', strokeWidth: 1.17, roughness: 0.7, seed: 1 });
+  b.fillStyle = '#000'; b.font = '12px sans-serif'; b.fillText('stage', 365, 23);
+  for (let r = 0; r < 줄; r++) rc.line(55, 62 + r * 18.5, 705, 62 + r * 18.5, { stroke: '#b9ad95', strokeWidth: 1.17, roughness: 0.8, seed: 10 + r }); }
+function 시작() { s = 만들기({ N: 열 * 줄, 고집: +$('k').value, 씨: 1 }); 기록 = []; 앞박 = 0; 다음 = 0.25; }
+function 적기() {
+  const 세기 = (s.박수수 - 앞박) / 0.25 / s.사람.length, 앞 = 기록.slice(-3).map((x) => x.세기);
+  기록.push({ t: s.t, r: 맞춤(s).r, 세기, 세기1: (세기 + 앞.reduce((a, b) => a + b, 0)) / (앞.length + 1), 모드: s.모드 });
+  if (기록.length > 400) 기록.shift();
+  앞박 = s.박수수; 다음 += 0.25;
+}
+function 짝소리(n) {
+  if (!$('snd').checked || !n) return;
+  소리 ??= new AudioContext();
+  const 버 = 소리.createBuffer(1, 소리.sampleRate * 0.03, 소리.sampleRate), d = 버.getChannelData(0), 세기 = Math.min(1, 0.08 * Math.sqrt(n));
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 세기 * (1 - i / d.length) ** 3;
+  const 원 = 소리.createBufferSource(); 원.buffer = 버; 원.connect(소리.destination); 원.start();
+}
+function 판() {
+  g.drawImage(바닥, 0, 0);
+  s.사람.forEach((p, i) => {
+    const [x, y] = 자리[i], 방금 = p.짝 >= 0 && s.t - p.짝 < 0.06;
+    g.beginPath(); g.arc(x, y, 방금 ? 6 : 3.2, 0, 7);
+    g.fillStyle = 방금 ? (p.고집 ? '#d0453a' : '#e8a400') : (p.고집 ? '#7a2b25' : '#444'); g.fill();
+  });
+}
+function 그래프() {
+  h.clearRect(0, 0, gv.width, gv.height); h.font = '11px sans-serif';
+  const 끝 = Math.max(창, s.t), X = (t) => 40 + ((t - (끝 - 창)) / 창) * 700, 보임 = 기록.filter((x) => x.t > 끝 - 창);
+  h.fillStyle = 'rgba(232,164,0,0.15)';
+  for (const x of 보임) if (x.모드 === 2) h.fillRect(X(x.t - 0.25), 12, (700 / 창) * 0.25 + 0.5, 166);
+  h.fillStyle = h.strokeStyle = '#000';
+  for (const [위, 아래, 이름, 최대, 키] of [[12, 85, 'together (r)', 1, 'r'], [105, 178, 'claps per person per second', 5, '세기1']]) {
+    const Y = (v) => 아래 - (v / 최대) * (아래 - 위);
+    h.lineWidth = 0.6; h.beginPath(); h.moveTo(40, 아래); h.lineTo(740, 아래); h.stroke();
+    h.fillText(이름, 46, 위 + 10); h.fillText(String(최대 === 1 ? 1 : 4), 28, Y(최대 === 1 ? 1 : 4) + 4); h.fillText('0', 28, 아래 + 4);
+    h.lineWidth = 1.5; h.beginPath();
+    보임.forEach((x, i) => (i ? h.lineTo : h.moveTo).call(h, X(x.t), Y(x[키])));
+    h.stroke();
+  }
+  h.fillText('shaded = slow and together', 600, 24);
+}
+function 숫자() {
+  const { r } = 맞춤(s);
+  const 평 = (m) => { let a = 0, b = 0; for (const p of s.사람) if (!p.고집) { a += p.간격합[m]; b += p.간격수[m]; } return b ? a / b : NaN; };
+  const 앞 = 평(1), 뒤 = 평(2);
+  $('num').textContent = (s.모드 === 1 ? 'Roar, ~4 claps/s. ' : 'Slow and together, ~2 claps/s. ') + `r = ${r.toFixed(2)}.` +
+    (뒤 ? ` Gap between claps: ${앞.toFixed(2)} s → ${뒤.toFixed(2)} s (×${(뒤 / 앞).toFixed(1)}; measured ×2).` : '') +
+    (+$('k').value ? ` Stubborn ${$('k').value} of ${s.사람.length}.` : '');
+}
+let 마지막 = performance.now();
+function 돌기(지금) {
+  const 걸 = Math.min(0.1, (지금 - 마지막) / 1000), 처음 = s.박수수; 마지막 = 지금;
+  for (let k = 0; k < Math.round(걸 / dt); k++) { 걸음(s, dt, { 더크게: 누름 }); 누름 = false; if (s.t >= 다음) 적기(); }
+  짝소리(s.박수수 - 처음); 판(); 그래프(); 숫자();
+  requestAnimationFrame(돌기);
+}
+// 화면 찍기용: ?t=초 면 그 초까지 미리 돌림 · &loud=초,초 면 그때 «더 크게!» · &k=고집쟁이 수
+const q = new URLSearchParams(location.search);
+$('k').value = q.get('k') ?? 0; $('kv').textContent = $('k').value;
+시작();
+if (q.get('t')) {
+  const 눌 = (q.get('loud') ?? '').split(',').filter(Boolean).map(Number);
+  while (s.t < +q.get('t')) { const 앞t = s.t; 걸음(s, dt, { 더크게: 눌.some((x) => 앞t <= x && x < 앞t + dt) }); if (s.t >= 다음) 적기(); }
+  // 맞춰진 때면 다 같이 친 순간에서 멈춤
+  for (let k = 0; 맞춤(s).r > 0.5 && k < 400 && s.사람.filter((p) => s.t - p.짝 < 0.06).length < s.사람.length * 0.6; k++) { 걸음(s, dt); if (s.t >= 다음) 적기(); }
+  마지막 = performance.now();
+}
+$('loud').onclick = () => { 누름 = true; };
+$('again').onclick = 시작;
+$('k').oninput = () => { $('kv').textContent = $('k').value; 시작(); };
+requestAnimationFrame(돌기);
+</script>
+</body></html>
