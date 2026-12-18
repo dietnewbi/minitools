@@ -26,7 +26,8 @@ function 정규(rnd) {
   return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(둘π * rnd());
 }
 
-export function 만들기({ N = 200, 고집 = 0, 씨 = 1 } = {}) {
+// 듣는거리 d > 0 : 자리(열 칸 줄 세움) 둘레 d 칸 안 이웃 박만 들음(체비쇼프 거리 · 자기 뺌) · 0 = 객석 전체 평균장 [G]
+export function 만들기({ N = 200, 고집 = 0, 씨 = 1, 열 = 20, 듣는거리 = 0 } = {}) {
   const rnd = 씨앗(씨);
   const 사람 = Array.from({ length: N }, (_, i) => ({
     θ: 둘π * rnd(),
@@ -36,7 +37,12 @@ export function 만들기({ N = 200, 고집 = 0, 씨 = 1 } = {}) {
     박수: 0, 간격합: [0, 0, 0], 간격수: [0, 0, 0],
   }));
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [사람[i], 사람[j]] = [사람[j], 사람[i]]; }
-  return { 사람, t: 0, 모드: 1, 흩어진때: 0, 낮은때: 0, 당김: 0, 박수수: 0, 바뀜: [] };
+  const 이웃 = 듣는거리 > 0 ? 사람.map((_, i) => {
+    const a = [], ri = Math.floor(i / 열), ci = i % 열;
+    for (let j = 0; j < N; j++) if (j !== i && Math.max(Math.abs(Math.floor(j / 열) - ri), Math.abs((j % 열) - ci)) <= 듣는거리) a.push(j);
+    return a;
+  }) : null;
+  return { 사람, 이웃, t: 0, 모드: 1, 흩어진때: 0, 낮은때: 0, 당김: 0, 박수수: 0, 바뀜: [] };
 }
 
 export function 맞춤(s) {
@@ -55,8 +61,14 @@ function ω(p, 모드, 당김) {
 export function 걸음(s, dt = 0.005, { 더크게 = false } = {}) {
   const { r, ψ } = 맞춤(s);
   if (더크게 && s.모드 === 2) s.당김 += 값.단추당김;
-  for (const p of s.사람) {
-    const 끌림 = p.고집 ? 0 : 값.K * r * Math.sin(ψ - p.θ);
+  const 들음 = s.이웃 && s.이웃.map((a) => { // 이웃 평균장 (rᵢ, ψᵢ) — 걸음 앞 위상으로 한꺼번에
+    let c = 0, d = 0;
+    for (const j of a) { c += Math.cos(s.사람[j].θ); d += Math.sin(s.사람[j].θ); }
+    return a.length ? { r: Math.hypot(c, d) / a.length, ψ: Math.atan2(d, c) } : { r: 0, ψ: 0 };
+  });
+  for (const [i, p] of s.사람.entries()) {
+    const f = 들음 ? 들음[i] : { r, ψ };
+    const 끌림 = p.고집 ? 0 : 값.K * f.r * Math.sin(f.ψ - p.θ);
     p.θ += (ω(p, s.모드, s.당김) + 끌림) * dt;
     if (p.θ >= 둘π) {
       p.θ -= 둘π;
