@@ -12,12 +12,13 @@ export const 떨어짐 = 0.25;    // 올이 끊기고 닳음이 이만큼 더 �
 export const 실제올 = 120;     // Ne 30 단면 110~130 가닥 — TFT 고증.md §1 (추론: tex = 590.5/Ne · 면 섬유 1.5~1.8 dtex)
 import { 실 } from './design.mjs';
 /** 나일론 몫 — 나일론이 보풀을 붙잡아 오래 남김(확인: Textile Res. J. 1959 «The Mechanism of Pilling» · TFT 고증.md §3). **순수.** */
-export const 나일론몫 = (실이름들) => 실이름들.reduce((a, n) => a + (실[n].섞음.나일론 || 0), 0) / (100 * 실이름들.length);
+export const 나일론몫 = (실이름들) => { const t = 실이름들.reduce((a, n) => a + 실[n].tex, 0); return 실이름들.reduce((a, n) => a + ((실[n].섞음.나일론 || 0) / 100) * 실[n].tex, 0) / t; }; // 겹친 실들의 질량(tex) 합으로
 
-/** 줄의 실들 섞음 평균 → N 가닥의 섬유 이름(큰 나머지 반올림 · 섬유끼리 묶음). **순수.** */
+/** 줄의 실들 질량(tex) 합 → N 가닥의 섬유 이름(큰 나머지 반올림 · 섬유끼리 묶음). 기준 양말: 면 20 tex × 3 + 나일론 덧실 15.6 tex → 면 19 · 나일론 5. **순수.** */
 export function 올섬유(실이름들, N = 올수) {
   const 합 = {};
-  for (const n of 실이름들) for (const [f, p] of Object.entries(실[n].섞음)) 합[f] = (합[f] || 0) + p / 실이름들.length;
+  const t = 실이름들.reduce((a, n) => a + 실[n].tex, 0);
+  for (const n of 실이름들) for (const [f, p] of Object.entries(실[n].섞음)) 합[f] = (합[f] || 0) + (p * 실[n].tex) / t;
   const 몫 = Object.entries(합).map(([f, p]) => ({ f, x: (p / 100) * N }));
   몫.forEach((m) => (m.n = Math.floor(m.x)));
   let 남 = N - 몫.reduce((a, m) => a + m.n, 0);
@@ -45,7 +46,7 @@ export function 줄표() {
 }
 
 /** 코 (줄 r · 바늘 c) 의 한 걸음 스트레스(뒤꿈치 바닥 가운데 ≈ 1 · 늘어남² 가중).
- *  c 0..83 = 뒤(발바닥 · 뒤꿈치) 반, 84..167 = 앞(발등) 반. 오가며 짠 줄은 쉬는 바늘에 코가 없음 → 0. **순수.** */
+ *  c 0..바늘/2−1 = 뒤(발바닥 · 뒤꿈치) 반, 나머지 = 앞(발등) 반. 오가며 짠 줄은 쉬는 바늘에 코가 없음 → 0. **순수.** */
 export function 스트레스(r, c, 표 = 줄표()) {
   const 줄 = 표[r], 반 = 바늘 / 2;
   if (!줄) return 0;

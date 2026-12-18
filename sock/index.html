@@ -20,7 +20,7 @@ canvas{width:100%;max-width:420px;display:block;margin:8px 0}small{color:#555}</
 <p><a href="traffic.html">Sock wear map · traffic view — tap a red signal to watch one yarn wear through</a></p>
 <p><a href="fit.html">See it on a foot inside a shoe</a></p>
 <p><a href="wear.html">See the order it wears out as you walk</a></p>
-<p><small>Order and reinforcement spots: US patents 6457332 · 5802877 · 5737943 · 5321960, “The abrasion resistance of socks” (2009). Needle count, row count and blend ratios are inferred (adult men's crew sock, 168-needle cylinder assumed); stage 3 fact-check by TFT.</small></p>
+<p><small>Order and reinforcement spots: US patents 6457332 · 5802877 · 5737943 · 5321960, “The abrasion resistance of socks” (2009). Reference sock (open source): MDPI Materials 16(4) 1684 cotton control sock — 3¾″ cylinder, 108 needles, three 20 tex cotton ends plus one 156 dtex nylon 6.6 plating end per course (blend shown by mass). Row counts are inferred.</small></p>
 <script type="module">
 import { 구역, 실, 바늘, 줄별바늘, 합 } from './design.mjs';
 const $ = (i) => document.getElementById(i);
@@ -39,7 +39,7 @@ const 곳EN = { '다리 · 발': 'Leg · Foot', '고무단(스판을 감싼 실�
 const t = 합();
 $('sum').textContent = `Knitted top to bottom in one go on a ${바늘}-needle cylinder. ${t.줄} rows · ${t.코.toLocaleString()} loops in all · only the toe is sewn at the end.`;
 $('order').innerHTML = 구역.map((z) => `<li><b>${zn(z.이름)}</b> — ${z.줄 ? z.줄 + ' rows · ' : ''}${돌EN[z.돌기] || z.돌기} · ${짜EN[z.짜기] || z.짜기} <small>(yarn: ${z.실.map((k) => YN[k] || k).join(' + ')})</small></li>`).join('');
-$('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${YN[k] || k}</td><td>${Object.entries(v.섞음).map(([a, b]) => (FIB[a] || a) + ' ' + b + '%').join(' · ')}</td><td>${곳EN[v.곳] || v.곳}</td></tr>`).join(''));
+$('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${YN[k] || k}</td><td>${Object.entries(v.섞음).map(([a, b]) => (FIB[a] || a) + ' ' + Math.round(b) + '%').join(' · ')}</td><td>${곳EN[v.곳] || v.곳}</td></tr>`).join(''));
 
 const cv = $('c'), g = cv.getContext('2d'), W = cv.width, 왼 = 80, 칸 = 2;
 g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.font = '12px sans-serif';

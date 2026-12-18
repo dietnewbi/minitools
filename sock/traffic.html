@@ -9,9 +9,10 @@
 <script type="module">
 import { 줄표, 코 } from './stitch.mjs';
 import { 바늘 } from './design.mjs';
+import { 기본코 } from './fray.mjs';
 const 표 = 줄표(), M = document.getElementById('m'), c = M.getContext('2d'), 걸음 = 3, 줄간 = 1.5, L = 30, T = 14;
 const 구간 = { 다리끝: 160, 발시작: 216 }, R0 = 30, P = [L + 바늘 + R0, T + 구간.다리끝 * 줄간]; // 뒤꿈치 모서리 중심(안쪽 반지름 R0 — 한 점에 몰리지 않게)
-const ρ = (n) => (n + 42) % 바늘; // 둘레를 옆선에서 자름 → 발 띠 가운데 = 발바닥(바늘 0..83)
+const ρ = (n) => (n + 바늘 / 4) % 바늘; // 둘레를 옆선에서 자름 → 발 띠 가운데 = 발바닥(바늘 0..반)
 function 자리(r, n) { // 줄 r · 바늘 n → 펼친 지도 위 점
   const p = ρ(n);
   if (r < 구간.다리끝) return [L + p, T + r * 줄간];
@@ -55,6 +56,6 @@ document.getElementById('d').oninput = (e) => { 날 = +e.target.value; 새날();
 document.getElementById('go').onclick = (e) => { if (돌) { clearInterval(돌); 돌 = null; e.target.textContent = '▶ Days'; return; } e.target.textContent = 'Pause'; 돌 = setInterval(() => { const s = document.getElementById('d'); 날 = (+s.value + 5) % 601; s.value = 날; 새날(); }, 120); };
 M.onclick = (e) => { const b = M.getBoundingClientRect(), x = (e.clientX - b.left) * (M.width / b.width), y = (e.clientY - b.top) * (M.height / b.height); let 최 = [1e9, null];
   for (const [r, n, s] of 칸) { const [u, v] = 자리(r, n), dd = (u - x) ** 2 + (v - y) ** 2 - (s >= 1 ? 30 : 0); if (dd < 최[0]) 최 = [dd, [r, n]]; } if (최[1]) 고르기(...최[1]); };
-요약(); 고르기(...(붉은[0] || [343, 41])); requestAnimationFrame(그림);
+요약(); 고르기(...(붉은[0] || 기본코(표))); requestAnimationFrame(그림);
 window.지도 = { 칸: () => 칸, 자리, 고르기 }; // 시험용
 </script></body></html>

@@ -1,7 +1,7 @@
 // fray.mjs 과정 — 끊긴 날 · 구멍 날 · 면이 먼저 · 털/보풀 수가 코 모델과 같은 길
-import { 과정, 되튐mm } from './fray.mjs';
+import { 과정, 되튐mm, 기본코 } from './fray.mjs';
 const 틀림 = []; const 봐 = (ok, 말) => { if (!ok) 틀림.push(말); };
-const P = 과정(343, 41), N = P.섬유.length;
+const P = 과정(...기본코()), N = P.섬유.length;
 봐(N === 24, `섬유 24 · ${N}`);
 봐(P.구멍날 !== null, '구멍 날 있음');
 봐(P.끊긴날.every((b) => b !== null && b <= P.구멍날), '구멍 날까지 모든 섬유 끊김');

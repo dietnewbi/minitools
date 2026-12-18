@@ -11,7 +11,7 @@ input[type=range]{width:100%}canvas{border:1px solid #999;display:block;max-widt
 <p>The sock laid flat (top = cuff · bottom = toe, left half = sole · heel, right half = top of foot). Darker = more worn stitch · black = hole · grey = needles resting while the heel and toe pouches were knitted. Tap the map to pick a stitch; its yarn (<b id="n"></b> fibres) shows large on the right.</p>
 <p><input type="range" id="d" min="0" max="600" value="180"><br><b id="dl"></b> <button id="play">▶ Play days</button></p>
 <div class="row">
-  <canvas id="map" width="336" height="372"></canvas>
+  <canvas id="map" width="216" height="372"></canvas>
   <div><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
 <p><small>Stress = zone friction × stretch² × sole-side weight. The heel is split in two: sole shear (0.45 · less than the forefoot) + heel-counter rub (0.55 · <b>estimate</b>). When wear passes a fibre's strength, the fibre breaks and sticks out as fuzz; 4 tangled together make a pill, more wear knocks the pill off, and when all break it is a hole. Only the wear order is source-checked: spandex tightens the fabric and slows abrasion (+80 %), nylon holds pills so they stay longer (checked in TFT fact-check notes). Hole threshold · zone friction ratio · when pills fall off have no public values: <b>estimate</b>. <a href="wear.html">Wear by zone</a> · <a href="fit.html">Foot in a shoe</a> · <a href="index.html">Blueprint</a> · <a href="ankle.html">Why the back of the ankle stretches</a> · <a href="yarn.html">Fibre curves in the yarn</a><br>Zoom view (3e): thickness = cross-section left · loop size = stretch while walking · wave = stretched past the limit and stays loose · two overlapping pieces = cotton slipping · one side left with a loose tail = cotton slipped out · break with curled ends = snapped by pull · fuzz = worn through. Cotton wears 4× faster than nylon (fibre-support ratio · inferred). Numbers in <code>yarn.mjs</code>, mostly <b>estimate</b>.</small></p>
@@ -22,7 +22,7 @@ import { 바늘 } from './design.mjs';
 import { 하루걸음 } from './wear.mjs';
 const $ = (i) => document.getElementById(i), 표 = 줄표(), map = $('map').getContext('2d'), zoom = $('zoom').getContext('2d');
 $('n').textContent = 올수;
-let 고른 = [표.findIndex((z) => z.구역 === '뒤꿈치') + 2, 42];
+let 고른 = [표.findIndex((z) => z.구역 === '뒤꿈치') + 2, 바늘 / 4]; // 발바닥 반 가운데
 
 function 판(d) {
   const img = map.createImageData(바늘 * 2, 표.length), n = d * 하루걸음;
@@ -37,7 +37,7 @@ function 판(d) {
 function 실(d) { $('info').innerHTML = 올그림(zoom, 표, 고른, d); }
 
 function draw() { const d = +$('d').value; $('dl').textContent = `Day ${d} (${(d * 하루걸음).toLocaleString()} steps)`; 판(d); 실(d); }
-$('map').onclick = (e) => { const b = e.target.getBoundingClientRect(), s = 336 / b.width; 고른 = [Math.min(표.length - 1, Math.floor((e.clientY - b.top) * s)), Math.min(바늘 - 1, Math.floor((e.clientX - b.left) * s / 2))]; draw(); };
+$('map').onclick = (e) => { const b = e.target.getBoundingClientRect(), s = 바늘 * 2 / b.width; 고른 = [Math.min(표.length - 1, Math.floor((e.clientY - b.top) * s)), Math.min(바늘 - 1, Math.floor((e.clientX - b.left) * s / 2))]; draw(); };
 $('d').oninput = draw;
 let 돌 = null;
 $('play').onclick = () => { if (돌) { clearInterval(돌); 돌 = null; return; } 돌 = setInterval(() => { const s = $('d'); s.value = (+s.value + 5) % 601; draw(); }, 60); };

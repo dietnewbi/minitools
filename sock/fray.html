@@ -6,8 +6,8 @@
 <p id="info"></p>
 <details><summary>Method</summary><small>Fibre states per day come from the yarn model (yarn.mjs: 24 fibres sharing the load, wear makes them break one by one; cotton wears faster than nylon). Hairs and pills come from stitch.mjs (4 broken fibres tangle into one pill; cotton pills break off, nylon-anchored pills stay). View: 3 mm of yarn, diameter about 0.2 mm (Ne 30 cotton), one twist about 1.25 mm. A breaking fibre end springs back about 0.3 mm (cotton) or 1 mm (nylon) in about 2 µs — far too fast to see, so it is shown in slow motion. Broken ends open into a brush, not a curl: the tails are only millimetres long. Pill size: cotton about 0.4 mm, nylon about 0.6 mm. Sources and confidence: TFT §13 (trunk_sock).</small></details>
 <script type="module">
-import { 과정, 되튐mm, 보풀mm } from './fray.mjs';
-const q = new URLSearchParams(location.search), r = +(q.get('r') ?? 343), c0 = +(q.get('c') ?? 41);
+import { 과정, 되튐mm, 보풀mm, 기본코 } from './fray.mjs';
+const q = new URLSearchParams(location.search), 기 = q.has('r') ? null : 기본코(), r = 기 ? 기[0] : +q.get('r'), c0 = 기 ? 기[1] : +q.get('c');
 const P = 과정(r, c0), N = P.섬유.length, 끝날 = P.날들.length - 1;
 const V = document.getElementById('v'), c = V.getContext('2d'), Wd = V.width, H = V.height, 길이mm = 3, s = Wd / 길이mm, cy = 190, Rmm = 0.1, 꼬임mm = 1.25, x0 = Wd / 2;
 const D = document.getElementById('d'); D.max = 끝날;

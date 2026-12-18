@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { 버팀, 닳는구역, 닳음, 날, 구멍날 } from './wear.mjs';
 
 assert(버팀(['몸실', '보강실']) > 버팀(['몸실']), '보강실 겹치면 더 버팀');
-assert(Math.abs(버팀(['보강실']) - 1) < 1e-9);
+assert(Math.abs(버팀(['보강실']) - 15.6 / 75.6) < 1e-9, '보강 덧실은 제 굵기(몸실 tex 비)만큼만 버팀을 보탬');
 const 이름 = 닳는구역().map((z) => z.이름);
 assert(이름.includes('발바닥앞') && !이름.includes('발가락 잇기'));
 

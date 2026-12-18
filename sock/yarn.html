@@ -29,7 +29,7 @@ const $ = (i) => document.getElementById(i), 표 = 줄표(), 줄 = { 뒤꿈치: 
 const X = (ε) => 40 + (ε / 0.25) * 500, Y = (σ) => 240 - (σ / 45) * 220;
 function 줄긋기(c, pts, w, dash = []) { c.lineWidth = w; c.setLineDash(dash); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]); }
 function draw() {
-  const d = +$('d').value, 젖 = $('w').checked ? 1 : 0, o = 올(줄[$('z').value], 42, d, 표, 젖), f = 피로(d * 하루걸음);
+  const d = +$('d').value, 젖 = $('w').checked ? 1 : 0, o = 올(줄[$('z').value], 27, d, 표, 젖) /* 발바닥 반 가운데 = 108/4 */, f = 피로(d * 하루걸음);
   $('dl').textContent = `Day ${d} · yarn stretch ${(o.ε * 100).toFixed(1)}% · fatigue ${Math.round(f * 100)}% · elastic ${o.탄성} · stretched ${o.늘어짐} · slipping ${o.미끄러짐} · worn through ${o.닳아끊김} · slipped out ${o.빠짐} · snapped ${o.당겨끊김}${o.구멍 ? ' · hole' : ''}`;
   const g = $('g').getContext('2d'); g.clearRect(0, 0, 560, 260); g.strokeStyle = '#000'; g.fillStyle = '#000'; g.font = '12px sans-serif';
   줄긋기(g, [[40, 20], [40, 240], [550, 240]], 1);
