@@ -20,3 +20,12 @@ const t = 합();
 assert.equal(t.줄, 40 + 120 + 56 + 100 + 56);
 assert.notEqual(합([{ ...구역[1], 줄: 119 }]).코, 합([구역[1]]).코);
 console.log('OK', t);
+
+// 기준 양말 코 밀도(TFT §14 [C]): 줄 ÷ 8 코스/cm — 크루 양말 길이 범위 안인지
+import { 구역 as 구, 길이cm, 웨일cm, 코스cm, 두께mm, 바늘 as 바 } from './design.mjs';
+const 길 = Object.fromEntries(구.filter((z) => z.줄).map((z) => [z.이름, 길이cm(z)]));
+assert(바 / 웨일cm === 18 && 코스cm === 8 && 두께mm === 0.84, '기준 양말 108 ÷ 6 = 18 cm · 8 코스 · 0.84 mm');
+assert(길.고무단 === 5 && 길.다리 === 15, `고무단 5 cm · 다리 15 cm — 크루 양말 목(발목 위 약 20 cm) · ${JSON.stringify(길)}`);
+const 발길이 = 길.뒤꿈치 + 길.발 + 길.발가락;
+assert(발길이 > 18 && 발길이 < 27, `안 신은 발 길이 ${발길이} cm — 발 27 cm 보다 짧고 늘어나 신김`);
+console.log('OK 길이 cm', 길, '발', 발길이);
