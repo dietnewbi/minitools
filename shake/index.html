@@ -67,14 +67,15 @@ function 그릇그림() {
   });
 }
 function 그래프() {
-  h.clearRect(0, 0, gv.width, gv.height); h.font = '11px sans-serif'; h.fillStyle = h.strokeStyle = '#000';
+  h.clearRect(0, 0, gv.width, gv.height); const 폰 = Math.min(1.8, Math.max(1, 760 / (gv.clientWidth || 760))); h.font = `${Math.round(11 * 폰)}px sans-serif`; // 좁은 화면 글 키움 — ui-gen 마무리
+  const 오른 = (글, x, y) => h.fillText(글, Math.min(x, 752 - h.measureText(글).width), y); h.fillStyle = h.strokeStyle = '#000';
   const 끝 = Math.max(200, s.흔든수), X = (n) => 40 + ((n - (끝 - 200)) / 200) * 700, Y = (v) => 135 - (v / 2.5) * 120;
   h.lineWidth = 0.6; h.beginPath(); h.moveTo(40, 135); h.lineTo(740, 135); h.stroke();
   h.setLineDash([4, 4]); h.beginPath(); h.moveTo(40, Y(1)); h.lineTo(740, Y(1)); h.stroke(); h.setLineDash([]);
-  h.fillText('big clusters height ÷ average height', 46, 14); h.fillText('1 = mixed', 742 - 60, Y(1) - 4); h.fillText('0', 28, 139); h.fillText('2', 28, Y(2) + 4);
+  h.fillText('big clusters height ÷ average height', 46, Math.round(4 + 11 * 폰)); 오른('1 = mixed', 742 - 60, Y(1) - 4); h.fillText('0', 28, 139); h.fillText('2', 28, Y(2) + 4);
   h.lineWidth = 1.5; h.beginPath();
   기록.filter((x) => x.번 >= 끝 - 200).forEach((x, i) => (i ? h.lineTo : h.moveTo).call(h, X(x.번), Y(x.분리)));
-  h.stroke(); h.fillText(`shakes: ${s.흔든수}`, 660, 148);
+  h.stroke(); 오른(`shakes: ${s.흔든수}`, 660, Math.round(4 + 11 * 폰));
 }
 function 숫자() {
   const Γ = +$('g').value, 지 = 분리(s);
