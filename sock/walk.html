@@ -17,7 +17,7 @@
   <div class="옆"><p id="zt">Tap a spot on the sock</p><canvas id="zoom" width="360" height="300"></canvas><p id="info"></p></div>
 </div>
 <canvas id="g" width="740" height="200"></canvas>
-<details><summary>Method</summary><small>Dot = contact force right now · hatching = wear up to that day · thick ring = hole · right panel = fibres of the most stressed stitch at the spot you tapped (yarn.mjs). Walking: shin · foot · big-toe angle keyframes with overshoot-free cubic interpolation · round rockers under heel and forefoot roll without slipping · swing carries the toe-off speed. Shin 39.44 cm (swim rig, checked) · foot 26 cm · stride 1.4 m · rocker radius 3–3.5 cm · angle shapes from gait textbooks (estimate) · big toe max 48° (TFT §12). Toenail share = user observation. Shoe outline traced from «Materials Variants Shoe», Khronos glTF-Sample-Assets (CC BY 4.0). Days = real-world fit (average sweat); the right panel converts the same day to theory days (× back-solved multiplier).</small></details>
+<details><summary>Method</summary><small>Dot = contact force right now · hatching = wear up to that day · thick ring = hole · right panel = fibres of the most stressed stitch at the spot you tapped (yarn.mjs). Walking: shin · foot · big-toe angle keyframes with overshoot-free cubic interpolation · round rockers under heel and forefoot roll without slipping · swing carries the toe-off speed. Shin 39.44 cm (swim rig, checked) · foot 26 cm · stride 1.4 m · rocker radius 3–3.5 cm · angle shapes from gait textbooks (estimate) · big toe max 48° (TFT §12). Toenail share = user observation. Shoe outline traced from «Materials Variants Shoe», Khronos glTF-Sample-Assets (CC BY 4.0). Days = real-world fit (average sweat); the sock is washed after every day, so it shrinks and sits tighter on the foot (redder tint = tighter; wool keeps shrinking, synthetic barely) — the tint size is for the picture, the shrink comes from the wash model; the right panel converts the same day to theory days (× back-solved multiplier).</small></details>
 <details><summary>Stitch map: wear across every stitch</summary><iframe loading="lazy" src="stitch.html"></iframe></details>
 <details><summary>Inside the yarn: 24 fibres</summary><iframe loading="lazy" src="yarn.html"></iframe></details>
 <details><summary>Daily cycle · life by zone · washing · toenail test</summary><iframe loading="lazy" src="life.html"></iframe></details>
@@ -31,7 +31,7 @@
 <script type="module">
 import rough from './vendor/rough.esm.js';
 import { 자세, 세계, 접촉, 보폭, 디딤끝, 국면, 뒤원 } from './gait.mjs';
-import { 수명, 현실배율 } from './life.mjs';
+import { 수명, 현실배율, 세탁둘레배 } from './life.mjs';
 import { 줄표, 스트레스, 앞끝몫, 코닳음 } from './stitch.mjs';
 import { 하루걸음 } from './wear.mjs';
 import { 바늘 } from './design.mjs';
@@ -91,7 +91,9 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   if (Math.abs(Math.sin(ψ)) > 0.15) for (const sz of [1, -1]) 펜(fs.map((f) => 축(f, 0, sz * 0.045)), sz === 앞쪽 ? 1.2 : 0.5); // 옆선(돌렸을 때)
   고리(1, 0.044, 0.046, 0.8);
   // 렌더 규칙(사용자 «신경 안쓸곳은 스케치 · 신경 쓸곳은 확실히»): 양말만 칠 · 결 · 닳음 색 — 정강이 · 신발 · 땅은 스케치 선 그대로
-  const 렌더 = document.getElementById('rd').checked, 재색 = { 면: [214, 222, 234], 합성: [210, 218, 230], 울: [226, 216, 200], 재생: [222, 226, 220] }[document.getElementById('mt').value] || [214, 222, 234];
+  const 렌더 = document.getElementById('rd').checked, 재0 = { 면: [214, 222, 234], 합성: [210, 218, 230], 울: [226, 216, 200], 재생: [222, 226, 220] }[document.getElementById('mt').value] || [214, 222, 234];
+  // 세탁 뒤 조임(빌드업 3) — 날 = 빤 회수 · 둘레가 준 만큼 발에서 더 늘어남 → 붉게(8 % 더 늘면 다 붉음 · 색 크기는 그림용)
+  const 조임 = 조임몫(+document.getElementById('d').value), 재색 = 재0.map((v, i) => Math.round(v + ([236, 120, 96][i] - v) * Math.min(1, 조임 / 0.08)));
   const 칠 = (pts, a) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = `rgba(${재색},${a})`; c.fill(); c.fillStyle = '#000'; };
   if (렌더) { // 다리 쪽 양말(발목 → 크루 고무단) — 앞 · 뒤 윤곽을 이어 칠하고 골(세로 결)
     const 띠 = [0.12, 0.2, 0.3, 0.42], 앞 = 띠.map((f) => 축(f, 0.041)), 뒤 = 띠.map((f) => 축(f, -0.053)).reverse();
@@ -236,7 +238,8 @@ function 틀(now) {
 }
 document.getElementById('go').onclick = (e) => { 돌기 = !돌기; e.target.textContent = 돌기 ? 'Pause' : 'Walk'; };
 document.getElementById('ph').oninput = (e) => { 돌기 = false; document.getElementById('go').textContent = 'Walk'; t = Math.floor(t) + +e.target.value / 100; };
-const 날글 = () => { document.getElementById('dl').textContent = 'Day ' + document.getElementById('d').value; 올판(); };
+function 조임몫(날) { return 1 / 세탁둘레배(날, undefined, document.getElementById('mt').value) - 1; } // 세탁 n 번 뒤 발에서 더 늘어나는 몫
+const 날글 = () => { const d = +document.getElementById('d').value; document.getElementById('dl').textContent = `Day ${d} · washed ${d}× · ${(조임몫(d) * 100).toFixed(1)}% tighter`; 올판(); };
 document.getElementById('d').oninput = 날글; 날글();
 document.getElementById('mt').onchange = (e) => { L = 수명('보통', 400, 80, 역배, undefined, e.target.value); 날글(); };
 let 날돌 = null;
