@@ -3,26 +3,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sock blueprint</title>
 <!-- gal-5tba3 1단계 · 글 위주(사용자 «디자인 적인 요소는 뺀다»). 숫자는 design.mjs 한 곳에서. -->
-<style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
+<style>body{margin:16px;max-width:1140px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
-canvas{width:100%;max-width:420px;display:block;margin:8px 0}small{color:#555}</style>
-</head><body>
-<h1>Sock blueprint</h1>
+canvas{width:100%;max-width:420px;display:block;margin:8px 0}small{color:#555}.글{max-width:720px}iframe{width:100%;border:1px solid #ccc;display:block}.이끔{font-weight:bold;margin:14px 0 2px}</style>
+<script type="module" src="sync.mjs"></script></head><body>
+<h1>How a sock wears out</h1>
+<p class="이끔">The foot is already walking inside the shoe (Pause stops it). Drag the Day bar: hatching shows wear building up, a thick ring is a hole.</p>
+<iframe src="walk.html" title="Walking foot inside a shoe, wearing the sock" style="height:760px"></iframe>
+<p class="이끔">The same sock cut open and laid flat. Red signals are the stitches that go first. The Day here follows the Day above. Tap a red signal.</p>
+<iframe src="traffic.html" title="Sock wear map, traffic view" style="height:1250px" loading="lazy"></iframe>
+<div class="글">
+<h2>The story, one problem at a time</h2>
+<p>Each page answers the question the page before it leaves open. The Day you set on one page carries to the next. The button at the bottom right pauses every demo.</p>
+<ol>
+<li><b>How is it made?</b> The blueprint below: one tube knitted top to bottom, two pouches for heel and toe.</li>
+<li><b>A flat blueprint does not show where it stretches on a foot.</b> <a href="fit.html">Drag to rotate the foot in a shoe</a>: darker rings stretch more.</li>
+<li><b>Every step the heel counter drags the sock down.</b> <a href="slip.html">Slide the days</a> and watch the drag beat the grip.</li>
+<li><b>The back of the ankle takes that pull and stays stretched.</b> <a href="ankle.html">Slide the days</a>: the cuff grips less and slides down.</li>
+<li><b>Stretch plus rubbing decide which zone goes first.</b> <a href="wear.html">Slide the bar</a> to see the order of holes.</li>
+<li><b>Inside a zone, which stitches go first?</b> <a href="traffic.html">Tap a red signal</a> on the flat map.</li>
+<li><b>What happens to that one stitch?</b> <a href="stitch.html">Tap the map, then Play days</a>.</li>
+<li><b>Why does the stitch give way?</b> <a href="yarn.html">Slide the days</a>: the surviving fibres carry the load of the broken ones.</li>
+<li><b>What does breaking look like?</b> <a href="fray.html">One yarn wearing through</a>, in slow motion.</li>
+<li><b>So how many days does each zone last?</b> <a href="life.html">Pick sweat and material</a>: one daily cycle with washing, life by zone.</li>
+</ol>
+<h2>Sizes next to a credit card</h2>
+<p><small>Credit card = 85.6 × 54.0 × 0.76 mm (ISO/IEC 7810 ID-1).</small></p>
+<ul id="size"></ul>
+<h2>Sock blueprint</h2>
 <p id="sum"></p>
 <h2>Knitting order</h2>
 <ol id="order"></ol>
 <h2>Needles used per row</h2>
-<p><small>Top = ankle, bottom = toes. Bar length = needles knitted in that row. Grey = rows with reinforcement yarn (nylon) added.</small></p>
+<p><small>Top = ankle, bottom = toes. Bar length = needles knitted in that row. Colours match the zone names in the knitting order. Lighter = rows with reinforcement yarn (nylon) added.</small></p>
 <canvas id="c" width="420" height="830"></canvas>
 <h2>Yarn</h2>
 <table id="yarn"><tr><th>Yarn</th><th>Blend</th><th>Used in</th></tr></table>
-<p><a href="walk.html">Walking foot · watch the sock wear (full view)</a></p>
-<p><a href="traffic.html">Sock wear map · traffic view — tap a red signal to watch one yarn wear through</a></p>
-<p><a href="fit.html">See it on a foot inside a shoe</a></p>
-<p><a href="wear.html">See the order it wears out as you walk</a></p>
 <p><small>Order and reinforcement spots: US patents 6457332 · 5802877 · 5737943 · 5321960, “The abrasion resistance of socks” (2009). Reference sock (open source): MDPI Materials 16(4) 1684 cotton control sock — 3¾″ cylinder, 108 needles, three 20 tex cotton ends plus one 156 dtex nylon 6.6 plating end per course (blend shown by mass). Row counts are inferred.</small></p>
+</div>
 <script type="module">
-import { 구역, 실, 바늘, 줄별바늘, 합 } from './design.mjs';
+import { 구역, 실, 바늘, 줄별바늘, 합, 웨일cm, 코스cm, 두께mm, 길이cm } from './design.mjs';
 const $ = (i) => document.getElementById(i);
 const ZN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발가락: 'Toe', '발가락 잇기': 'Toe seam', 발바닥앞: 'Forefoot', 발톱: 'Toenail', 뒤축: 'Heel back' }, zn = (k) => ZN[k] || k; // 화면용 영어(모듈 키는 한국어 그대로)
 const FIB = { 면: 'Cotton', 나일론: 'Nylon', 스판: 'Spandex', 폴리에스터: 'Polyester', 울: 'Wool' };
@@ -36,9 +56,17 @@ const 짜EN = {
   '앞 · 뒤 코를 하나씩 맞대어 꿰맴(링킹) — 솔기가 납작': 'Front and back loops joined one by one (linking): flat seam',
 };
 const 곳EN = { '다리 · 발': 'Leg · Foot', '고무단(스판을 감싼 실을 함께 넣음)': 'Cuff (with wrapped spandex yarn laid in)', '뒤꿈치 · 발가락 · 발바닥 앞(몸실과 겹쳐 짬)': 'Heel · Toe · Forefoot (knitted together with body yarn)' };
+const 색 = { 고무단: '#1f5f9e', 다리: '#4a4a4a', 뒤꿈치: '#b03a2e', 발: '#2e6b30', 발가락: '#7d3c98', '발가락 잇기': '#7a5c00' }, 색칠 = (k) => 색[k] || '#000'; // 부위 이름 색 = 그림 색(gal-oqbt5)
 const t = 합();
+{ const 카 = { 긴: 85.6, 짧: 54.0, 두: 0.76 }, 둘레 = 바늘 / 웨일cm, 길 = 구역.reduce((a, z) => a + 길이cm(z), 0); // 일상 물건과 견줌(gal-d94on) — 숫자는 design.mjs 에서
+  $('size').innerHTML = [
+    `Fabric thickness ${두께mm} mm — about one credit card thick (${카.두} mm).`,
+    `Unworn girth ${둘레} cm — about two card long sides end to end (${(2 * 카.긴 / 10).toFixed(1)} cm).`,
+    `One card's long side spans about ${Math.round(카.긴 / 10 * 웨일cm)} stitches across and its short side about ${Math.round(카.짧 / 10 * 코스cm)} rows down.`,
+    `Unworn length, cuff to toe, about ${Math.round(길)} cm — about ${(길 / (카.긴 / 10)).toFixed(1)} card long sides.`,
+  ].map((x) => `<li>${x}</li>`).join(''); }
 $('sum').textContent = `Knitted top to bottom in one go on a ${바늘}-needle cylinder. ${t.줄} rows · ${t.코.toLocaleString()} loops in all · only the toe is sewn at the end.`;
-$('order').innerHTML = 구역.map((z) => `<li><b>${zn(z.이름)}</b> — ${z.줄 ? z.줄 + ' rows · ' : ''}${돌EN[z.돌기] || z.돌기} · ${짜EN[z.짜기] || z.짜기} <small>(yarn: ${z.실.map((k) => YN[k] || k).join(' + ')})</small></li>`).join('');
+$('order').innerHTML = 구역.map((z) => `<li><b style="color:${색칠(z.이름)}">${zn(z.이름)}</b> — ${z.줄 ? z.줄 + ' rows · ' : ''}${돌EN[z.돌기] || z.돌기} · ${짜EN[z.짜기] || z.짜기} <small>(yarn: ${z.실.map((k) => YN[k] || k).join(' + ')})</small></li>`).join('');
 $('yarn').insertAdjacentHTML('beforeend', Object.entries(실).map(([k, v]) => `<tr><td>${YN[k] || k}</td><td>${Object.entries(v.섞음).map(([a, b]) => (FIB[a] || a) + ' ' + Math.round(b) + '%').join(' · ')}</td><td>${곳EN[v.곳] || v.곳}</td></tr>`).join(''));
 
 const cv = $('c'), g = cv.getContext('2d'), W = cv.width, 왼 = 80, 칸 = 2;
@@ -46,11 +74,11 @@ g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.font = '12px sans-serif'
 let y = 10;
 for (const z of 구역) {
   const b = 줄별바늘(z);
-  g.fillStyle = '#000'; g.fillText(zn(z.이름), 4, y + 12);
+  g.globalAlpha = 1; g.fillStyle = 색칠(z.이름); g.fillText(zn(z.이름), 4, y + 12);
   if (!b.length) { const w = (z.바늘[0] / 바늘) * (W - 왼); g.fillRect(왼 + (W - 왼 - w) / 2, y + 4, w, 2); y += 22; continue; }
   b.forEach((n, i) => {
     const w = (n / 바늘) * (W - 왼);
-    g.fillStyle = z.실.includes('보강실') || (z.보강 && i >= z.줄 - z.보강.줄) ? '#999' : '#000';
+    g.fillStyle = 색칠(z.이름); g.globalAlpha = z.실.includes('보강실') || (z.보강 && i >= z.줄 - z.보강.줄) ? 0.45 : 1;
     g.fillRect(왼 + (W - 왼 - w) / 2, y + i * 칸, w, 1);
   });
   y += b.length * 칸 + 8;
