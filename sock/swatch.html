@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sock · fabric swatches</title>
+<!-- 사용자 12-18 «디자이너들 패브릭 원단 조그만 한 2x2 … 원단 리스트 … 그 원단의 질감 살리면서 … 클릭했을 때 … 양말에 더 씌워지게 … 옆에다가 배치 … 색상의 개념보다 재질의 개념 … 어차피 많진 않잖아».
+     질감 = 코(V) 굵기 · 잔털 · 광택 · 고리 — 재질마다 값만 다름(색은 거의 같은 흰 바탕). 섞음은 design.mjs 실(몸실 · 보강실) [C], 울 · 폴리 · 테리 질감 값은 눈대중 [G] — 닳음 숫자 없음. -->
+<style>
+body{margin:16px;max-width:900px;font-family:sans-serif;color:#000;background:#fff}
+#wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+#cards{display:grid;grid-template-columns:repeat(2,112px);gap:14px}
+.card{width:112px;border:1px solid #bbb;border-radius:4px;background:#fafafa;padding:8px 8px 6px;box-sizing:border-box;cursor:pointer;position:relative}
+.card::before{content:'';position:absolute;top:5px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:1px solid #999;background:#fff}
+.card canvas{display:block;margin:10px auto 6px;width:76px;height:76px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card b{display:block;font-size:12px}.card small{font-size:10px;color:#555}
+.card.on{outline:2px solid #000}
+#sock{border:1px solid #999}
+#info{font-size:13px;max-width:360px}
+</style>
+</head><body>
+<h2>Sock: pick a fabric</h2>
+<p>Swatch cards on the left (about 2 × 2 cm each). Tap one and the sock wears it. Material, not colour.</p>
+<div id="wrap">
+  <div id="cards"></div>
+  <div><canvas id="sock" width="360" height="440"></canvas><p id="info"></p></div>
+</div>
+<script type="module">
+import rough from './vendor/rough.esm.js';
+import { 실 } from './design.mjs';
+const 섞음글 = (s) => Object.entries(s.섞음).map(([k, v]) => `${{ 면: 'cotton', 나일론: 'nylon', 스판: 'spandex' }[k]} ${Math.round(v)}%`).join(' · ');
+// 재질 = 질감 값. 굵기(코 선 px) · 털(잔털 수) · 털길이 · 광(0~1) · 고리(테리 고리) · 바탕 · 근거
+const 재질 = [
+  { en: 'Cotton 100%', 굵기: 2.2, 털: 26, 털길이: 2.5, 광: 0.05, 바탕: '#efebe3', 말: 'Matte, short fuzz. Soaks sweat, wears fastest.', 근거: 'texture only [G]' },
+  { en: 'Cotton · nylon', 굵기: 2.2, 털: 16, 털길이: 2, 광: 0.25, 바탕: '#eeebe5', 말: `Our base sock body yarn: ${섞음글(실.몸실)}.`, 근거: 'blend from design.mjs [C] · wear sim uses this' },
+  { en: 'Nylon', 굵기: 1.5, 털: 0, 털길이: 0, 광: 0.7, 바탕: '#e9e9ea', 말: `Smooth filament with a sheen. Laid under heel, toe and forefoot: ${섞음글(실.보강실)}.`, 근거: 'reinforcement yarn in design.mjs [C]' },
+  { en: 'Merino wool', 굵기: 3, 털: 60, 털길이: 4.5, 광: 0.05, 바탕: '#f1ece0', 말: 'Thick soft loops with a fuzzy halo. Warm, holds less wet feel.', 근거: 'texture only [G] · no wear numbers yet' },
+  { en: 'Polyester', 굵기: 1.8, 털: 4, 털길이: 1.5, 광: 0.45, 바탕: '#f4f4f4', 말: 'Crisp and even. Dries fast.', 근거: 'texture only [G] · no wear numbers yet' },
+  { en: 'Terry cushion', 굵기: 2.2, 털: 14, 털길이: 2, 광: 0.1, 고리: true, 바탕: '#eeeae2', 말: 'Raised loops for padding (hiking sock, under heel and forefoot).', 근거: 'life.mjs hiking sock [C] · texture [G]' },
+];
+// 씨앗 난수 — 같은 재질은 늘 같은 무늬
+const 난수 = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+/** 64 px 타일 = 코 4 × 줄 4 (평편 V 코). 재질 값으로만 달라짐. */
+function 타일(m, i) {
+  const T = 64, cv = document.createElement('canvas'); cv.width = cv.height = T; const c = cv.getContext('2d'), r = 난수(7 + i * 31);
+  c.fillStyle = m.바탕; c.fillRect(0, 0, T, T);
+  const w = 16, h = 16;
+  for (let y = -h; y < T + h; y += h) for (let x = 0; x < T; x += w) for (const 쪽 of [-1, 1]) { // V 한 코 = 왼 · 오른 기운 고리 둘
+    const cx = x + w / 2 + 쪽 * w * 0.22;
+    c.beginPath(); c.ellipse(cx, y + h / 2, w * 0.2, h * 0.62, 쪽 * 0.45, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(0,0,0,0.28)'; c.lineWidth = m.굵기; c.stroke();
+    if (m.광 > 0) { c.beginPath(); c.ellipse(cx - 쪽 * 1, y + h / 2 - 2, w * 0.08, h * 0.32, 쪽 * 0.45, 0, Math.PI * 2); c.fillStyle = `rgba(255,255,255,${m.광})`; c.fill(); }
+  }
+  if (m.고리) for (let k = 0; k < 18; k++) { const x = r() * T, y = r() * T; c.beginPath(); c.arc(x, y, 2.6, 0, Math.PI * 2); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1.2; c.stroke(); }
+  c.strokeStyle = 'rgba(0,0,0,0.22)'; c.lineWidth = 0.6;
+  for (let k = 0; k < m.털; k++) { const x = r() * T, y = r() * T, a = r() * Math.PI * 2, L = m.털길이 * (0.5 + r()); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a + 1) * L * 0.6, y + Math.sin(a + 1) * L * 0.6, x + Math.cos(a) * L, y + Math.sin(a) * L); c.stroke(); }
+  return cv;
+}
+const 타일들 = 재질.map(타일);
+// 카드 = 원단 견본(2 × 2 cm) — 확대된 타일 그대로
+const cards = document.getElementById('cards');
+재질.forEach((m, i) => {
+  const d = document.createElement('div'); d.className = 'card'; d.innerHTML = `<canvas width="76" height="76"></canvas><b>${m.en}</b><small>${m.근거.split(' · ')[0]}</small>`;
+  const c = d.querySelector('canvas').getContext('2d'); c.fillStyle = c.createPattern(타일들[i], 'repeat'); c.fillRect(0, 0, 76, 76);
+  d.onclick = () => 입히기(i); cards.appendChild(d);
+});
+// 양말 옆모습(발끝 오른쪽) — 다리 통 · 뒤꿈치 · 발 · 발가락
+const 윤곽 = [[90, 30], [200, 30], [205, 250], [235, 300], [320, 330], [338, 360], [325, 392], [270, 400], [120, 398], [72, 380], [62, 340], [80, 290], [88, 240]];
+const sv = document.getElementById('sock'), sc = sv.getContext('2d'), rc = rough.canvas(sv);
+function 입히기(i) {
+  const m = 재질[i]; document.querySelectorAll('.card').forEach((d, k) => d.classList.toggle('on', k === i));
+  sc.clearRect(0, 0, sv.width, sv.height);
+  sc.save(); sc.beginPath(); 윤곽.forEach(([x, y], k) => (k ? sc.lineTo(x, y) : sc.moveTo(x, y))); sc.closePath(); sc.clip();
+  const p = sc.createPattern(타일들[i], 'repeat'); p.setTransform(new DOMMatrix().scale(0.55)); sc.fillStyle = p; sc.fillRect(0, 0, sv.width, sv.height);
+  // 둥근 통 그늘(입체감만) — 가장자리 어둡게
+  const g = sc.createLinearGradient(90, 0, 205, 0); g.addColorStop(0, 'rgba(0,0,0,0.18)'); g.addColorStop(0.35, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.15)');
+  sc.fillStyle = g; sc.fillRect(0, 0, sv.width, 300);
+  sc.restore();
+  // 펜 선 — 윤곽 · 고무단 줄 · 뒤꿈치 · 발가락 이음 (sketch.html 과 같은 rough.js 펜)
+  const o = { stroke: '#000', roughness: 1, bowing: 1, strokeWidth: 1.6, seed: 3 };
+  rc.polygon(윤곽, o);
+  for (const y of [44, 56, 68, 80]) rc.line(91, y, 200, y, { ...o, strokeWidth: 0.7, seed: y });
+  rc.curve([[80, 300], [112, 330], [118, 370], [104, 398]], { ...o, strokeWidth: 0.8, seed: 9 });
+  rc.curve([[300, 326], [290, 360], [296, 398]], { ...o, strokeWidth: 0.8, seed: 11 });
+  document.getElementById('info').innerHTML = `<b>${m.en}</b><br>${m.말}<br><small>${m.근거}</small>`;
+}
+입히기(1);
+</script>
+</body></html>
