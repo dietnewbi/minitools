@@ -12,7 +12,7 @@ import { 닳는구역, 마찰, 버팀, 구멍문턱, 발가락힘 } from './wear
 import { 물배, 기본재질, 재질 } from './water.mjs';
 import { 줄표, 스트레스, 앞끝몫 } from './stitch.mjs';
 import { 바늘 } from './design.mjs';
-import { 양말기본, 양말세탁배, 세탁닳음기준 } from '../wash/wash.mjs'; // 세탁 설정 → 세탁 헤짐(세기 · 보풀) 배
+import { 양말기본, 양말세탁배, 세탁닳음기준, 옷, 빨래 } from '../wash/wash.mjs'; // 세탁 설정 → 세탁 헤짐(세기 · 보풀) 배
 
 export const 분당걸음 = 100; // 보통 걸음 — 추정
 export const 쉼분 = 60; // 원문에 쉼 길이 없음 → 1시간으로 둠(추정)
@@ -90,13 +90,20 @@ export function 하루닳음(땀양 = '보통', 발톱 = 발가락힘.발톱, �
   return o;
 }
 
+/** 세탁 늘어남 합침(사용자 12-18 «늘어남 합치기») — 세탁 n 번 뒤 양말 둘레 배 = 1 + 길이 % / 100(wash.mjs 빨래: 면 줄음 − 늘음 · 첫 몇 번에 몰림 [C Higgins 2003]).
+ *  니트 둘레도 길이와 같은 몫으로 준다고 둠 [I]. 둘레가 줄면 발에서 더 늘어나 → 펴짐(늘어남²) 이 커져 더 빨리 닳음(wear.mjs 닳음). **순수.** */
+export function 세탁둘레배(n, 설정 = 양말기본) { return 1 + 빨래(옷.양말, 설정, n).길이 / 100; }
+/** 구역 늘어남 s0(새 양말)이 세탁 n 번 뒤 펴짐에 주는 배 — (max(1, s0/둘레배) / max(1, s0))². **순수.** */
+export const 세탁펴짐배 = (s0, 둘레배) => (Math.max(1, s0 / 둘레배) / Math.max(1, s0)) ** 2;
+
 /** 구역별 수명 — 날 i 의 닳음 = 새 하루닳음 × 배 ÷ (1 + 조임(i)) ÷ 세기(i). 구멍까지 날 · 세탁 조임 없을 때 날 · 곡선 [날, 닳음]. 배 = 1 이면 이론 최대. **순수.** */
 export function 수명(땀양 = '보통', 끝날 = 1500, 칸 = 50, 배 = 1, 발톱 = 발가락힘.발톱, 재질이름 = 기본재질, 세탁설정 = 양말기본) {
-  const 세배 = 양말세탁배(세탁설정);
+  const 세배 = 양말세탁배(세탁설정), 늘 = Object.fromEntries(닳는구역().map((z) => [z.이름, z.늘어남])), 둘레 = [];
+  const 둘레배 = (n) => (둘레[n] ??= 세탁둘레배(n, 세탁설정));
   const o = {};
   for (const [k, v0] of Object.entries(하루닳음(땀양, 발톱, 재질이름))) {
     const v = { ...v0, 합: v0.합 * 배 }, 쌓임 = [0];
-    for (let i = 1; i <= Math.max(끝날, 3000) && 쌓임[i - 1] < 1; i++) { const w = 세탁뒤(i - 1, 세배); 쌓임.push(쌓임[i - 1] + v.합 / ((1 + w.조임) * w.세기)); }
+    for (let i = 1; i <= Math.max(끝날, 3000) && 쌓임[i - 1] < 1; i++) { const w = 세탁뒤(i - 1, 세배); 쌓임.push(쌓임[i - 1] + (v.합 * 세탁펴짐배(늘[k], 둘레배(i - 1))) / ((1 + w.조임) * w.세기)); }
     const 날 = 쌓임.findIndex((x) => x >= 1);
     const 읽기 = (d) => (d < 쌓임.length ? 쌓임[Math.floor(d)] : 1);
     o[k] = { 날: 날 < 0 ? Infinity : 날, 조임없이: Math.ceil(1 / v.합), 곡선: Array.from({ length: 칸 + 1 }, (_, i) => { const d = (끝날 * i) / 칸; return [d, Math.min(1, 읽기(d))]; }) };

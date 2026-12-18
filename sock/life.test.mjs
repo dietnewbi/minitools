@@ -42,3 +42,10 @@ console.log('OK 발톱 검사 — 긴', 검.긴발톱.첫구멍.부위, 검.긴�
 const 재 = 재질비교();
 assert(재.면.첫구멍 === 현실.첫구멍 && 재.폴리에스터.첫구멍 > 재.나일론.첫구멍 && 재.나일론.첫구멍 >= 재.면.첫구멍 && 재.면.첫구멍 > 재.울.첫구멍, '재질 순서 ' + JSON.stringify(Object.fromEntries(Object.entries(재).map(([k, v]) => [k, v.첫구멍]))));
 console.log('OK 재질 첫 구멍', Object.entries(재).map(([k, v]) => `${k} ${v.첫구멍}`).join(' · '));
+
+// 늘어남 합침 — 세탁으로 면이 줄면 둘레가 줄고(첫 몇 번에 몰림) 발에서 더 늘어나 펴짐이 커짐
+import { 세탁둘레배, 세탁펴짐배 } from './life.mjs';
+{ const a = 세탁둘레배(1), b = 세탁둘레배(10), c = 세탁둘레배(100);
+  assert(a < 1 && b < a && Math.abs(c - b) < 0.01, `둘레: 1번 ${a.toFixed(3)} · 10번 ${b.toFixed(3)} · 100번 ${c.toFixed(3)}(줄음은 앞에 몰림)`);
+  assert(세탁펴짐배(1.35, b) > 1 && 세탁펴짐배(0.9, b) === 1, '조인 곳은 펴짐 커짐 · 헐렁한 곳(늘어남 < 1)은 그대로');
+  console.log('OK 늘어남 합침 둘레', a.toFixed(3), b.toFixed(3), c.toFixed(3), '펴짐배', 세탁펴짐배(1.35, b).toFixed(3)); }

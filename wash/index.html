@@ -33,7 +33,7 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p><small>Wear = mechanical action ((pulsator rpm/150)² × √(spin g / 740 rpm baseline) × dryer tumbling) ÷ fibre toughness. Elastic = how well elastane or silicone springs back (weakened by water and dryer heat). Length = stretch from lost elasticity − cotton shrinking over the first washes. Spin g (ω²r), tub radius 0.25 m, pulsator rpm and sebum left are sourced [C]; the size of wear is an estimate — source table trunk_wash.md. Sock blend = the <a href="../sock/index.html">sock design</a> body yarn.</small></p>
 <script type="module">
 import { 옷, 빨래, 탈수g, 양말기본, 양말세탁배 } from './wash.mjs';
-import { 수명, 현실배율 } from '../sock/life.mjs';
+import { 수명, 현실배율, 세탁둘레배 } from '../sock/life.mjs';
 const 역배 = 현실배율('보통'), 구역EN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발바닥앞: 'Ball of foot', 발가락: 'Toe' };
 import { 단계, 목몫 } from './tshirt.mjs';
 const 단계EN = { 세탁: 'Wash', 헹굼: 'Rinse', 탈수: 'Spin', 널기: 'Hanging to dry' };
@@ -49,7 +49,7 @@ function draw() {
     return `<tr><td>${이름[k] || k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
   }).join('');
   const 기 = 수명('보통', 10, 1, 역배, undefined, undefined, 양말기본), 지 = 수명('보통', 10, 1, 역배, undefined, undefined, s); // 양말 구역별 첫 구멍(날 = 신은 날)
-  $('s').innerHTML = `<tr><th>Zone</th><th>Baseline wash (days worn)</th><th>These settings</th><th>Change</th></tr>` + Object.keys(구역EN).map((k) => `<tr><td>${구역EN[k]}</td><td>${기[k].날}</td><td>${지[k].날}</td><td>${지[k].날 - 기[k].날 > 0 ? '+' : ''}${지[k].날 - 기[k].날}</td></tr>`).join('') + `<tr><td colspan="4"><small>Wash wear factor ×${양말세탁배(s).toFixed(2)} of baseline</small></td></tr>`;
+  $('s').innerHTML = `<tr><th>Zone</th><th>Baseline wash (days worn)</th><th>These settings</th><th>Change</th></tr>` + Object.keys(구역EN).map((k) => `<tr><td>${구역EN[k]}</td><td>${기[k].날}</td><td>${지[k].날}</td><td>${지[k].날 - 기[k].날 > 0 ? '+' : ''}${지[k].날 - 기[k].날}</td></tr>`).join('') + `<tr><td colspan="4"><small>Wash wear factor ×${양말세탁배(s).toFixed(2)} of baseline · sock girth after ${n} washes ${((세탁둘레배(n, s) - 1) * 100).toFixed(1)}% (cotton shrinks in the first washes, so the sock is stretched tighter on the foot and wears faster)</small></td></tr>`;
   const 몫 = 목몫(s.rpm);
   $('f').innerHTML = '<tr><th>Step</th><th>Load (N)</th><th>Minutes</th><th>Share of neck stretch</th><th>How</th></tr>' + 단계(s.rpm).map((x, i) => `<tr><td>${단계EN[x.이름]}</td><td>${x.하중.toFixed(1)} est.</td><td>${x.분} est.</td><td>${Math.round(몫[i].몫 * 100)}%${몫[i].굳힘 ? ' · sets the length' : ''}</td><td>${x.근거}</td></tr>`).join('');
 }
