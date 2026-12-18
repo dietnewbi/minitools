@@ -8,9 +8,9 @@ export const 젖은걷기분 = 15;
 const 걷기합 = 하루.filter((x) => x.일 === '걷기').reduce((s, x) => s + x.분, 0);
 export const 수영날배 = 1 + 젖은마찰 * (젖은걷기분 / 걷기합);
 import { 물수명, 수모물수명, 기준물 } from '../pool/pool.mjs';
-import { 수영복기본 } from '../wash/wash.mjs';
+import { 수영복기본, 수모수명 } from '../wash/wash.mjs';
 
-export const 기본 = { 주수영: 3, 물: 기준물, 수영복: '나일론 스판', 수모: '실리콘', 세탁: '섬세', 주세탁: null }; // 주세탁 null = 수영마다 · 나머지 날은 헹굼만 [I]
+export const 기본 = { 주수영: 3, 물: 기준물, 수영복: '나일론 스판', 수모: '실리콘', 세탁: '섬세', 주세탁: null, 옛수모: false }; // 옛수모 = 틀린 판(만든길 §3): 수모가 수영장 물 배를 안 받던 §1 값 // 주세탁 null = 수영마다 · 나머지 날은 헹굼만 [I]
 // 수영복 세탁 방식 — 빌드업 11. 섬세 = 제조사 권장(찬물 · 울 코스 · 자연 건조) · 막빨기 = 40 °C 표준 코스 + 고온 건조기
 export const 세탁법 = { 섬세: 수영복기본, 막빨기: { 온도: 40, 코스: '표준', rpm: 800, 건조: '건조기 고온' } };
 
@@ -22,7 +22,7 @@ export function 한달(o = {}) {
   const 양말 = 양말수명('보통', 1500, 50, 현실배율('보통') * 평균배);
   const [첫구역, 첫] = Object.entries(양말).sort((a, b) => a[1].날 - b[1].날)[0];
   const 몫 = c.주세탁 == null || c.주수영 <= 0 ? 1 : Math.min(1, c.주세탁 / c.주수영);
-  const 복번 = 물수명(c.물, c.수영복, 세탁법[c.세탁], 몫), 모번 = 수모물수명(c.물, c.수모);
+  const 복번 = 물수명(c.물, c.수영복, 세탁법[c.세탁], 몫), 모번 = c.옛수모 ? 수모수명(c.수모) : 수모물수명(c.물, c.수모);
   const 줄 = [
     { 이름: '양말', en: 'Socks (cotton, walked daily)', 날: 첫.날, 까닭: `${첫구역} 첫 구멍 · 매일 걷기 · 세탁 [sock/life.mjs]` },
     { 이름: '수영복', en: `Swimsuit (${c.수영복 === '나일론 스판' ? 'nylon/elastane' : 'PBT/polyester'})`, 날: 번을날(복번, c.주수영), 번: 복번, 까닭: `${복번} 번 · 염소 ${c.물.ppm} ppm ${c.물.온도} °C [pool/pool.mjs]` },

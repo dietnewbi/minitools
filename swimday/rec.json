@@ -1,0 +1,11 @@
+{
+  "_": "swimday 롱폼 «What wears out first if you swim three times a week?» 클립 목록 — rec.py CLIPS 꼴. ?rec=1 이면 #t 1600×353 다시 그림. 숫자 = window.__rec.nums(day · socks · suit · cap). 틀린 판 = 만든길 §3(?old=1).",
+  "select": "#t",
+  "clips": [
+    { "name": "s0_year", "page": "swimday/index.html?rec=1&play=1", "acts": [["w", 9]], "nums": ["day", "socks", "suit", "cap"], "note": "0 → 400 일 50 일/초 · 48 일째 양말 빨간 원" },
+    { "name": "s1_chlorine", "steps": ["swimday/index.html?rec=1&p=1.5", "swimday/index.html?rec=1&p=3"], "acts": [["w", 3]], "nums": ["suit", "cap"], "note": "1.5 → 3 ppm: 수영복 91 → 49 · 수모 366 → 184" },
+    { "name": "s2_wrong_cap", "steps": ["swimday/index.html?rec=1&p=3&old=1", "swimday/index.html?rec=1&p=3"], "acts": [["w", 3]], "nums": ["cap"], "note": "§3 틀림 → 고침: 옛 수모 3 ppm 에도 366 → 184" },
+    { "name": "s3_wash", "steps": ["swimday/index.html?rec=1&w=0", "swimday/index.html?rec=1&w=1", "swimday/index.html?rec=1&w=2", "swimday/index.html?rec=1&w=3"], "acts": [["w", 2.5]], "nums": ["suit"], "note": "수영복 세탁 넷: 91 · 96 · 61 · 89 일" },
+    { "name": "s4_worst", "page": "swimday/index.html?rec=1&p=3&w=2&c=latex", "acts": [["w", 4]], "nums": ["socks", "suit", "cap"], "note": "3 ppm + 막빨기 + 라텍스 — 수영복 · 수모가 양말보다 먼저" }
+  ]
+}

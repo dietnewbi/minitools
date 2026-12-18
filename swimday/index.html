@@ -3,10 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A swimmer's year: what wears out first?</title>
 <!-- 빌드업 8 · 사용자 12-18 «다음 빌드업 진행해 … 숏폼 올리듯이 … 가볍게 툭툭» · «결국에 롱폼에 들어갈거야». 양말 = sock/life.mjs · 수영복 = pool/pool.mjs · 수모 = wash/wash.mjs. -->
+<!-- 롱폼 쿼리(gal-p1ln2): ?day=날 (막대가 그날까지 차오름 · 먼저 닿은 것 빨간 표) · ?play=1 0 → 400 일 굴림(50 일/초) · ?n= ?p= ?s=pbt ?w=0..3 ?c=latex · ?old=1 틀린 판(수모가 염소를 안 받던 §1 값) · ?rec=1 1600×353 다시 그림(조작 칸 숨김). 숫자 = window.__rec. 클립 = rec.json. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:900px;color:#222}
 .줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
 canvas{border:1px solid #ccc;display:block}
+body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0}
 </style></head><body>
 <h2>A swimmer's year: what wears out first?</h2>
 <p>You walk every day and swim a few times a week. Which do you replace first?</p>
@@ -16,6 +18,7 @@ canvas{border:1px solid #ccc;display:block}
 <label>Swimsuit <select id="s"><option value="나일론 스판">Nylon / elastane</option><option value="PBT 폴리">PBT / polyester</option></select></label>
 <label>Suit washing <select id="w"><option value="섬세|">Gentle cold, after every swim</option><option value="섬세|1">Gentle cold, once a week (rinse other days)</option><option value="막빨기|">40 °C + hot dryer, after every swim</option><option value="막빨기|1">40 °C + hot dryer, once a week</option></select></label>
 <label>Cap <select id="c"><option value="실리콘">Silicone</option><option value="라텍스">Latex</option></select></label>
+<label>Day <input id="d" type="range" min="0" max="400" step="1" value="400"> <b id="dv"></b></label>
 </div>
 <canvas id="t" width="860" height="190" aria-label="Timeline of when each item wears out"></canvas>
 <p id="r"></p>
@@ -28,26 +31,46 @@ canvas{border:1px solid #ccc;display:block}
 </ul>
 <script type="module">
 import { 한달 } from './swimday.mjs';
-const $ = (id) => document.getElementById(id), g = $('t').getContext('2d');
+const $ = (id) => document.getElementById(id), cv = $('t'), g = cv.getContext('2d');
 const 색 = { 양말: '#d35400', 수영복: '#2471a3', 수모: '#7d3c98' };
+const q = new URLSearchParams(location.search), REC = q.get('rec') === '1', 옛 = q.get('old') === '1';
+const W = 860, H = 190, S = REC ? 1600 / W : 1, 글 = REC ? 15 : 13; // 녹화: 15 × 1.86 ≈ 28px
+if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = Math.round(H * S); }
+if (q.has('n')) $('n').value = q.get('n');
+if (q.has('p')) $('p').value = q.get('p');
+if (q.get('s') === 'pbt') $('s').value = 'PBT 폴리';
+if (q.has('w')) $('w').selectedIndex = +q.get('w');
+if (q.get('c') === 'latex') $('c').value = '라텍스';
+if (q.has('day')) $('d').value = q.get('day');
 function 셈() {
   $('nv').textContent = $('n').value; $('pv').textContent = (+$('p').value).toFixed(1);
+  const 날 = +$('d').value; $('dv').textContent = 날 + ' d';
   const [세탁, 주] = $('w').value.split('|');
-  const 줄 = 한달({ 주수영: +$('n').value, 물: { ppm: +$('p').value, 온도: 27 }, 수영복: $('s').value, 수모: $('c').value, 세탁, 주세탁: 주 ? +주 : null });
-  const W = 860, H = 190, L = 210, 끝 = 400, x = (d) => L + Math.min(d, 끝) / 끝 * (W - L - 20);
-  g.clearRect(0, 0, W, H); g.font = '13px sans-serif';
+  const 줄 = 한달({ 주수영: +$('n').value, 물: { ppm: +$('p').value, 온도: 27 }, 수영복: $('s').value, 수모: $('c').value, 세탁, 주세탁: 주 ? +주 : null, 옛수모: 옛 });
+  const L = 210, 끝 = 400, x = (d) => L + Math.min(d, 끝) / 끝 * (W - L - 20);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(S, 0, 0, S, 0, 0);
+  g.font = `${글}px sans-serif`; g.lineWidth = 1;
   g.strokeStyle = '#ccc'; g.fillStyle = '#777';
-  for (let d = 0; d <= 끝; d += 50) { g.beginPath(); g.moveTo(x(d), 10); g.lineTo(x(d), H - 22); g.stroke(); g.fillText(d + 'd', x(d) - 10, H - 6); }
+  for (let d = 0; d <= 끝; d += 50) { g.beginPath(); g.moveTo(x(d), 10); g.lineTo(x(d), H - 22); g.stroke(); g.fillText(d + 'd', x(d) - (d === 끝 ? 26 : 10), H - 6); }
+  const 닿음 = 줄.filter((z) => z.날 <= 날), 첫 = 닿음.length ? 닿음[0].날 : null;
   줄.forEach((z, i) => {
-    const y = 22 + i * 50;
-    g.fillStyle = '#222'; g.fillText(`${i + 1}. ${z.en}`, 6, y + 14);
-    g.fillStyle = 색[z.이름]; g.fillRect(L, y, x(z.날) - L, 20);
-    g.fillStyle = '#222'; g.fillText(isFinite(z.날) ? (z.날 > 끝 ? `${z.날} days →` : `${z.날} days`) : 'never', Math.min(x(z.날), W - 90) + 6, y + 15);
+    const y = 22 + i * 50, 찬 = Math.min(z.날, 날);
+    g.fillStyle = '#222'; g.fillText(`${i + 1}. ${REC ? z.en.split(' (')[0] : z.en}`, 6, y + 14);
+    g.strokeStyle = '#ddd'; g.strokeRect(L, y, x(z.날) - L, 20);
+    g.fillStyle = 색[z.이름]; g.fillRect(L, y, x(찬) - L, 20);
+    if (z.날 <= 날 || 날 >= 끝) { // 끝 날이면 400 일 넘는 것도 «N days →»
+      const 글자 = z.날 > 끝 ? `${z.날} days →` : `${z.날} days`, 폭 = g.measureText(글자).width, 안 = x(z.날) + 24 + 폭 > W; // 오른쪽 끝에 닿으면 막대 안 흰 글
+      g.fillStyle = 안 ? '#fff' : '#222'; g.fillText(글자, 안 ? x(z.날) - 폭 - 6 : x(z.날) + (z.날 === 첫 ? 18 : 6), y + 15);
+      if (z.날 === 첫) { g.strokeStyle = '#d0021b'; g.lineWidth = 3; g.beginPath(); g.arc(x(z.날), y + 10, 14, 0, 7); g.stroke(); g.lineWidth = 1; }
+    }
   });
+  if (날 < 끝) { g.strokeStyle = '#000'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x(날), 6); g.lineTo(x(날), H - 22); g.stroke(); g.setLineDash([]); }
   const 먼저 = 줄.filter((z) => z.날 === 줄[0].날).map((z) => z.en).join(' and ');
-  $('r').textContent = `First to replace: ${먼저} after ${줄[0].날} days.`;
+  $('r').textContent = `First to replace: ${먼저} after ${줄[0].날} days.` + (옛 ? ' (Wrong version: the cap ignores chlorine.)' : '');
+  window.__rec = { day: 날, nums: Object.fromEntries([['day', 날], ...줄.map((z) => [{ 양말: 'socks', 수영복: 'suit', 수모: 'cap' }[z.이름], z.날])]), first: 줄[0].이름, old: 옛 };
 }
-['n', 'p', 's', 'w', 'c'].forEach((id) => ($(id).oninput = 셈)); 셈();
+['n', 'p', 's', 'w', 'c', 'd'].forEach((id) => ($(id).oninput = 셈)); 셈();
+if (q.get('play') === '1') { $('d').value = 0; 셈(); const 시작 = performance.now(); const 굴림 = (t) => { $('d').value = Math.min(400, Math.round(((t - 시작) / 1000) * 50)); 셈(); if (+$('d').value < 400) requestAnimationFrame(굴림); }; requestAnimationFrame(굴림); }
 window.수영하기 = { 한달 };
 </script>
 </body></html>
