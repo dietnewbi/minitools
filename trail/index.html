@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Desire paths: why a shortcut appears across the lawn</title>
+<!-- 롱폼 쿼리(gal-p1ln2): ?a=끌림 · ?cap=0 상한 없음 · ?paved=1 포장 둘레 · ?n=하루 사람 · ?days= 미리 · ?seed= · ?rec=1 1600×1200 다시 그림 · ?step=0..4 잔디 → 문 → 사람 → 닳음 색 → 숫자 · ?cmp=1 끌림 끔/켬 나란히. 숫자 = window.__rec. 틀린 네 판 = 만든길 칸 1a~1d. -->
 <!-- 게임 → 미니앱 넘김(gal-nj3vr) · 사용자 12-18 «원리와 현상을 이어보자. 그리고 어떻게 구현할지». 땅 = ground.mjs · 걷는 사람 = walker.mjs · 합침 = park.mjs. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:980px;color:#222}
@@ -10,6 +11,7 @@ canvas{border:1px solid #bbb;display:block;image-rendering:pixelated;cursor:cros
 .줄{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
 table{border-collapse:collapse;margin-top:6px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}th{background:#f3f3f3}
 small{color:#555}
+body.rec{margin:0;max-width:none}body.rec>*:not(.판),body.rec .판>div{display:none}body.rec canvas{border:0}
 </style></head><body>
 <h2>Desire paths: why a shortcut appears across the lawn</h2>
 <p>People walk between four gates. Each step wears the grass a little; unused ground grows back. People also drift toward paths they can already see. Watch the grass turn brown and the lines settle into a few shared paths.</p>
@@ -42,61 +44,87 @@ import { 땅 as 땅표, 기본땅 } from './ground.mjs';
 import { 새공원, 걸음, 포장칠, 길새로, 지표, 걷는초, 날들 } from './park.mjs';
 
 const q = new URLSearchParams(location.search);
-const c = document.getElementById('c'), g = c.getContext('2d'), 칸 = 10;
+const REC = q.get('rec') === '1', CMP = q.get('cmp') === '1', 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 잔디 · 1 문 · 2 사람 · 3 닳음 색 · 4 숫자(녹화)
+const 단글 = ['Lawn', 'Gates', 'Walkers', 'Wear', ''];
+const c = document.getElementById('c'), g = c.getContext('2d');
 const 땅고름 = document.getElementById('땅');
 for (const [k, v] of Object.entries(땅표)) 땅고름.add(new Option(v.en, k, k === 기본땅, k === 기본땅));
 const $ = id => document.getElementById(id);
+if (q.has('n')) { $('n').value = q.get('n'); $('nv').textContent = q.get('n'); }
+if (REC) document.body.classList.add('rec');
+// 판 자리 — 보통 480×360(칸 10) · 녹화는 같은 격자를 큰 칸으로 다시 그림(늘림 아님)
+const 판들 = CMP ? [{ A: 0, 머리: 'Pull off: everyone walks straight' }, { A: undefined, 머리: 'Pull on: people drift onto visible paths' }] : [{ A: null, 머리: '' }];
+const 칸 = REC ? (CMP ? 16 : 1600 / 48) : 10, 윗 = REC && CMP ? 120 : 0;
+c.width = REC ? 1600 : 판들.length * 480 + (CMP ? 20 : 0); c.height = REC ? (CMP ? 900 : 1200) : 360;
+판들.forEach((d, k) => { d.ox = CMP ? (REC ? 16 + k * 800 : k * 500) : 0; d.oy = 윗; });
 let 판, 멈춤 = false;
 
 function 새로() {
-  판 = 새공원({ 종류: 땅고름.value, 하루사람: +$('n').value, A: $('끌').checked ? undefined : 0, 씨: +(q.get('seed') || 1) });
-  window.공원 = 판;
+  for (const d of 판들) {
+    const A = d.A === null ? ($('끌').checked ? (q.has('a') ? +q.get('a') : undefined) : 0) : d.A;
+    d.판 = 새공원({ 종류: 땅고름.value, 하루사람: +$('n').value, A, 씨: +(q.get('seed') || 1), 둘레: q.get('paved') === '1', ...(q.get('cap') === '0' ? { 상한: Infinity } : {}) });
+  }
+  판 = 판들[판들.length - 1].판; window.공원 = 판;
 }
 새로();
 const 미리 = +(q.get('days') || 0);
-if (미리) 날들(판, 미리);
+if (미리) for (const d of 판들) 날들(d.판, 미리);
 
 const 작은 = document.createElement('canvas'); 작은.width = 판.w; 작은.height = 판.h;
 const sg = 작은.getContext('2d');
-function 그림() {
-  const { w, h, 땅: m } = 판, [풀, 흙] = 땅표[m.종류].색, img = sg.createImageData(w, h);
+const 글 = (t, x, y, px, 색 = '#111') => { g.font = `${px}px sans-serif`; const w = g.measureText(t).width; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(x - 6, y - px, w + 12, px * 1.3); g.fillStyle = 색; g.fillText(t, x, y); };
+function 한판(d) {
+  const P = d.판, { w, h, 땅: m } = P, [풀, 흙] = 땅표[m.종류].색, img = sg.createImageData(w, h);
   for (let k = 0; k < w * h; k++) {
     let col;
     if (m.포장[k]) col = [176, 176, 176];
-    else { const t = m.G[k]; col = [0, 1, 2].map(j => 풀[j] + (흙[j] - 풀[j]) * t); }
+    else { const t = 단 >= 3 ? m.G[k] : 0; col = [0, 1, 2].map(j => 풀[j] + (흙[j] - 풀[j]) * t); }
     img.data.set([col[0], col[1], col[2], 255], k * 4);
   }
   sg.putImageData(img, 0, 0);
   g.imageSmoothingEnabled = false;
-  g.drawImage(작은, 0, 0, w * 칸, h * 칸);
+  g.drawImage(작은, d.ox, d.oy, w * 칸, h * 칸);
+  const r = 칸 / 10;
   g.fillStyle = '#c0392b';
-  for (const [x, y] of 판.문) g.fillRect(x * 칸 - 4, y * 칸 - 4, 칸 + 8, 칸 + 8);
+  if (단 >= 1) for (const [x, y] of P.문) g.fillRect(d.ox + x * 칸 - 4 * r, d.oy + y * 칸 - 4 * r, 칸 + 8 * r, 칸 + 8 * r);
   g.fillStyle = '#111';
-  for (const s of 판.사람) { g.beginPath(); g.arc(s.p[0] * 칸 + 칸 / 2, s.p[1] * 칸 + 칸 / 2, 3, 0, 7); g.fill(); }
-  const 지 = 판.기록[판.기록.length - 1] || 지표(판);
+  if (단 >= 2) for (const s of P.사람) { g.beginPath(); g.arc(d.ox + s.p[0] * 칸 + 칸 / 2, d.oy + s.p[1] * 칸 + 칸 / 2, 3 * Math.max(1, r * 0.8), 0, 7); g.fill(); }
+  d.지 = P.기록[P.기록.length - 1] || 지표(P);
+  if (REC) {
+    const x0 = d.ox + 24, px = CMP ? 30 : 40;
+    if (CMP) 글(d.머리, x0 - 8, 60, 30);
+    if (단 >= 4) { 글(`Day ${P.날}`, x0, d.oy + 60, px); 글(`Worn path cells: ${d.지.길칸}`, x0, d.oy + 60 + px * 1.5, px); 글(`Walk vs straight: ${d.지.돌아감.toFixed(2)}×`, x0, d.oy + 60 + px * 3, px); }
+    else if (단글[단]) 글(단글[단], x0, d.oy + 60, px, '#555');
+  } else if (CMP) { g.fillStyle = '#111'; g.font = '13px sans-serif'; g.fillText(d.머리, d.ox + 6, d.oy + 16); }
+}
+function 그림() {
+  g.clearRect(0, 0, c.width, c.height);
+  for (const d of 판들) 한판(d);
+  const 지 = 판들[판들.length - 1].지;
   $('stat').innerHTML = `<b>Day ${판.날}</b> · worn path cells (cover &lt; 50 %): <b>${지.길칸}</b> · bare (&lt; 10 %): <b>${지.흙칸}</b><br>` +
     `Walk length vs straight line: <b>${지.돌아감.toFixed(3)}×</b> · steps on paving: <b>${(지.포장몫 * 100).toFixed(0)} %</b><br>` +
     `First visible path: <b>${판.첫길날 ? 'day ' + 판.첫길날 : 'not yet'}</b>`;
+  window.__rec = { step: 단, day: 판.날, nums: { pathCells: 지.길칸, bareCells: 지.흙칸, detour: +지.돌아감.toFixed(3), paved: +지.포장몫.toFixed(2), firstPathDay: 판.첫길날, ...(CMP ? { pathCellsOff: 판들[0].지.길칸, detourOff: +판들[0].지.돌아감.toFixed(3) } : {}) } };
 }
 function 돌기() {
-  if (!멈춤) 걸음(판, Math.max(1, Math.round(걷는초 * +$('빠').value / 60)));
+  if (!멈춤) for (const d of 판들) 걸음(d.판, Math.max(1, Math.round(걷는초 * +$('빠').value / 60)));
   그림(); requestAnimationFrame(돌기);
 }
 돌기();
 
-$('n').oninput = () => { $('nv').textContent = $('n').value; 판.하루사람 = +$('n').value; };
-$('끌').onchange = () => { 판.걷기.A = $('끌').checked ? 8 : 0; };
+$('n').oninput = () => { $('nv').textContent = $('n').value; for (const d of 판들) d.판.하루사람 = +$('n').value; };
+$('끌').onchange = () => { if (!CMP) 판.걷기.A = $('끌').checked ? (q.has('a') ? +q.get('a') : 8) : 0; };
 땅고름.onchange = 새로; $('새').onclick = 새로;
 $('멈').onclick = () => { 멈춤 = !멈춤; $('멈').textContent = 멈춤 ? 'Play' : 'Pause'; };
 
 let 끄는중 = false;
 function 칠(e) {
-  const r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 판.w), y = Math.floor((e.clientY - r.top) / r.height * 판.h);
+  const r = c.getBoundingClientRect(), d = 판들[판들.length - 1], x = Math.floor(((e.clientX - r.left) / r.width * c.width - d.ox) / 칸), y = Math.floor(((e.clientY - r.top) / r.height * c.height - d.oy) / 칸);
   포장칠(판, x, y, e.shiftKey ? 0 : 1);
 }
 c.onpointerdown = e => { 끄는중 = true; 칠(e); };
 c.onpointermove = e => { if (끄는중) 칠(e); };
-window.onpointerup = () => { if (끄는중) { 끄는중 = false; 길새로(판); } };
+window.onpointerup = () => { if (끄는중) { 끄는중 = false; 길새로(판); } }; // cmp 에선 오른쪽 판에만 칠함
 
 $('비').onclick = async () => {
   $('비').disabled = true;
