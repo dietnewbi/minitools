@@ -46,3 +46,8 @@ import { 재질세탁 } from './wash.mjs';
   assert(L('울', 20, { ...양말기본, 코스: '울' }) > L('울', 20), '울 코스 = 펠트 적음');
   for (const k of Object.keys(재질세탁)) { const 표 = 빨래(옷.양말, 양말기본, 50, k).닳음, 수 = 1 - 세탁뒤(50, 1, k).세기; assert(Math.abs(표 - 수) < 1e-9, `${k} 세탁 표 ${표} = 수명 ${수}`); }
   console.log('OK 재질별 세탁', JSON.stringify(Object.fromEntries(Object.keys(재질세탁).map((k) => [k, L(k)])))); }
+// 수영복 염소 수명 — 기본 = 현실 38.5 번 근처 · 건조기 고온이 줄임 · PBT 가 훨씬 오래
+import { 수영복수명, 수영복기본, 수영복현실 } from './wash.mjs';
+{ const a = 수영복수명('나일론 스판'), h = 수영복수명('나일론 스판', { ...수영복기본, 건조: '건조기 고온' }), p = 수영복수명('PBT 폴리');
+  assert(Math.abs(a - 수영복현실.번) <= 1, `나일론 스판 ${a}`); assert(h < a, `건조기 고온 ${h} < ${a}`); assert(p > 5 * a, `PBT ${p}`);
+  console.log('OK 수영복 염소 수명', a, h, p); }

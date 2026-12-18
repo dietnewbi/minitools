@@ -24,6 +24,9 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <h2>Sock: first hole by zone with these settings</h2>
 <p><small>Same model as the <a href="../sock/life.html">sock life page</a> (worn every week of seven pairs, washed after each wear). The wash settings above speed up or slow down the strength loss and pilling from washing; the rubbing inside the shoe is unchanged. Baseline = cold water · Normal · Medium spin · line dry. The water setting here starts at 30 ℃, so the baseline row is shown for comparison.</small></p>
 <table id="s"></table>
+<h2>Swimsuit: how many swims until it loses 40% of its stretch</h2>
+<p><small>Each swim (1 hour in pool water, est.) is followed by one wash with the settings above. Chlorine breaks the fibres slowly, then fast: after 200 hours of chlorinated water a swimsuit knit loses 12% of its strength, after 300 hours 66% [sourced, Polymers 2024]. A suit is worn out once it has lost 40% of its stretch force [sourced, patent test]. Lab hours are matched to real use: a chlorine-resistant nylon/elastane suit lasts 6–8 weeks at 5–6 swims a week [forum report]. Washing adds its own loss of stretch (hot dryer is worst).</small></p>
+<table id="w"></table>
 <h2>Forces on one cotton T-shirt in one wash</h2>
 <p><small>Load on the neck and shoulder line. Values marked «est.» have no public source yet (trunk_wash.md §10).</small></p>
 <table id="f"></table>
@@ -34,7 +37,7 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p><small>Wear = mechanical action ((pulsator rpm/150)² × √(spin g / 740 rpm baseline) × dryer tumbling) ÷ fibre toughness. Elastic = how well elastane or silicone springs back (weakened by water and dryer heat). Length = stretch from lost elasticity − cotton shrinking over the first washes. Spin g (ω²r), tub radius 0.25 m, pulsator rpm and sebum left are sourced [C]; the size of wear is an estimate — source table trunk_wash.md. Sock blend = the <a href="../sock/index.html">sock design</a> body yarn.</small></p>
 <p><small>Sock material (four broad groups, same as the sock life page): shrinking scales with how much water the fibre takes up (wool &gt; regenerated &gt; cotton &gt; synthetic) [reasoning on sourced regain values]. Wool also felts: its scales lock together when tumbled in water, so it keeps shrinking wash after wash, capped at 8% (the limit for machine-washable wool knits) [mechanism and limit sourced, rate est.]. Pilling is scaled by pill size (synthetic and wool pills are larger than cotton's) [sourced sizes, scaling est.]. Wash wear is divided by the sock's abrasion toughness and wet strength.</small></p>
 <script type="module">
-import { 옷, 빨래, 탈수g, 양말기본, 양말세탁배 } from './wash.mjs';
+import { 옷, 빨래, 탈수g, 양말기본, 양말세탁배, 수영복재질, 수영복수명, 수영복기본 } from './wash.mjs';
 import { 재질 } from '../sock/water.mjs';
 import { 수명, 현실배율, 세탁둘레배 } from '../sock/life.mjs';
 const 역배 = 현실배율('보통'), 구역EN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', 발바닥앞: 'Ball of foot', 발가락: 'Toe' };
@@ -54,6 +57,7 @@ function draw() {
   }).join('');
   const 기 = 수명('보통', 10, 1, 역배, undefined, 재, 양말기본), 지 = 수명('보통', 10, 1, 역배, undefined, 재, s); // 양말 구역별 첫 구멍(날 = 신은 날)
   $('s').innerHTML = `<tr><th>Zone</th><th>Baseline wash (days worn)</th><th>These settings</th><th>Change</th></tr>` + Object.keys(구역EN).map((k) => `<tr><td>${구역EN[k]}</td><td>${기[k].날}</td><td>${지[k].날}</td><td>${지[k].날 - 기[k].날 > 0 ? '+' : ''}${지[k].날 - 기[k].날}</td></tr>`).join('') + `<tr><td colspan="4"><small>Wash wear factor ×${양말세탁배(s).toFixed(2)} of baseline · sock girth after ${n} washes ${((세탁둘레배(n, s, 재) - 1) * 100).toFixed(1)}% (a sock that shrinks is stretched tighter on the foot and wears faster)</small></td></tr>`;
+  $('w').innerHTML = '<tr><th>Swimsuit</th><th>Swims (suit wash: cold · Delicate · Low spin · line dry)</th><th>Swims (these settings)</th><th>Months at 3 swims a week</th></tr>' + Object.entries(수영복재질).map(([k, m]) => { const a = 수영복수명(k, 수영복기본), b = 수영복수명(k, s); return `<tr><td>${m.en}</td><td>${a}</td><td>${b}</td><td>${(b / 3 / 4.35).toFixed(1)}</td></tr>`; }).join('');
   const 몫 = 목몫(s.rpm);
   $('f').innerHTML = '<tr><th>Step</th><th>Load (N)</th><th>Minutes</th><th>Share of neck stretch</th><th>How</th></tr>' + 단계(s.rpm).map((x, i) => `<tr><td>${단계EN[x.이름]}</td><td>${x.하중.toFixed(1)} est.</td><td>${x.분} est.</td><td>${Math.round(몫[i].몫 * 100)}%${몫[i].굳힘 ? ' · sets the length' : ''}</td><td>${x.근거}</td></tr>`).join('');
 }
