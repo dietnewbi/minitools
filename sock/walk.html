@@ -9,7 +9,7 @@
   <label>Gait cycle <input type="range" id="ph" min="0" max="100" step="0.1" value="0" style="width:200px"> <b id="pl"></b></label>
   <label>Day <input type="range" id="d" min="0" max="400" value="30" style="width:240px"> <b id="dl"></b></label>
   <button id="dp">▶ Days</button>
-  <label>Material <select id="mt"><option value="면">Cotton</option><option value="나일론">Nylon</option><option value="폴리에스터">Polyester</option><option value="울">Wool</option></select></label>
+  <label>Material <select id="mt"><option value="면">Cotton</option><option value="합성">Synthetic (nylon / polyester)</option><option value="울">Wool</option><option value="재생">Regenerated (bamboo / modal)</option></select></label>
   <label><input type="checkbox" id="rd" checked> Render sock</label>
 </p>
 <div class="판">
@@ -91,7 +91,7 @@ function 장면(t) { // t = 주기 누적(예: 3.25 = 넷째 주기 25%)
   if (Math.abs(Math.sin(ψ)) > 0.15) for (const sz of [1, -1]) 펜(fs.map((f) => 축(f, 0, sz * 0.045)), sz === 앞쪽 ? 1.2 : 0.5); // 옆선(돌렸을 때)
   고리(1, 0.044, 0.046, 0.8);
   // 렌더 규칙(사용자 «신경 안쓸곳은 스케치 · 신경 쓸곳은 확실히»): 양말만 칠 · 결 · 닳음 색 — 정강이 · 신발 · 땅은 스케치 선 그대로
-  const 렌더 = document.getElementById('rd').checked, 재색 = { 면: [214, 222, 234], 나일론: [206, 214, 226], 폴리에스터: [222, 226, 232], 울: [226, 216, 200] }[document.getElementById('mt').value] || [214, 222, 234];
+  const 렌더 = document.getElementById('rd').checked, 재색 = { 면: [214, 222, 234], 합성: [210, 218, 230], 울: [226, 216, 200], 재생: [222, 226, 220] }[document.getElementById('mt').value] || [214, 222, 234];
   const 칠 = (pts, a) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = `rgba(${재색},${a})`; c.fill(); c.fillStyle = '#000'; };
   if (렌더) { // 다리 쪽 양말(발목 → 크루 고무단) — 앞 · 뒤 윤곽을 이어 칠하고 골(세로 결)
     const 띠 = [0.12, 0.2, 0.3, 0.42], 앞 = 띠.map((f) => 축(f, 0.041)), 뒤 = 띠.map((f) => 축(f, -0.053)).reverse();
