@@ -44,9 +44,9 @@ function draw() {
   const s = { 온도: +$('온도').value, 코스: $('코스').value, rpm: +$('rpm').value, 건조: $('건조').value }, n = +$('n').value;
   $('g').textContent = `${Math.round(탈수g(s.rpm))} × gravity`;
   $('nl').textContent = `After ${n} washes`;
-  $('t').innerHTML = '<tr><th>Garment</th><th>Wear</th><th>Elastic left</th><th>Length</th><th>Looks</th><th>Sebum left (1 wash)</th></tr>' + Object.entries(옷).map(([k, o]) => {
+  $('t').innerHTML = '<tr><th>Garment</th><th>Wear</th><th>Elastic left</th><th>Length</th><th>Looks</th><th>Pilling grade (5 none · 1 severe)</th><th>Sebum left (1 wash)</th></tr>' + Object.entries(옷).map(([k, o]) => {
     const r = 빨래(o, s, n);
-    return `<tr><td>${이름[k] || k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
+    return `<tr><td>${이름[k] || k}</td><td>${Math.round(r.닳음 * 100)}%</td><td>${r.탄성 === null ? '—' : Math.round(r.탄성 * 100) + '%'}</td><td>${r.길이 > 0 ? '+' : ''}${r.길이}%</td><td>${말(r.닳음)}</td><td>${r.보풀등급 === null ? '—' : r.보풀등급.toFixed(1) + (r.고무단보풀등급 === null ? '' : ' · cuff ' + r.고무단보풀등급.toFixed(1))}</td><td>${Math.round(r.피지남음 * 100)}%</td></tr>`;
   }).join('');
   const 기 = 수명('보통', 10, 1, 역배, undefined, undefined, 양말기본), 지 = 수명('보통', 10, 1, 역배, undefined, undefined, s); // 양말 구역별 첫 구멍(날 = 신은 날)
   $('s').innerHTML = `<tr><th>Zone</th><th>Baseline wash (days worn)</th><th>These settings</th><th>Change</th></tr>` + Object.keys(구역EN).map((k) => `<tr><td>${구역EN[k]}</td><td>${기[k].날}</td><td>${지[k].날}</td><td>${지[k].날 - 기[k].날 > 0 ? '+' : ''}${지[k].날 - 기[k].날}</td></tr>`).join('') + `<tr><td colspan="4"><small>Wash wear factor ×${양말세탁배(s).toFixed(2)} of baseline · sock girth after ${n} washes ${((세탁둘레배(n, s) - 1) * 100).toFixed(1)}% (cotton shrinks in the first washes, so the sock is stretched tighter on the foot and wears faster)</small></td></tr>`;
