@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why a coffee cup leaves a ring</title>
 <!-- gal-cu4w5 개념 넘김 3번 · 사용자 12-18 «커피를 먹고 나서 컵을 들었는데 … 테이블에 커피 자국이 남았다 … 물이 번진 흔적을 남기는 그 시뮬레이션». 근거 = game/data/game/tft/trunk_커피자국.md · 모형 = ring.mjs · 펜 = rough.js(sock/vendor · MIT). -->
-<!-- 롱폼 쿼리(gal-p1ln2): ?s=1..4 단(?step=0 이면 빈 탁자) · ?t=0..1 마른 몫(3단) · ?shape=round|long · ?table=glass|finished|raw · ?h=습도 · ?slip=1 · ?rec=1 1600×1086 다시 그림(조작 칸 숨김) · ?cmp=1 둥근 / 길쭉 나란히. 숫자 = window.__rec. 클립 = rec.json. -->
+<!-- 롱폼 쿼리(gal-p1ln2): ?s=1..4 단(?step=0 이면 빈 탁자) · ?t=0..1 마른 몫(3단) · ?shape=round|long · ?table=glass|finished|raw · ?h=습도 · ?slip=1 · ?rec=1 1600×1086 다시 그림(조작 칸 숨김) · ?cmp=1 둥근 / 길쭉 나란히 · ?stick=0 바닥 붙음 끔(옛 0.97 판). 숫자 = window.__rec. 클립 = rec.json. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:820px;color:#222}
 canvas{border:1px solid #999;display:block;max-width:100%}
@@ -33,7 +33,7 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <ul>
 <li>Long, stretched grains clump together on the water surface and can't reach the edge, so the stain dries evenly (Yunker 2011).</li>
 <li>Finished wood: trapped moisture in the varnish scatters light and shows as a white haze. Raw wood: water runs further along the grain, so the ring stretches into an oval.</li>
-<li><small>Our guesses, not measured: how humidity sets the puddle angle, when and how far the edge slips, how sticky long grains are, the 1.4 oval ratio on raw wood.</small></li>
+<li><small>Our guesses, not measured: how humidity sets the puddle angle, when and how far the edge slips, how sticky long grains are, the 1.4 oval ratio on raw wood, how often a round grain sinks and sticks before reaching the edge (set so about 90 % reach it).</small></li>
 </ul></details>
 <script type="module">
 import rough from '../sock/vendor/rough.esm.js';
@@ -52,7 +52,7 @@ if (q.get('slip') === '1') $('m').checked = true;
 const 이름 = ['', 'Drops form on the cold cup', 'Lift the cup', 'The puddle dries', 'The ring'];
 const R = 80, 가운데 = [230, 190];
 let 컵들 = [[0, 0]], 까지 = q.has('t') ? Math.max(0, Math.min(1, +q.get('t'))) : 1, 돎 = null;
-const 설정 = () => ({ 습도: +$('h').value, 미끄럼: $('m').checked, 길쭉: $('e').checked, 바닥키: $('b').value, n: 2500 });
+const 설정 = () => ({ 습도: +$('h').value, 미끄럼: $('m').checked, 길쭉: $('e').checked, 바닥키: $('b').value, n: 2500, ...(q.get('stick') === '0' ? { 붙음: 0 } : {}) }); // ?stick=0 = 옛 모형(바닥 붙음 없음 · 0.97 틀린 판)
 function 탁자(키) {
   const 색 = { glass: '#e6eef2', finished: '#8a5a33', raw: '#d9b98c' }[키];
   g.fillStyle = 색; g.fillRect(0, 0, W, H);

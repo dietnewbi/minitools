@@ -39,8 +39,11 @@ export function 속도표(R, θ, 칸 = 200) {
   return { 표, dr };
 }
 
+// 둥근 알갱이 바닥 붙음 — 걸음(마름 시간 1/400)마다 확률 [G] · 테두리 몫을 Deegan 1997 «roughly 90 percent»(10 μm 공) 에 맞춘 값 · 0 이면 옛 모형(0.97)
+export const 바닥붙음 = 0.0005;
+
 // 한 번 마르기 — 알갱이 n 개 · 반환: 쌓인 자리 [{x,y}] · 고리 반지름들
-export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길쭉 = false, 바닥키 = 'glass', 씨 = 7, 걸음 = 400, 까지 = 1 } = {}) {
+export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길쭉 = false, 붙음 = 바닥붙음, 바닥키 = 'glass', 씨 = 7, 걸음 = 400, 까지 = 1 } = {}) {
   const 판 = 바닥[바닥키], 난 = 씨앗(씨);
   const 점 = [];
   for (let i = 0; i < n; i++) { const r = R * Math.sqrt(난()), a = 2 * Math.PI * 난(); 점.push({ r, a, 섬: false }); }
@@ -58,6 +61,7 @@ export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길
     for (const p of 점) {
       if (p.섬) continue;
       if (길쭉 && 난() < 0.02) { p.섬 = true; 쌓임.push(p); continue; } // 표면에 엉겨 그 자리 [G]
+      if (!길쭉 && 붙음 && 난() < 붙음) { p.섬 = true; 쌓임.push(p); continue; } // 둥근 공이 가라앉아 바닥에 붙음 — 걸음마다 같은 확률 [G · Deegan 약 90 % 에 맞춤]
       const i = Math.min(표.표.length - 1, Math.floor(p.r / 표.dr));
       p.r = Math.min(Rn, p.r + 표.표[i] * dt * 끝몫);
       if (p.r >= Rn * 0.995) { p.r = Rn * (0.985 + 0.012 * 난()); p.섬 = true; 쌓임.push(p); }
