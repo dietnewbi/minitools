@@ -17,6 +17,7 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <h2>Why applause falls into one beat</h2>
 <div class="줄"><button id="loud">Louder!</button> <button id="again">Start over</button>
 <label>Stubborn people <input id="k" type="range" min="0" max="160" step="10" value="0"> <b id="kv"></b></label>
+<label>Hearing distance <input id="h" type="range" min="0" max="5" step="1" value="0"> <b id="hv"></b></label>
 <label><input id="snd" type="checkbox"> Sound</label></div>
 <canvas id="c" width="760" height="250" aria-label="Top view of an audience; each dot flashes when that person claps"></canvas>
 <canvas id="gr" width="760" height="190" aria-label="Last 30 seconds: how together the claps are, and claps per person per second"></canvas>
@@ -40,7 +41,7 @@ const 바닥 = document.createElement('canvas'); 바닥.width = cv.width; 바닥
   rc.rectangle(230, 8, 300, 22, { stroke: '#000', strokeWidth: 1.17, roughness: 0.7, seed: 1 });
   b.fillStyle = '#000'; b.font = `${글}px sans-serif`; b.fillText('stage', REC ? 358 : 365, 23);
   for (let r = 0; r < 줄; r++) rc.line(55, 62 + r * 18.5, 705, 62 + r * 18.5, { stroke: '#b9ad95', strokeWidth: 1.17, roughness: 0.8, seed: 10 + r }); }
-function 시작() { s = 만들기({ N: 열 * 줄, 고집: +$('k').value, 씨: 1, 한모드 }); 기록 = []; 앞박 = 0; 다음 = 0.25; }
+function 시작() { s = 만들기({ N: 열 * 줄, 고집: +$('k').value, 씨: 1, 한모드, 열, 듣는거리: +$('h').value }); 기록 = []; 앞박 = 0; 다음 = 0.25; }
 function 적기() {
   const 세기 = (s.박수수 - 앞박) / 0.25 / s.사람.length, 앞 = 기록.slice(-3).map((x) => x.세기);
   기록.push({ t: s.t, r: 맞춤(s).r, 세기, 세기1: (세기 + 앞.reduce((a, b) => a + b, 0)) / (앞.length + 1), 모드: s.모드 });
@@ -99,6 +100,8 @@ function 돌기(지금) {
 }
 // 화면 찍기용: ?t=초 면 그 초까지 미리 돌림 · &loud=초,초 면 그때 «더 크게!» · &k=고집쟁이 수
 $('k').value = q.get('k') ?? 0; $('kv').textContent = $('k').value;
+const 거리글 = () => ($('hv').textContent = +$('h').value ? `${$('h').value} seat${+$('h').value > 1 ? 's' : ''}` : 'whole hall');
+$('h').value = q.get('hear') ?? 0; 거리글();
 시작();
 if (q.get('t')) {
   const 눌 = (q.get('loud') ?? '').split(',').filter(Boolean).map(Number);
@@ -110,6 +113,7 @@ if (q.get('t')) {
 $('loud').onclick = () => { 누름 = true; };
 $('again').onclick = 시작;
 $('k').oninput = () => { $('kv').textContent = $('k').value; 시작(); };
+$('h').oninput = () => { 거리글(); 시작(); };
 requestAnimationFrame(돌기);
 </script>
 </body></html>

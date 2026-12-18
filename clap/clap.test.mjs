@@ -46,3 +46,20 @@ test('틀린 판 1a — 한 모드만이면 30 초 내내 못 맞춤(r 최대 < 
   console.log('OK 한 모드만', { 한모드r최대: +최대.toFixed(2), 두모드r최대: +둘최대.toFixed(2), 바뀜: 한.바뀜.length });
   assert.ok(최대 < 0.3 && 한.바뀜.length === 0 && 둘최대 > 0.8);
 });
+test('듣는거리: 0 은 평균장 그대로 · 이웃만 들으면(1 칸) 전체가 덜 맞고 · 넓힐수록(3 칸) 평균장 쪽', () => {
+  const 최대 = (R) => Math.max(...R.기록.map((x) => x.r));
+  assert.deepEqual(돌리기({ 듣는거리: 0 }, 30).기록, 기본.기록);
+  const r1 = 최대(돌리기({ 듣는거리: 1 }, 30)), r3 = 최대(돌리기({ 듣는거리: 3 }, 30)), r0 = 최대(기본);
+  assert.ok(r1 < 0.5 && r1 < r3 && r3 > 0.7 && r3 <= r0 + 0.05, `${r1} ${r3} ${r0}`);
+});
+test('듣는거리 1: 이웃 무리 안은 전체보다 잘 맞음 (가까운 사람끼리 먼저)', () => {
+  const R = 돌리기({ 듣는거리: 1 }, 12), s = R.s;
+  let 무리 = 0;
+  for (const [i, a] of s.이웃.entries()) {
+    let c = Math.cos(s.사람[i].θ), d = Math.sin(s.사람[i].θ);
+    for (const j of a) { c += Math.cos(s.사람[j].θ); d += Math.sin(s.사람[j].θ); }
+    무리 += Math.hypot(c, d) / (a.length + 1);
+  }
+  무리 /= s.사람.length;
+  assert.ok(무리 > 맞춤(s).r + 0.2, `무리 ${무리} 전체 ${맞춤(s).r}`);
+});
