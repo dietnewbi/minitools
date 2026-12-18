@@ -1,6 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "sock-static", "runtimeExecutable": "npx", "runtimeArgs": ["--yes", "http-server", "D:/workspace/minitools/sock", "-p", "8797", "-c-1", "-s"], "port": 8797 }
-  ]
-}
