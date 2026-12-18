@@ -14,16 +14,17 @@ canvas{border:1px solid #ccc;display:block}
 <label>Swims / week <input id="n" type="range" min="1" max="7" value="3"> <b id="nv"></b></label>
 <label>Pool chlorine <input id="p" type="range" min="0.5" max="5" step="0.1" value="1.5"> <b id="pv"></b> ppm</label>
 <label>Swimsuit <select id="s"><option value="나일론 스판">Nylon / elastane</option><option value="PBT 폴리">PBT / polyester</option></select></label>
+<label>Suit washing <select id="w"><option value="섬세|">Gentle cold, after every swim</option><option value="섬세|1">Gentle cold, once a week (rinse other days)</option><option value="막빨기|">40 °C + hot dryer, after every swim</option><option value="막빨기|1">40 °C + hot dryer, once a week</option></select></label>
 <label>Cap <select id="c"><option value="실리콘">Silicone</option><option value="라텍스">Latex</option></select></label>
 </div>
 <canvas id="t" width="860" height="190" aria-label="Timeline of when each item wears out"></canvas>
 <p id="r"></p>
 <h3>Where the numbers come from</h3>
 <ul>
-<li>Socks: first hole on the sock page (cotton, daily walking, washing), about 7 weeks.</li>
-<li>Swimsuit: chlorine until 40 % of the stretch is gone, scaled by your pool's chlorine.</li>
-<li>Cap: same chlorine curve, about 9 months (silicone) or 2 months (latex) at 4 swims a week. Pool chlorine does not reach the cap yet.</li>
-<li>Nothing new is calculated here: counts become calendar days by your swims per week.</li>
+<li>Socks: first hole on the sock page (cotton, daily walking, washing), about 7 weeks. On swim days you walk home on damp feet for about 15 minutes, which wears a little faster (our guess).</li>
+<li>Swimsuit: chlorine until 40 % of the stretch is gone, scaled by your pool's chlorine. Machine washing also loosens the elastane; on days you only rinse, we count no wash wear (our guess). Gentle washing barely matters; hot washing plus a hot dryer does.</li>
+<li>Cap: same chlorine curve, about 9 months (silicone) or 2 months (latex) at 4 swims a week. Your pool's chlorine scales it the same way as the swimsuit.</li>
+<li>Each page's count becomes calendar days by your swims per week; the only new pieces here are the damp-feet walk and the rinse-only days.</li>
 </ul>
 <script type="module">
 import { 한달 } from './swimday.mjs';
@@ -31,7 +32,8 @@ const $ = (id) => document.getElementById(id), g = $('t').getContext('2d');
 const 색 = { 양말: '#d35400', 수영복: '#2471a3', 수모: '#7d3c98' };
 function 셈() {
   $('nv').textContent = $('n').value; $('pv').textContent = (+$('p').value).toFixed(1);
-  const 줄 = 한달({ 주수영: +$('n').value, 물: { ppm: +$('p').value, 온도: 27 }, 수영복: $('s').value, 수모: $('c').value });
+  const [세탁, 주] = $('w').value.split('|');
+  const 줄 = 한달({ 주수영: +$('n').value, 물: { ppm: +$('p').value, 온도: 27 }, 수영복: $('s').value, 수모: $('c').value, 세탁, 주세탁: 주 ? +주 : null });
   const W = 860, H = 190, L = 210, 끝 = 400, x = (d) => L + Math.min(d, 끝) / 끝 * (W - L - 20);
   g.clearRect(0, 0, W, H); g.font = '13px sans-serif';
   g.strokeStyle = '#ccc'; g.fillStyle = '#777';
@@ -45,7 +47,7 @@ function 셈() {
   const 먼저 = 줄.filter((z) => z.날 === 줄[0].날).map((z) => z.en).join(' and ');
   $('r').textContent = `First to replace: ${먼저} after ${줄[0].날} days.`;
 }
-['n', 'p', 's', 'c'].forEach((id) => ($(id).oninput = 셈)); 셈();
+['n', 'p', 's', 'w', 'c'].forEach((id) => ($(id).oninput = 셈)); 셈();
 window.수영하기 = { 한달 };
 </script>
 </body></html>
