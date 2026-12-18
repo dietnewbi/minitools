@@ -8,6 +8,7 @@
 <details><summary>Method</summary><small>The sock is cut open and laid flat: leg and cuff run down on the left, the heel pocket turns the corner, the foot runs right to the toe. Each short line is a group of 3 rows × 3 needles; across a line you go round the sock (sole in the middle of the foot band, instep at the top and bottom edges). Colour = share of the 24 modelled fibres broken in that stitch on that day (stitch.mjs: wear from the gait contact map, cotton wearing faster than nylon). Days are model days (same clock as the single-yarn view).</small></details>
 <script type="module">
 import { 줄표, 코 } from './stitch.mjs';
+import { 올 } from './yarn.mjs';
 import { 바늘 } from './design.mjs';
 import { 기본코 } from './fray.mjs';
 const 표 = 줄표(), M = document.getElementById('m'), c = M.getContext('2d'), 걸음 = 3, 줄간 = 1.5, L = 30, T = 14;
@@ -21,10 +22,10 @@ function 자리(r, n) { // 줄 r · 바늘 n → 펼친 지도 위 점
   return [P[0] + (r - 구간.발시작) * 줄간 * 1.2, P[1] + d];
 }
 const 색 = (s) => (s >= 1 ? '#d0021b' : s > 2 / 3 ? '#e67e22' : s > 1 / 3 ? '#e6b800' : '#2e9e4f');
-let 고른 = null, 붉은 = [], 날 = 40, 돌 = null;
+let 고른 = null, 붉은 = [], 날 = 40, 돌 = null; const 기 = 기본코(표);
 function 셈() { // 그날 모든 칸(3줄 × 3바늘) 상태
   const 칸 = []; 붉은 = [];
-  for (let r = 1; r < 표.length; r += 걸음) for (let n = 1; n < 바늘; n += 걸음) { const k = 코(r, n, 날, 표), s = k.구멍 ? 1 : k.끊김 / 24; 칸.push([r, n, s]); if (s >= 1) 붉은.push([r, n]); }
+  for (let r = 기[0] % 걸음; r < 표.length; r += 걸음) for (let n = 기[1] % 걸음; n < 바늘; n += 걸음) { /* 칸 격자가 가장 센 코(기본코)를 지나게 */ const k = 코(r, n, 날, 표), 빔 = k.구멍 || (k.끊김 > 12 && 올(r, n, 날, 표).구멍), s = 빔 ? 1 : k.끊김 / 24; /* 구멍 = 다 닳음 또는 남은 올이 하중을 못 버팀(올 끊김 장면과 같은 정의) */ 칸.push([r, n, s]); if (s >= 1) 붉은.push([r, n]); }
   return 칸;
 }
 let 칸 = 셈();
@@ -56,6 +57,6 @@ document.getElementById('d').oninput = (e) => { 날 = +e.target.value; 새날();
 document.getElementById('go').onclick = (e) => { if (돌) { clearInterval(돌); 돌 = null; e.target.textContent = '▶ Days'; return; } e.target.textContent = 'Pause'; 돌 = setInterval(() => { const s = document.getElementById('d'); 날 = (+s.value + 5) % 601; s.value = 날; 새날(); }, 120); };
 M.onclick = (e) => { const b = M.getBoundingClientRect(), x = (e.clientX - b.left) * (M.width / b.width), y = (e.clientY - b.top) * (M.height / b.height); let 최 = [1e9, null];
   for (const [r, n, s] of 칸) { const [u, v] = 자리(r, n), dd = (u - x) ** 2 + (v - y) ** 2 - (s >= 1 ? 30 : 0); if (dd < 최[0]) 최 = [dd, [r, n]]; } if (최[1]) 고르기(...최[1]); };
-요약(); 고르기(...(붉은[0] || 기본코(표))); requestAnimationFrame(그림);
+요약(); 고르기(...(붉은[0] || 기)); requestAnimationFrame(그림);
 window.지도 = { 칸: () => 칸, 자리, 고르기 }; // 시험용
 </script></body></html>
