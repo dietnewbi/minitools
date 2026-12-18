@@ -1,0 +1,11 @@
+{
+  "_": "clap 롱폼 «Why does applause fall into one beat — and then fall apart?» 클립 목록 — rec.py CLIPS 꼴. ?rec=1 이면 객석 #c 1600×526 · 그래프 #gr 1600×400 다시 그림. 숫자 = window.__rec.nums. 틀린 판 = 만든길 칸 1a(?mode=1only).",
+  "select": ["#c", "#gr"],
+  "clips": [
+    { "name": "c0_build", "page": "clap/index.html", "steps": ["?rec=1&step=0", "?rec=1&step=1", "?rec=1&step=2", "?rec=1&step=3", "?rec=1&step=4"], "acts": [["w", 2.5]], "note": "빈 객석 → 점 200 → 깜빡임 → r 선 → 박 수 선" },
+    { "name": "c1_roar_to_one", "page": "clap/index.html?rec=1", "acts": [["w", 20]], "nums": ["r", "clapsPerSec", "mode"], "note": "와르르 r≈0.1 · 4 번/초 → 약 5 초 뒤 박 두 배(2 번/초) → r 0.9" },
+    { "name": "c2_wrong_one_mode", "page": "clap/index.html?rec=1&mode=1only", "acts": [["w", 20]], "nums": ["r", "clapsPerSec"], "note": "1a 한 모드만 — 30 초 내내 r 최대 0.17 (문턱 4.8 > K 2.0)" },
+    { "name": "c3_louder", "page": "clap/index.html?rec=1&t=12", "acts": [["click", "#loud"], ["w", 1], ["click", "#loud"], ["w", 1], ["click", "#loud"], ["w", 10]], "nums": ["r", "clapsPerSec", "mode"], "note": "«더 크게!» 세 번 → 일찍 무너짐. rec 에선 단추가 숨으니 녹화기가 JS 로 #loud.click()" },
+    { "name": "c4_stubborn", "page": "clap/index.html?rec=1&k=120", "acts": [["w", 20]], "nums": ["r", "stubborn"], "note": "고집쟁이 120/200 — r 최대 < 0.5" }
+  ]
+}

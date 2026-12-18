@@ -26,7 +26,8 @@ function 정규(rnd) {
   return Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(둘π * rnd());
 }
 
-export function 만들기({ N = 200, 고집 = 0, 씨 = 1 } = {}) {
+// 한모드 = 틀린 판(만든길 칸 1a): 박을 두 배로 늦추는 길을 막음 → σ1 문턱 4.8 > K 2.0 이라 영영 못 맞춤
+export function 만들기({ N = 200, 고집 = 0, 씨 = 1, 한모드 = false } = {}) {
   const rnd = 씨앗(씨);
   const 사람 = Array.from({ length: N }, (_, i) => ({
     θ: 둘π * rnd(),
@@ -36,7 +37,7 @@ export function 만들기({ N = 200, 고집 = 0, 씨 = 1 } = {}) {
     박수: 0, 간격합: [0, 0, 0], 간격수: [0, 0, 0],
   }));
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [사람[i], 사람[j]] = [사람[j], 사람[i]]; }
-  return { 사람, t: 0, 모드: 1, 흩어진때: 0, 낮은때: 0, 당김: 0, 박수수: 0, 바뀜: [] };
+  return { 사람, 한모드, t: 0, 모드: 1, 흩어진때: 0, 낮은때: 0, 당김: 0, 박수수: 0, 바뀜: [] };
 }
 
 export function 맞춤(s) {
@@ -68,7 +69,7 @@ export function 걸음(s, dt = 0.005, { 더크게 = false } = {}) {
   s.t += dt;
   if (s.모드 === 1) {
     s.흩어진때 = r < 0.5 ? s.흩어진때 + dt : 0;
-    if (s.흩어진때 >= 값.기다림) { s.모드 = 2; s.당김 = 0; s.흩어진때 = 0; s.바뀜.push({ t: s.t, 모드: 2 }); }
+    if (!s.한모드 && s.흩어진때 >= 값.기다림) { s.모드 = 2; s.당김 = 0; s.흩어진때 = 0; s.바뀜.push({ t: s.t, 모드: 2 }); }
   } else {
     s.당김 += 값.절로당김 * dt;
     s.낮은때 = r < 값.무너짐r && s.t - s.바뀜.at(-1).t > 3 ? s.낮은때 + dt : 0;

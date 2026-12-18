@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why applause falls into one beat</title>
 <!-- gal-ie6v7 개념 넘김 2번 · 근거 = game/data/game/tft/trunk_박수동기화.md · 모형 = clap.mjs · 펜 = rough.js(sock/vendor · MIT) · 그래프 틀 = sock/walk.html 그래프() · 글 최소 = ui-gen 05 1 -->
+<!-- 롱폼 쿼리(gal-p1ln2): ?rec=1 객석 1600×526 · 그래프 1600×400 다시 그림(늘림 아님 · 글 28px 넘게 · 조작 칸 숨김) · ?step=0..4 빈 객석 → 점 200 → 깜빡임 → r 선 → 박 수 선 · ?mode=1only 틀린 판(박 두 배 길 막음 · 만든길 칸 1a) · 숫자 = window.__rec. 클립 = rec.json. -->
 <style>
 body{font:14px sans-serif;margin:12px;max-width:780px;color:#222}
 canvas{border:1px solid #999;display:block;max-width:100%;height:auto}
@@ -11,6 +12,7 @@ input[type=range]{width:160px}
 small{color:#555}
 button{font:inherit;padding:4px 10px}
 #num{min-height:3em}
+body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0;max-width:none}
 </style></head><body>
 <h2>Why applause falls into one beat</h2>
 <div class="줄"><button id="loud">Louder!</button> <button id="again">Start over</button>
@@ -25,15 +27,19 @@ import rough from '../sock/vendor/rough.esm.js';
 import { 만들기, 걸음, 맞춤 } from './clap.mjs';
 const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), gv = $('gr'), h = gv.getContext('2d');
 const 열 = 20, 줄 = 10, dt = 0.005, 창 = 30;
+const q = new URLSearchParams(location.search), REC = q.get('rec') === '1', 한모드 = q.get('mode') === '1only';
+const 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 빈 객석 · 1 점 · 2 깜빡 · 3 r 선 · 4 박 수 선
+const S = REC ? 1600 / 760 : 1, 글 = REC ? 14 : 12, 작은글 = REC ? 14 : 11; // 녹화: 14 × 2.1 ≈ 29px
+if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = Math.round(250 * S); gv.width = 1600; gv.height = Math.round(190 * S); }
 let s, 기록, 누름 = false, 앞박 = 0, 다음 = 0, 소리 = null;
 const 자리 = [...Array(열 * 줄)].map((_, i) => { const c = i % 열, r = Math.floor(i / 열); return [72 + c * 31 + (r % 2) * 8, 52 + r * 18.5]; });
 const 바닥 = document.createElement('canvas'); 바닥.width = cv.width; 바닥.height = cv.height;
 { const rc = rough.canvas(바닥), b = 바닥.getContext('2d');
-  b.fillStyle = '#f7f3ea'; b.fillRect(0, 0, 바닥.width, 바닥.height);
+  b.fillStyle = '#f7f3ea'; b.fillRect(0, 0, 바닥.width, 바닥.height); b.scale(S, S);
   rc.rectangle(230, 8, 300, 22, { stroke: '#000', strokeWidth: 1.17, roughness: 0.7, seed: 1 });
-  b.fillStyle = '#000'; b.font = '12px sans-serif'; b.fillText('stage', 365, 23);
+  b.fillStyle = '#000'; b.font = `${글}px sans-serif`; b.fillText('stage', REC ? 358 : 365, 23);
   for (let r = 0; r < 줄; r++) rc.line(55, 62 + r * 18.5, 705, 62 + r * 18.5, { stroke: '#b9ad95', strokeWidth: 1.17, roughness: 0.8, seed: 10 + r }); }
-function 시작() { s = 만들기({ N: 열 * 줄, 고집: +$('k').value, 씨: 1 }); 기록 = []; 앞박 = 0; 다음 = 0.25; }
+function 시작() { s = 만들기({ N: 열 * 줄, 고집: +$('k').value, 씨: 1, 한모드 }); 기록 = []; 앞박 = 0; 다음 = 0.25; }
 function 적기() {
   const 세기 = (s.박수수 - 앞박) / 0.25 / s.사람.length, 앞 = 기록.slice(-3).map((x) => x.세기);
   기록.push({ t: s.t, r: 맞춤(s).r, 세기, 세기1: (세기 + 앞.reduce((a, b) => a + b, 0)) / (앞.length + 1), 모드: s.모드 });
@@ -48,28 +54,30 @@ function 짝소리(n) {
   const 원 = 소리.createBufferSource(); 원.buffer = 버; 원.connect(소리.destination); 원.start();
 }
 function 판() {
-  g.drawImage(바닥, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(바닥, 0, 0); g.setTransform(S, 0, 0, S, 0, 0);
+  if (단 < 1) return;
   s.사람.forEach((p, i) => {
-    const [x, y] = 자리[i], 방금 = p.짝 >= 0 && s.t - p.짝 < 0.06;
+    const [x, y] = 자리[i], 방금 = 단 >= 2 && p.짝 >= 0 && s.t - p.짝 < 0.06;
     g.beginPath(); g.arc(x, y, 방금 ? 6 : 3.2, 0, 7);
     g.fillStyle = 방금 ? (p.고집 ? '#d0453a' : '#e8a400') : (p.고집 ? '#7a2b25' : '#444'); g.fill();
   });
 }
 function 그래프() {
-  h.clearRect(0, 0, gv.width, gv.height); h.font = '11px sans-serif';
+  h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, gv.width, gv.height); h.setTransform(S, 0, 0, S, 0, 0); h.font = `${작은글}px sans-serif`;
+  if (단 < 3) return;
   const 끝 = Math.max(창, s.t), X = (t) => 40 + ((t - (끝 - 창)) / 창) * 700, 보임 = 기록.filter((x) => x.t > 끝 - 창);
   h.fillStyle = 'rgba(232,164,0,0.15)';
   for (const x of 보임) if (x.모드 === 2) h.fillRect(X(x.t - 0.25), 12, (700 / 창) * 0.25 + 0.5, 166);
   h.fillStyle = h.strokeStyle = '#000';
-  for (const [위, 아래, 이름, 최대, 키] of [[12, 85, 'together (r)', 1, 'r'], [105, 178, 'claps per person per second', 5, '세기1']]) {
+  for (const [위, 아래, 이름, 최대, 키] of [[12, 85, 'together (r)', 1, 'r'], [105, 178, 'claps per person per second', 5, '세기1']].slice(0, 단 - 2)) {
     const Y = (v) => 아래 - (v / 최대) * (아래 - 위);
     h.lineWidth = 0.6; h.beginPath(); h.moveTo(40, 아래); h.lineTo(740, 아래); h.stroke();
-    h.fillText(이름, 46, 위 + 10); h.fillText(String(최대 === 1 ? 1 : 4), 28, Y(최대 === 1 ? 1 : 4) + 4); h.fillText('0', 28, 아래 + 4);
-    h.lineWidth = 1.5; h.beginPath();
+    if (REC) { h.fillStyle = 'rgba(255,255,255,0.85)'; h.fillRect(44, 위 - 1, h.measureText(이름).width + 4, 18); h.fillStyle = '#000'; } h.fillText(이름, 46, 위 + (REC ? 13 : 10)); h.fillText(String(최대 === 1 ? 1 : 4), 28, Y(최대 === 1 ? 1 : 4) + 4); h.fillText('0', 28, 아래 + 4);
+    h.lineWidth = 키 === 'r' && REC ? 2.5 : 1.5; h.beginPath();
     보임.forEach((x, i) => (i ? h.lineTo : h.moveTo).call(h, X(x.t), Y(x[키])));
     h.stroke();
   }
-  h.fillText('shaded = slow and together', 600, 24);
+  h.fillText('shaded = slow and together', REC ? 560 : 600, 24);
 }
 function 숫자() {
   const { r } = 맞춤(s);
@@ -77,7 +85,9 @@ function 숫자() {
   const 앞 = 평(1), 뒤 = 평(2);
   $('num').textContent = (s.모드 === 1 ? 'Roar, ~4 claps/s. ' : 'Slow and together, ~2 claps/s. ') + `r = ${r.toFixed(2)}.` +
     (뒤 ? ` Gap between claps: ${앞.toFixed(2)} s → ${뒤.toFixed(2)} s (×${(뒤 / 앞).toFixed(1)}; measured ×2).` : '') +
-    (+$('k').value ? ` Stubborn ${$('k').value} of ${s.사람.length}.` : '');
+    (+$('k').value ? ` Stubborn ${$('k').value} of ${s.사람.length}.` : '') + (한모드 ? ' (Wrong version: nobody slows down.)' : '');
+  const 끝 = 기록.at(-1);
+  window.__rec = { step: 단, t: +s.t.toFixed(2), nums: { r: +r.toFixed(2), clapsPerSec: 끝 ? +끝.세기1.toFixed(2) : 0, mode: s.모드, gap1: +(앞 || 0).toFixed(3), gap2: +(뒤 || 0).toFixed(3), stubborn: +$('k').value, oneModeOnly: 한모드 } };
 }
 let 마지막 = performance.now();
 function 돌기(지금) {
@@ -87,7 +97,6 @@ function 돌기(지금) {
   requestAnimationFrame(돌기);
 }
 // 화면 찍기용: ?t=초 면 그 초까지 미리 돌림 · &loud=초,초 면 그때 «더 크게!» · &k=고집쟁이 수
-const q = new URLSearchParams(location.search);
 $('k').value = q.get('k') ?? 0; $('kv').textContent = $('k').value;
 시작();
 if (q.get('t')) {
