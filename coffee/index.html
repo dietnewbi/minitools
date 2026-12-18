@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a coffee cup leaves a ring</title>
+<!-- gal-cu4w5 개념 넘김 3번 · 사용자 12-18 «커피를 먹고 나서 컵을 들었는데 … 테이블에 커피 자국이 남았다 … 물이 번진 흔적을 남기는 그 시뮬레이션». 근거 = game/data/game/tft/trunk_커피자국.md · 모형 = ring.mjs · 펜 = rough.js(sock/vendor · MIT). -->
+<style>
+body{font:14px sans-serif;margin:12px;max-width:820px;color:#222}
+canvas{border:1px solid #999;display:block;max-width:100%}
+.줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input[type=range]{width:180px}
+small{color:#555}
+button{font:inherit;padding:4px 10px}
+</style></head><body>
+<h2>Why a coffee cup leaves a ring</h2>
+<p>You lift the cup and a dark circle stays on the table: clear in the middle, brown at the edge. <b id="t"></b></p>
+<div class="줄"><label>Step <input id="s" type="range" min="1" max="4" value="1"></label>
+<button id="go">Play drying</button> <button id="again">Put the cup down again</button> <button id="reset">Clean table</button></div>
+<canvas id="c" width="560" height="380" aria-label="Top view of a table with a coffee cup ring"></canvas>
+<div class="줄"><label>Table <select id="b"><option value="glass">Glass</option><option value="finished">Finished wood</option><option value="raw">Raw wood</option></select></label>
+<label>Humidity <input id="h" type="range" min="30" max="90" step="5" value="60"> <b id="hv"></b> %</label></div>
+<div class="줄"><label><input id="m" type="checkbox"> Edge slips (stick-slip)</label>
+<label><input id="e" type="checkbox"> Long grains instead of round</label></div>
+<p id="num" role="status" aria-live="polite"></p>
+<h3>How it works</h3>
+<ol>
+<li><b>Water from nowhere.</b> A cold cup cools the air next to it below the dew point, so drops form on the outside, roll down and collect around the cup's foot. More humid air, more water.</li>
+<li><b>Same size as the cup.</b> Usually only the rim of the foot touches the table. The narrow gap pulls the water around it, so the ring is as wide as the foot.</li>
+<li><b>Dark edge, clear middle.</b> The edge of the puddle gets stuck on tiny bumps. Water evaporates fastest at the edge (rate ∝ (R − r)<sup>−λ</sup>, λ ≈ 0.5 for a flat puddle), so water from the middle flows out to replace it and carries the coffee grains along. In the 1997 Nature experiment about 90 % of the grains ended up at the edge.</li>
+<li><b>Several rings.</b> As it dries the edge can suddenly slip inward and get stuck again. Each stop leaves one more line.</li>
+</ol>
+<ul>
+<li>Long, stretched grains clump together on the water surface and can't reach the edge, so the stain dries evenly (Yunker 2011).</li>
+<li>Finished wood: trapped moisture in the varnish scatters light and shows as a white haze. Raw wood: water runs further along the grain, so the ring stretches into an oval.</li>
+<li><small>Our guesses, not measured: how humidity sets the puddle angle, when and how far the edge slips, how sticky long grains are, the 1.4 oval ratio on raw wood.</small></li>
+</ul>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 마르기, 테두리몫, 바닥, 첫각, λ } from './ring.mjs';
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), rc = rough.canvas(cv);
+const 이름 = ['', 'Drops form on the cold cup', 'Lift the cup', 'The puddle dries', 'The ring'];
+const R = 80, 가운데 = [230, 190];
+let 컵들 = [[0, 0]], 까지 = 1, 돎 = null;
+const 설정 = () => ({ 습도: +$('h').value, 미끄럼: $('m').checked, 길쭉: $('e').checked, 바닥키: $('b').value, n: 2500 });
+function 탁자(키) {
+  const 색 = { glass: '#e6eef2', finished: '#8a5a33', raw: '#d9b98c' }[키];
+  g.fillStyle = 색; g.fillRect(0, 0, cv.width, cv.height);
+  if (키 !== 'glass') for (let y = 12; y < cv.height; y += 22) rc.line(0, y, cv.width, y + 6 * Math.sin(y), { stroke: 키 === 'raw' ? '#b8925f' : '#6d4425', roughness: 2.2, bowing: 3, seed: y });
+}
+function 컵(x, y) {
+  rc.circle(x, y, R * 2 + 18, { stroke: '#222', strokeWidth: 2, fill: 'rgba(255,255,255,0.85)', fillStyle: 'solid', roughness: 1.1, seed: 3 });
+  rc.circle(x, y, R * 2, { stroke: '#555', roughness: 1, seed: 4 });
+  for (let i = 0; i < 14; i++) { const a = i * 2.1, d = R + 9; rc.circle(x + d * Math.cos(a), y + d * Math.sin(a), 6, { stroke: '#4a90b8', fill: '#bfe3f5', fillStyle: 'solid', roughness: 0.6, seed: 10 + i }); }
+}
+function 웅덩이(x, y, 키, 남음) {
+  const 타 = 바닥[키].타원비;
+  g.save(); g.translate(x, y); g.scale(Math.sqrt(타), 1 / Math.sqrt(타));
+  g.beginPath(); g.arc(0, 0, R, 0, 7); g.fillStyle = `rgba(150,95,45,${0.35 * 남음})`; g.fill(); g.restore();
+}
+function 자국(x, y, 결과, 키) {
+  const 판 = 바닥[키];
+  if (판.하얀고리) { g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, R * 1.02, 0, 7); g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 7; g.stroke(); g.restore(); }
+  g.fillStyle = 판.스밈 ? 'rgba(80,40,15,0.30)' : 'rgba(90,50,20,0.32)';
+  for (const p of 결과.자리) g.fillRect(x + p.x * R - 0.8, y + p.y * R - 0.8, 1.6, 1.6);
+  if (판.스밈) { g.strokeStyle = 'rgba(80,40,15,0.18)'; for (let i = 0; i < 18; i++) { const a = i * 0.35 - 3.1, px = x + Math.cos(a) * R * Math.sqrt(판.타원비), py = y + Math.sin(a) * R / Math.sqrt(판.타원비); g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.sign(Math.cos(a)) * 14, py); g.stroke(); } }
+}
+function 그림() {
+  const 단 = +$('s').value, o = 설정();
+  $('t').textContent = `${단}. ${이름[단]}`; $('hv').textContent = o.습도;
+  탁자(o.바닥키);
+  컵들.forEach(([dx, dy], i) => {
+    const x = 가운데[0] + dx, y = 가운데[1] + dy, 마지막 = i === 컵들.length - 1;
+    if (마지막 && 단 === 1) { 컵(x, y); return; }
+    if (마지막 && 단 === 2) { 웅덩이(x, y, o.바닥키, 1); return; }
+    const 몫 = 마지막 && 단 === 3 ? 까지 : 1;
+    const 결과 = 마르기({ ...o, 까지: 몫, 씨: 7 + i });
+    if (몫 < 1) 웅덩이(x, y, o.바닥키, 1 - 몫);
+    자국(x, y, 결과, o.바닥키);
+  });
+  const 끝 = 마르기({ ...o, 씨: 7 + 컵들.length - 1 }), θ = 첫각(o.습도);
+  $('num').textContent = 단 >= 3
+    ? `Edge share: ${(테두리몫(끝) * 100).toFixed(0)} % of the grains sit in the outer 10 % band (an even stain would be 19 %). Rings: ${끝.고리.length}. Puddle angle ${(θ * 180 / Math.PI).toFixed(0)}°, λ = ${λ(θ).toFixed(2)}.` + (끝.타원비 > 1 ? ` Oval ratio ${끝.타원비} (guess).` : '')
+    : 단 === 1 ? 'Wet air meets a cold cup. Drops slide down to the foot.' : 'A thin puddle the size of the foot is left behind.';
+}
+function 재생() {
+  if (돎) return; $('s').value = 3; 까지 = 0;
+  돎 = setInterval(() => { 까지 = Math.min(1, 까지 + 0.04); 그림(); if (까지 >= 1) { clearInterval(돎); 돎 = null; $('s').value = 4; 그림(); } }, 60);
+}
+$('go').onclick = 재생;
+$('again').onclick = () => { if (컵들.length < 3) 컵들.push([컵들.length * 70, 컵들.length * 25]); 까지 = 1; $('s').value = 1; 그림(); };
+$('reset').onclick = () => { 컵들 = [[0, 0]]; 까지 = 1; $('s').value = 1; 그림(); };
+for (const id of ['s', 'h', 'm', 'e', 'b']) $(id).oninput = () => { 까지 = 1; 그림(); };
+그림();
+</script>
+</body></html>

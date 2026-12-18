@@ -40,14 +40,14 @@ export function 속도표(R, θ, 칸 = 200) {
 }
 
 // 한 번 마르기 — 알갱이 n 개 · 반환: 쌓인 자리 [{x,y}] · 고리 반지름들
-export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길쭉 = false, 바닥키 = 'glass', 씨 = 7, 걸음 = 400 } = {}) {
+export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길쭉 = false, 바닥키 = 'glass', 씨 = 7, 걸음 = 400, 까지 = 1 } = {}) {
   const 판 = 바닥[바닥키], 난 = 씨앗(씨);
   const 점 = [];
   for (let i = 0; i < n; i++) { const r = R * Math.sqrt(난()), a = 2 * Math.PI * 난(); 점.push({ r, a, 섬: false }); }
   let θ0 = 첫각(습도), Rn = R, 고리 = [R];
   let 표 = 속도표(Rn, θ0);
   const 쌓임 = [];
-  for (let k = 0; k < 걸음; k++) {
+  for (let k = 0; k < 걸음 * 까지; k++) {
     const 남음 = 1 - k / 걸음, θ = θ0 * 남음; // 끝 고정이면 부피 ∝ 각 → 시간에 따라 곧게 줄어듦
     // 붙었다 미끄러짐: 각이 문턱(첫각 몫) 밑이면 끝이 안으로 툭 — 폭 15 % [G]
     if (미끄럼 && θ < θ0 * 판.문턱 * (고리.length) ** -0.2 && 고리.length < 4 && 남음 > 0.08) {
@@ -63,7 +63,7 @@ export function 마르기({ R = 1, 습도 = 60, n = 3000, 미끄럼 = false, 길
       if (p.r >= Rn * 0.995) { p.r = Rn * (0.985 + 0.012 * 난()); p.섬 = true; 쌓임.push(p); }
     }
   }
-  for (const p of 점) if (!p.섬) { p.섬 = true; 쌓임.push(p); } // 다 마름 — 남은 건 그 자리
+  for (const p of 점) if (!p.섬) { p.섬 = true; 쌓임.push(p); } // 다 마름(또는 까지에서 멈춤) — 남은 건 그 자리
   const 타 = 판.타원비;
   return { 자리: 쌓임.map((p) => ({ x: p.r * Math.cos(p.a) * Math.sqrt(타), y: p.r * Math.sin(p.a) / Math.sqrt(타), r: p.r })), 고리, R, 타원비: 타 };
 }
