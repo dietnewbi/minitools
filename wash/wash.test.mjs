@@ -21,3 +21,19 @@ assert.equal(한번(옷['면 티'], 기본).탄성잃음, 0);
 assert(빨래(옷['면 티'], { ...기본, 건조: '건조기 고온' }, 10).길이 < 빨래(옷['면 티'], 기본, 10).길이, '건조기 뒤섞임에 더 줄어듦');
 assert(Math.abs(빨래(옷['면 티'], 기본, 1).피지남음 - 0.62) < 0.01, '피지 62 % 남음');
 console.log('OK', Object.fromEntries(Object.entries(옷).map(([k, o]) => [k, 빨래(o, 기본, 50)])));
+
+// 세탁 헤짐 합치기 — 버팀은 양말 wear.mjs 와 한 곳 · 세게 빨수록 양말 구멍이 빨라짐(발가락처럼 신발 쓸림이 큰 곳은 거의 안 바뀜)
+import { 섬유, 양말기본, 양말세탁배 } from './wash.mjs';
+import { 섬유버팀 } from '../sock/wear.mjs';
+import { 수명, 현실배율 } from '../sock/life.mjs';
+for (const k of Object.keys(섬유버팀)) assert(섬유[k].버팀 === 섬유버팀[k], `${k} 버팀 한 곳`);
+const 셈 = { 온도: 60, 코스: '강력', rpm: 950, 건조: '건조기 고온' }, 약 = { 온도: 15, 코스: '울', rpm: 400, 건조: '자연' };
+assert(Math.abs(양말세탁배() - 1) < 1e-12 && 양말세탁배(셈) > 1 && 양말세탁배(약) < 1, '세탁 배: 기본 1 · 세게 > 1 · 약하게 < 1');
+{ const 배 = 현실배율('보통'), 기 = 수명('보통', 10, 1, 배), 세 = 수명('보통', 10, 1, 배, undefined, undefined, 셈);
+  for (const k of Object.keys(기)) assert(세[k].날 <= 기[k].날, `${k} 세게 빨면 구멍 같거나 빨라짐`);
+  assert(기.발가락.날 - 세.발가락.날 <= 3 && 기.발.날 - 세.발.날 >= 20, `신발 쓸림 큰 발가락은 거의 그대로(${기.발가락.날}→${세.발가락.날}) · 오래 가는 발은 세탁 몫이 보임(${기.발.날}→${세.발.날})`);
+  console.log('OK 세탁 헤짐 합침', JSON.stringify(Object.fromEntries(Object.keys(기).map((k) => [k, [기[k].날, 세[k].날]])))); }
+// 같은 양말 세탁 닳음 한 곳 — 세탁 표(빨래) 와 양말 수명(세탁뒤 세기) 이 같은 값
+import { 세탁닳음기준 } from './wash.mjs';
+import { 세탁뒤 } from '../sock/life.mjs';
+{ const n = 50, 표 = 빨래(옷.양말, 양말기본, n).닳음, 수 = 1 - 세탁뒤(n).세기; assert(Math.abs(표 - 수) < 1e-9 && Math.abs(표 - 세탁닳음기준 * n) < 1e-9, `양말 50번: 세탁 표 ${표} = 양말 수명 ${수}`); }
