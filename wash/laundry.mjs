@@ -3,7 +3,7 @@
 // 근거 = trunk_wash.md §12(TFT 4차): 1회 빨래 ≈ 3.4 kg [C 유럽 · 일본 3.3 · NZ 3.39] · 마른 무게 티 125–250 g · 청바지 0.5–0.6 kg · 양말 한 켤레 27–65 g [C-weak].
 // 구성 비율(상의 : 하의 : 양말)은 공개 조사 없음 [G] → «하루 한 벌» 을 무게가 찰 때까지 쌓는 틀 [I · §12].
 // 2D 옆 단면이라 통 속 전부가 아니라 한 단면에 걸린 몫만 그림(단면몫) — 그림용. 1번: gh 검색 0건 → cloth.mjs(holocloth MIT 꼴) 위에 지음.
-import { 천, 걸음, 장면, 통, 옮기기 } from './cloth.mjs';
+import { 천, 걸음, 장면, 통, 옮기기, 날개 } from './cloth.mjs';
 
 /** 같은 씨앗 → 같은 짐(mulberry32). */
 export function 난수(씨) { let a = 씨 >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -67,7 +67,7 @@ export function 모두밀기(천들, r = 0.03) {
           const k2 = l[m], j = l[m + 1]; if (k2 <= k) continue; const d = 천들[k2];
           const ex = d.p[2 * j] - c.p[2 * i], ey = d.p[2 * j + 1] - c.p[2 * i + 1], d2 = ex * ex + ey * ey;
           if (d2 >= r2 || d2 < 1e-12) continue;
-          const s = Math.sqrt(d2), q = (r - s) / s / 2; 닿음++;
+          const s = Math.sqrt(d2), q = (r - s) / s / 2; 닿음++; c.닿음 = (c.닿음 || 0) + 1; d.닿음 = (d.닿음 || 0) + 1; // 천마다 닿음 셈(양말자리)
           c.p[2 * i] -= ex * q; c.p[2 * i + 1] -= ey * q; d.p[2 * j] += ex * q; d.p[2 * j + 1] += ey * q;
         }
       }
@@ -127,4 +127,23 @@ export function 틈끼임(씨 = 1, 세탁걸음 = 300, 탈수걸음수 = 600) {
   for (let s = 0; s < 탈수걸음수; s++) 탈수걸음(천들, s / 탈수걸음수);
   const o = {}; for (const c of 천들) { o[c.종류] ||= { 수: 0, 끼임: 0 }; o[c.종류].수++; if (c.끼임) o[c.종류].끼임++; }
   return o;
+}
+
+/** 양말 자리 — 세계 합침(사용자 12-21 «세탁이 2번째로해서 디벨롭하고 양말이랑 세계합칠거임 옵시디언 개념잇듯이» · TFT trunk_wash §12.6 끝 줄
+ *  «양말 천의 위치(아래 · 큰 옷 속 · 틈)가 그 마찰 시간을 정한다 → sock wear 에 세탁 몫으로»).
+ *  한 짐을 돌리며 양말 짝마다 마찰 시간 = (다른 천과 닿음 + 돌 때 날개 위 점) ÷ (점 수 × 걸음) [I — 기계 작용 ∝ 문지름 · §11.5].
+ *  자리배 = 그 짝 마찰 ÷ 같은 짐 양말 평균 → 평균 1(양말 수명 현실배율 맞춤을 안 건드림) · 짝끼리 차이만 보임. 날개 띠 0.03 은 그림용 [G]. **순수**(같은 씨 → 같은 결과). */
+export function 양말자리(씨 = 1, 걸음수 = 600, 데움 = 120) {
+  const 전체 = 짐(씨), 천들 = 넣기(단면(전체.목록, 0.35, 씨 + 6), 씨 + 2), 날 = new Map();
+  for (let s = 0; s < 걸음수; s++) {
+    if (s === 데움) 천들.forEach((c) => (c.닿음 = 0));
+    돌림(천들, s / 60);
+    if (s >= 데움 && 날개(s / 60)) for (const c of 천들) { let k = 0; for (let i = 0; i < c.n; i++) if (c.p[2 * i + 1] > 통[3] - 0.03) k++; 날.set(c, (날.get(c) || 0) + k); }
+  }
+  const 걸 = 걸음수 - 데움, 양말 = 천들.filter((c) => c.종류 === '양말').map((c, i) => {
+    let sy = 0; for (let j = 0; j < c.n; j++) sy += c.p[2 * j + 1];
+    return { 짝: i + 1, 마찰: (c.닿음 + (날.get(c) || 0)) / (c.n * 걸), 깊이: +((sy / c.n - 통[1]) / (통[3] - 통[1])).toFixed(2) };
+  });
+  const 평균 = 양말.reduce((a, x) => a + x.마찰, 0) / 양말.length;
+  return { 천들, 양말: 양말.map((x) => ({ ...x, 마찰: +x.마찰.toFixed(3), 자리배: +(x.마찰 / 평균).toFixed(2) })) };
 }
