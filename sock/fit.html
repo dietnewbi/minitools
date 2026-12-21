@@ -21,20 +21,24 @@ const ZN = { 고무단: 'Cuff', 다리: 'Leg', 뒤꿈치: 'Heel', 발: 'Foot', �
 const 뜻 = (r) => (r < 1.05 ? 'Nearly unchanged' : r < 1.25 ? 'Slightly stretched' : r < 1.4 ? 'Very stretched' : 'Tightest');
 $('t').insertAdjacentHTML('beforeend', Object.entries(구역늘어남()).map(([k, r]) => `<tr><td>${zn(k)}</td><td>${Math.round((r - 1) * 100)}%</td><td>${뜻(r)}</td></tr>`).join(''));
 
-const cv = $('c'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
-let yaw = -0.9, pitch = 0.35, drag = null;
+const cv = $('c'), g = cv.getContext('2d');
+// 녹화 모드(?rec=1 · 쇼츠 찍기): 캔버스 1080×856 · 선 굵게 · window.setCam({yaw,pitch,zoom,c,mark}) 로 카메라 · 짚기(사용자 12-21 «잡고 돌려보면서 … 확대 축소 … 정확히 포인트»)
+const REC = new URLSearchParams(location.search).has('rec');
+if (REC) { cv.width = 1080; cv.height = +(new URLSearchParams(location.search).get('h') || 856); cv.style.cssText = 'width:1080px;max-width:none;aspect-ratio:auto;border:0'; document.body.style.cssText = 'margin:0;max-width:none'; }
+const W = cv.width, H = cv.height, LW = REC ? 1.8 : 1;
+let yaw = -0.9, pitch = 0.35, drag = null, zoom = 1, 가운데 = [0, 12, 9], mark = [];
+window.setCam = (o) => { ({ yaw = yaw, pitch = pitch, zoom = zoom } = o); if (o.c) 가운데 = o.c; if (o.mark) mark = o.mark; draw(); };
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * 0.01; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * 0.01)); draw(); });
 cv.addEventListener('pointerup', () => { drag = null; });
 for (const id of ['shoe', 'foot', 'sock']) $(id).onchange = draw;
 
-const 가운데 = [0, 12, 9];
 function 화면([x, y, z]) {
   x -= 가운데[0]; y -= 가운데[1]; z -= 가운데[2];
   const cy = Math.cos(yaw), sy = Math.sin(yaw), x1 = x * cy - y * sy, y1 = x * sy + y * cy;
   const cp = Math.cos(pitch), sp = Math.sin(pitch), y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
   const f = 900 / (60 + y2), s = Math.min(W, H) / 640;
-  return [W / 2 + x1 * f * s * 0.9, H / 2 - z2 * f * s * 0.9];
+  return [W / 2 + x1 * f * s * 0.9 * zoom, H / 2 - z2 * f * s * 0.9 * zoom];
 }
 function 선(pts, 닫기) { g.beginPath(); pts.forEach((p, i) => { const [a, b] = 화면(p); i ? g.lineTo(a, b) : g.moveTo(a, b); }); if (닫기) g.closePath(); g.stroke(); }
 
@@ -45,22 +49,34 @@ function draw() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   const n = 단면.length;
   if ($('foot').checked) {
-    g.strokeStyle = '#bbb'; g.lineWidth = 0.7; g.setLineDash([]);
+    g.strokeStyle = '#bbb'; g.lineWidth = 0.7 * LW; g.setLineDash([]);
     const rs = 단면.map((_, i) => 고리(i, 24, 1)); rs.forEach((r) => 선(r, true));
     for (let j = 0; j < 24; j += 3) 선(rs.map((r) => r[j]));
   }
   if ($('sock').checked) {
     for (let i = 0; i < n; i++) {
       const r = 늘어남(단면[i]), t = Math.max(0, Math.min(1, (r - 0.95) / 0.55)), v = Math.round(200 - t * 200);
-      g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + t * 2.5; g.setLineDash([]);
+      g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = (1 + t * 2.5) * LW; g.setLineDash([]);
       선(고리(i, 32, 1.04), true);
     }
   }
   if ($('shoe').checked) {
-    g.strokeStyle = '#000'; g.lineWidth = 1; g.setLineDash([5, 5]);
+    g.strokeStyle = '#000'; g.lineWidth = LW; g.setLineDash([5 * LW, 5 * LW]);
     선(바닥, true); 선(입구, true);
     for (const j of [0, 10, 20, 30]) 선([바닥[j], 입구[Math.round((j / 40) * 24) % 24]]);
     g.setLineDash([]);
+  }
+  // 짚기: at(cm) 둘레에 구멍(속 채움 hole 0~1) · 원 · 화살표 · 라벨 — 카메라를 따라 같이 돎
+  for (const m of mark) {
+    const [a, b] = 화면(m.at), col = m.color || '#E05A4A', r = (m.r || 40) * (m.p ?? 1);
+    if (m.hole) { g.fillStyle = '#222'; g.beginPath(); g.ellipse(a, b, r * 0.55 * m.hole, r * 0.4 * m.hole, 0, 0, 7); g.fill(); }
+    if (r > 1) { g.strokeStyle = col; g.lineWidth = 7; g.beginPath(); g.arc(a, b, r, 0, 7); g.stroke(); }
+    if (m.label && (m.p ?? 1) >= 1) {
+      const [lx, ly] = [a + (m.dx ?? -260), b + (m.dy ?? -170)];
+      g.beginPath(); g.moveTo(lx + 20, ly + 14); g.lineTo(a - r * 0.7 * Math.sign(-(m.dx ?? -260)), b - r * 0.7); g.stroke();
+      g.font = 'bold 52px Arial'; g.fillStyle = col; const tw = g.measureText(m.label).width, tx = (m.dx ?? -260) < 0 ? lx + 20 - tw : lx + 20;
+      g.fillText(m.label, Math.max(16, Math.min(W - 16 - tw, tx)), Math.max(60, ly));
+    }
   }
 }
 draw();
