@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>One sock, one wash: a pencil sketch</title>
+<!-- 양말 세탁 2D 스케치(gal-ckwa0) — 흰 종이 · 검은 선 · 칠 없음. 펜 = gift/draw.mjs · 자리와 숫자 = sketch.mjs(laundry.mjs 양말자리 그대로).
+     ?scene=1~5 · ?seed=n · ?rec=1 이면 장면이 저절로 넘어감(아니면 넘기기는 손으로만, 장면 안 움직임은 한 번 돌고 멈춤). -->
+<style>
+body{margin:0;background:#fff;color:#000;font-family:sans-serif}
+main{box-sizing:border-box;max-width:900px;height:100vh;height:100dvh;min-height:560px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:600;min-height:2.6em}
+#num{margin:0;font-size:14px;line-height:1.35;min-height:5em}#num b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+#box{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+nav{display:flex;gap:8px;align-items:center}button{font:600 15px sans-serif;min-height:44px;padding:0 14px;background:#fff;color:#000;border:1.5px solid #000;border-radius:3px 9px 4px 8px;cursor:pointer}
+button:disabled{border-color:#aaa;color:#767676;cursor:default}button:focus-visible{outline:3px solid #000;outline-offset:2px}#at{min-width:3em;text-align:center;font-size:14px}#new{margin-left:auto}
+@media(min-width:700px){h1{font-size:25px;min-height:1.3em}#num{min-height:4em}#num b{font-size:30px}}
+</style>
+</head><body><main>
+<h1 id="line" aria-live="polite"></h1>
+<p id="num"><b id="n"></b><span id="unit"></span></p>
+<div id="box"><canvas id="c" role="img"></canvas></div>
+<nav><button id="prev">Back</button><span id="at"></span><button id="next">Next</button><button id="new">New load</button></nav>
+</main>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 붓 } from '../gift/draw.mjs';
+import { 통, 날개 } from './cloth.mjs';
+import { 받아적기, 입히기, 숫자, 약한짝, 걸음수, 데움 } from './sketch.mjs';
+
+const LINES = [
+  'One sock goes in with the rest of the wash.',
+  'The pulsator turns, stops, and turns back. The clothes go along.',
+  'Each time the sock touches cloth or the pulsator, it gets rubbed.',
+  'Same wash, different rub. What counts is touching, not depth.',
+  'The shoe makes the toe hole. The wash shows up later, at the leg.',
+];
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), rec = q.get('rec') === '1';
+const el = $('c'), c = el.getContext('2d'), D = 붓(c, rough.canvas(el)), 가만 = matchMedia('(prefers-reduced-motion: reduce)').matches && !rec;
+let 씨 = Math.max(1, Math.floor(+q.get('seed')) || 1), 장면 = Math.min(4, Math.max(0, (Math.floor(+q.get('scene')) || 1) - 1));
+let o, W, H, K, S, OX, OY, 벌 = 0, 시작 = 0, 돌고 = 0;
+const 끝초 = [3.4, 걸음수 / 60, 10.25, 2.4, 4]; // 장면마다 움직이는 초
+const 매끈 = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const 씨앗 = (n) => { D.씨 = 1 + n * 977 + 벌 * 7001; }; // 같은 물건 = 같은 떨림, 벌(0~2)이 바뀔 때만 다시 그은 듯
+const 글 = (s, x, y, 맞춤 = 'center', 크 = 13) => { c.font = `600 ${크}px sans-serif`; c.textAlign = 맞춤; const w = c.measureText(s).width, a = 맞춤 === 'center' ? w / 2 : 0;
+  x = Math.max(2 + a, Math.min(W - 2 - w + a, x)); c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(s, x, y); c.fillStyle = '#000'; c.fillText(s, x, y); };
+
+function 크기() {
+  const r = $('box').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height;
+  el.width = Math.round(W * d); el.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
+  K = Math.min(1.5, Math.max(1, H / 380)); S = Math.min((H - 12) / 2.62, (W - 24) / 1.76); OX = W / 2 - (통[0] + 통[2]) / 2 * S; OY = (H - 2.62 * S) / 2 + 0.7 * S - 통[1] * S; // 세로 = 조작판 0.7 + 통 1.6 + 바닥 0.32
+}
+const 통자리 = (x, y) => [OX + x * S, OY + y * S];
+
+// ── 천: 편 윤곽(u, v)을 계산이 준 자리에 입혀 연필로. 우리 양말만 굵게
+const 편꼴 = [[8, -34], [8, -20], [8, -5], [15, 4], [28, 8], [33, 15], [27, 22], [8, 22], [-5, 19], [-11, 9], [-10, -8], [-10, -34]];
+const 양말uv = (l) => l.map(([x, y]) => [0.437 + x / 60, 0.557 + y / 61]), 뒤집 = (l) => l.map(([u, v]) => [1 - u, v]);
+const 윤곽 = {
+  양말: [양말uv([...편꼴, 편꼴[0]]), 양말uv([[-10, -27], [8, -27]]), 양말uv([[-10, 4], [-3, 7], [-2, 19]]), 양말uv([[24, 8], [21, 14], [24, 21]])],
+  상의: [[[0.38, 0.1], [0.43, 0.17], [0.5, 0.19], [0.57, 0.17], [0.62, 0.1], [0.74, 0.11], [0.95, 0.28], [0.87, 0.42], [0.74, 0.32], [0.73, 0.6], [0.74, 1], [0.5, 1.01], [0.26, 1], [0.27, 0.6], [0.26, 0.32], [0.13, 0.42], [0.05, 0.28], [0.26, 0.11], [0.38, 0.1]], [[0.35, 0.1], [0.42, 0.2], [0.5, 0.225], [0.58, 0.2], [0.65, 0.1]], [[0.27, 0.95], [0.5, 0.96], [0.73, 0.95]]],
+  하의: [[[0.14, 0], [0.5, 0.01], [0.86, 0], [0.88, 0.3], [0.9, 0.65], [0.91, 1], [0.58, 1], [0.55, 0.65], [0.5, 0.36], [0.45, 0.65], [0.42, 1], [0.09, 1], [0.1, 0.65], [0.12, 0.3], [0.14, 0]], [[0.13, 0.07], [0.5, 0.08], [0.87, 0.07]], [[0.5, 0.08], [0.5, 0.36]], [[0.32, 0.08], [0.27, 0.16], [0.13, 0.19]], 뒤집([[0.32, 0.08], [0.27, 0.16], [0.13, 0.19]])],
+};
+function 천그림(k, p, 자, 굵 = 0) {
+  const 꼴 = o.꼴[k], 옮 = 입히기(꼴.uv, p), [겉, ...속] = 윤곽[꼴.종류].map((l) => l.map((a) => { const [x, y] = 옮(a); return 자(Math.min(통[2], Math.max(통[0], x)), Math.min(통[3], y)); })), w = 굵 || (꼴.종류 === '양말' ? 1.3 : 0.9) * K;
+  씨앗(20 + k); D.지움(겉); D.굽(겉, w); 속.forEach((l) => D.굽(l, 굵 ? 굵 * 0.5 : 0.6 * K));
+}
+const 차례 = () => [...o.꼴.keys()].filter((k) => k !== o.주).sort((a, b) => (o.꼴[a].종류 === '양말') - (o.꼴[b].종류 === '양말')).concat(o.주);
+
+function 날개그림(s, 자, 척) { // 옆에서 본 회전판 — 도는 만큼 날개가 옆으로 지나감
+  let 각 = 0; for (let i = 0; i < s; i++) 각 += 날개(i / 60) * 0.07;
+  const p = (x, y) => 자(0.5 + x, 통[3] + y); 씨앗(3);
+  D.지움([p(-0.62, 0.1), p(-0.5, 0.05), p(0, 0.02), p(0.5, 0.05), p(0.62, 0.1)]); D.굽([p(-0.62, 0.1), p(-0.4, 0.04), p(0, 0.015), p(0.4, 0.04), p(0.62, 0.1)], 1.5 * 척);
+  for (let i = 0; i < 6; i++) { const a = 각 + i * Math.PI / 3; if (Math.sin(a) > 0.05) { const x = Math.cos(a) * 0.52; 씨앗(4 + i); D.펜([p(x, 0.095), p(x * 0.9, 0.03)], 1.2 * 척); } }
+  const 쪽 = s > 0 && s < 걸음수 ? 날개(s / 60) : 0; if (쪽) { 씨앗(11); D.굽([p(-0.3 * 쪽, 0.15), p(0, 0.175), p(0.3 * 쪽, 0.15)], 1.3 * 척); D.펜([p(0.24 * 쪽, 0.12), p(0.31 * 쪽, 0.148), p(0.25 * 쪽, 0.185)], 1.3 * 척); }
+}
+function 통그림(s, 물) { // 뚜껑 없는 통 단면 + 물 선 몇 개
+  const [x0, y0] = 통자리(통[0], 통[1]), [x1, y1] = 통자리(통[2], 통[3]), m = 0.03 * S, 위 = y0 - 0.17 * S, 밑 = y1 + 0.21 * S, 겉 = 0.115 * S, 판 = y0 - 0.66 * S, 땅 = y1 + 0.29 * S;
+  씨앗(1); D.펜([[x0 - 겉, 위], [x0 - m, 위], [x0 - m, 밑 - 8], [x0 - m + 8, 밑], [x1 + m - 8, 밑], [x1 + m, 밑 - 8], [x1 + m, 위], [x1 + 겉, 위]], 1.8 * K);
+  D.펜([[x0 - 겉, 위], [x0 - 겉, 땅], [x1 + 겉, 땅], [x1 + 겉, 위]], 1.1 * K); D.펜([[x0 - 0.02 * S, 위], [x0 - 0.02 * S, 판], [x1 + 0.02 * S, 판], [x1 + 0.02 * S, 위]], 1.1 * K); D.펜([[x0 - 0.02 * S, 판 + 0.27 * S], [x1 + 0.02 * S, 판 + 0.27 * S]], 0.7 * K); // 겉통 · 뒤 조작판
+  for (const [a, d] of [[0.82, 0.16], [0.6, 0.1], [0.45, 0.1]]) { const x = x0 + (x1 - x0) * a, y = 판 + 0.135 * S; D.원(x, y, d * S, K); D.펜([[x, y], [x + d * 0.3 * S, y - d * 0.3 * S]], K); } D.펜([[x0 + 0.1 * S, 판 + 0.11 * S], [x0 + 0.42 * S, 판 + 0.11 * S]], 0.7 * K); D.펜([[x0 + 0.1 * S, 판 + 0.17 * S], [x0 + 0.34 * S, 판 + 0.17 * S]], 0.7 * K);
+  if (물) { 씨앗(2); const f = s / 14; D.굽(Array.from({ length: 13 }, (_, i) => [x0 + (x1 - x0) * i / 12, y0 - 0.04 * S + Math.sin(i * 1.7 + f) * 2.2]), 0.9 * K);
+    for (const [a, b, w] of [[0.1, 0.24, 0.1], [0.42, 0.1, 0.12], [0.76, 0.32, 0.1], [0.06, 0.66, 0.09], [0.84, 0.72, 0.09]]) { const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * b; D.굽([[x, y], [x + w * S * 0.35, y - 3], [x + w * S * 0.7, y + 2], [x + w * S, y - 1]], 0.6 * K); } }
+}
+const 이름표 = (s) => { const p = 통자리(...o.길[s]); 글('our sock', p[0], p[1] - 0.2 * S); };
+
+// ── 접힌 데 없이 편 양말(장면 4 · 5). 가운데 (x, y), 크기 s
+function 편양말(x, y, s, n, 굵 = 1.4) { const p = ([a, b]) => [x + a * s, y + b * s], l = (pts, w) => D.펜(pts.map(p), w), g = (pts, w) => D.굽(pts.map(p), w); 씨앗(n); D.지움(편꼴.map(p)); l([[-10, -34], [8, -34]], 굵); g(편꼴, 굵);
+  l([[-10, -28], [8, -28]], 0.7); for (const a of [-7, -3, 1, 5]) l([[a, -33], [a, -29]], 0.6); g([[-10, 4], [-3, 7], [-2, 19]], 0.7); g([[24, 8], [21, 14], [24, 21]], 0.7); return p; }
+const 긁음 = [[-5, -22], [1, -8], [-4, -14], [3, 2], [9, 14], [-5, 0], [16, 12], [2, -23], [4, 10], [-6, 11], [12, 7], [2, -16], [-6, -7], [17, 18], [3, 17], [-1, -2], [10, 18], [-6, -18], [4, -4], [-3, 14]];
+const 구멍 = ([x, y], d, n) => { 씨앗(n); D.원지움(x, y, d); D.원(x, y, d, 1.8 * K); for (let i = 0; i < 5; i++) { const a = i * 1.26; D.펜([[x + Math.cos(a) * d * 0.5, y + Math.sin(a) * d * 0.5], [x + Math.cos(a + 0.3) * d * 0.8, y + Math.sin(a + 0.3) * d * 0.8]], 0.8 * K); } };
+function 느린걸음(t) { // 데움 뒤부터 실제 속도, 가장 많이 닿는 순간 앞뒤 45 걸음만 4 배 느리게
+  const 앞 = o.절정 - 22, a = (앞 - 데움) / 60, s = t < a ? 데움 + t * 60 : t < a + 3 ? 앞 + (t - a) * 15 : 앞 + 45 + (t - a - 3) * 60; return Math.min(걸음수, Math.floor(s + 1e-6)); }
+
+const 그림 = [
+  (t) => { 통그림(0, false); 날개그림(0, 통자리, K); // 1 넣기: 자리는 넣기() 의 첫 자리, 떨어지는 길만 그림
+    const 줄 = 차례(), 폭 = (끝초[0] - 0.9) / Math.max(1, 줄.length - 1);
+    줄.forEach((k, i) => { const u = 매끈((t - i * 폭) / 0.8), dy = (u - 1) * (H + S * 0.6); if (u > 0) 천그림(k, o.자리[0][k], (x, y) => { const p = 통자리(x, y); return [p[0], p[1] + dy]; }, k === o.주 ? 2.4 * K : 0); });
+    if (t >= 끝초[0]) 이름표(0); },
+  (t) => { const s = Math.min(걸음수, Math.floor(t * 60)); 통그림(s, true); 날개그림(s, 통자리, K); 차례().forEach((k) => 천그림(k, o.자리[s][k], 통자리, k === o.주 ? 2.4 * K : 0)); // 2 통 단면 + 지나온 길
+    if (s > 20) { const 길 = []; for (let i = 0; i < s; i += 10) 길.push(통자리(...o.길[i])); 길.push(통자리(...o.길[s])); c.save(); c.setLineDash([3, 5]); 씨앗(12); D.굽(길, K); c.restore(); }
+    if (s === 걸음수) 이름표(s); return s; },
+  (t) => { const s = 느린걸음(t); let x = 0, y = 0, n = 0; for (let i = Math.max(0, s - 12); i <= Math.min(걸음수, s + 12); i++) { x += o.길[i][0]; y += o.길[i][1]; n++; } // 3 따라가며 크게
+    const Z = Math.min(W, H) / 0.7, 자 = (a, b) => [W / 2 + (a - x / n) * Z, H / 2 + (b - y / n) * Z], p = o.자리[s][o.주];
+    씨앗(1); for (const a of [통[0] - 0.02, 통[2] + 0.02]) D.펜([자(a, 통[1] - 0.2), 자(a, 통[3] + 0.2)], 2.4 * K); 날개그림(s, 자, 1.6 * K);
+    차례().forEach((k) => 천그림(k, o.자리[s][k], 자, k === o.주 ? 3 * K : 1.1 * K));
+    const 본 = o.닿은점[s], 간 = Math.max(1, Math.ceil(본.length / 9)); // 닿은 자리에 긁음 표시
+    본.filter((_, i) => i % 간 === 0).forEach((i, j) => { const [mx, my] = o.길[s], [a, b] = 자(p[2 * i] + (mx - p[2 * i]) * 0.18, p[2 * i + 1] + (my - p[2 * i + 1]) * 0.18), r = 9 * K; 씨앗(60 + j); D.펜([[a - r, b + r * 0.5], [a - r * 0.3, b - r * 0.7], [a, b + r * 0.6], [a + r * 0.5, b - r * 0.6], [a + r, b + r * 0.4]], 1.7 * K); });
+    return s; },
+  (t) => { const l = [...o.양말].sort((a, b) => a.자리배 - b.자리배), 열 = W < 560 && l.length > 3 ? Math.ceil(l.length / 2) : l.length, 줄수 = Math.ceil(l.length / 열), 칸h = H / 줄수, s = Math.min(W / 열 / 58, (칸h - 62) / 60, 3.6); // 4 빨랫줄
+    for (let r = 0; r < 줄수; r++) { const y = r * 칸h + Math.max(8, (칸h - 60 * s - 40) / 2); 씨앗(5 + r); D.굽([[-4, y - 4], [W * 0.3, y + 3], [W * 0.7, y + 3], [W + 4, y - 4]], 1.2 * K);
+      l.slice(r * 열, (r + 1) * 열).forEach((x, i, 줄) => { const cx = (i + 0.5) * W / 줄.length - 8 * s, 우리 = x.짝 === o.주인 + 1, p = 편양말(cx, y + 36 * s, s, 30 + x.짝, (우리 ? 2.4 : 1.3) * K);
+        for (const a of [-6, 4]) D.펜([[cx + a * s, y - 5], [cx + a * s, y + 7]], 2.2);
+        const n = Math.round(x.자리배 * 9 * 매끈(t / 끝초[3])); for (let j = 0; j < n; j++) { const [a, b] = p(긁음[j % 20].map((v) => v + (j >= 20 ? 2.5 : 0))), d = 2.6 * s; D.펜([[a - d, b + d * 0.6], [a - d * 0.2, b - d * 0.6], [a + d * 0.2, b + d * 0.6], [a + d, b - d * 0.6]], 0.9 * K); }
+        글(`${x.자리배.toFixed(2)}x`, cx + 8 * s, y + 60 * s + 20, 'center', 16); if (우리) 글('our sock', cx + 8 * s, y + 60 * s + 37); }); } },
+  (t) => { const 센 = o.양말[o.주인], 약 = 약한짝(o), 최 = Math.ceil((약.다리 + 60) / 100) * 100, x0 = 26, x1 = W - 26, X = (d) => x0 + (x1 - x0) * d / 최, 지금 = 최 * 매끈(t / 끝초[4]); // 5 신은 횟수 줄 둘
+    [[약, 'least rubbed'], [센, 'our sock, most rubbed']].forEach(([m, 이름], r) => { const 높 = H / 2, y = r * 높 + 높 - 34, s = Math.min((높 - 74) / 62, W / 175, 2.6); 씨앗(40 + r * 10);
+      글(이름, x0 + 0.5 * s, y - 12 - 60 * s - 10, 'left', 14); D.펜([[x0, y], [X(지금), y]], (r ? 2.4 : 1.3) * K);
+      const 점 = (d) => D.펜([[X(d), y - 7], [X(d), y + 7]], 1.8);
+      if (지금 >= m.발가락) { const p = 편양말(x0 + 10 * s, y - 12 - 26 * s, s, 41 + r * 10, 1.4 * K); // 신발 속 발가락 구멍
+        D.굽([[-15, -8], [-14, 12], [-15, 24], [10, 26], [39, 25], [42, 17], [34, 6], [20, 2], [12, -6]].map(p), 1.8 * K); D.펜([[-15, 24], [41, 25]].map(p), 2.4 * K); for (const a of [0, 1, 2]) D.펜([[14 + a * 5, -3 + a * 3.4], [19 + a * 5, -6 + a * 3.4]].map(p), 1.1 * K); 구멍(p([28, 14]), 4.6 * s, 42); 점(m.발가락); 글(`toe hole at ${m.발가락} wears`, X(m.발가락) - 8, y + 24, 'left'); }
+      if (지금 >= m.다리) { const p = 편양말(Math.min(X(m.다리), W - 36 * s), y - 12 - 24 * s, s, 45 + r * 10, 1.4 * K); 구멍(p([-1, -14]), 5 * s, 46); 점(m.다리); 글(`leg hole at ${m.다리.toLocaleString('en-US')}`, X(m.다리), y + 24); } }); },
+];
+
+function 그려(t) {
+  벌 = t < 끝초[장면] ? Math.floor(t * 5) % 3 : 0; c.clearRect(0, 0, W, H);
+  const s = 그림[장면](t), [n, u] = 숫자(o, 장면, s); $('n').textContent = n; $('unit').textContent = `${u}. Model value, not a measurement.`;
+}
+function 틱(이제) { const t = Math.max(0, 이제 - 시작) / 1000; 그려(Math.min(t, 끝초[장면]));
+  if (t < 끝초[장면] || (rec && t < 끝초[장면] + 1.5)) 돌고 = requestAnimationFrame(틱); else { 돌고 = 0; if (rec && 장면 < 4) 가기(장면 + 1); } }
+function 가기(i) { cancelAnimationFrame(돌고); 돌고 = 0; 장면 = i; $('line').textContent = LINES[i]; $('at').textContent = `${i + 1} / 5`; $('prev').disabled = i === 0; $('next').disabled = i === 4; el.setAttribute('aria-label', `Pencil sketch: ${LINES[i]}`);
+  크기(); if (가만) return 그려(끝초[i]); 시작 = performance.now(); 틱(시작); }
+function 새짐(n) { 씨 = n; o = 받아적기(씨); 가기(장면); }
+$('prev').onclick = () => 장면 > 0 && 가기(장면 - 1); $('next').onclick = () => 장면 < 4 && 가기(장면 + 1); $('new').onclick = () => 새짐((씨 * 7 + 3) % 9973);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); });
+addEventListener('resize', () => { 크기(); if (!돌고) 그려(끝초[장면]); });
+window.__sketch = { get idle() { return !돌고; }, get seed() { return 씨; } }; // 헤드리스 확인용
+새짐(씨);
+</script>
+</body></html>
