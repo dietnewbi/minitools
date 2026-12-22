@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa, taken literally · part 3 sketch</title>
+<!-- 롱폼 뒤쪽 장면 스케치 · 그림은 long_draw.mjs · ?n=0~10 이면 그 컷 하나를 1920×1080 으로 -->
+<style>body{margin:0;background:#fff}canvas{display:block;max-width:100%}</style>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 붓 } from './draw.mjs';
+import { 긴장면 } from './long_draw.mjs';
+const el = document.getElementById('c'), n = new URLSearchParams(location.search).get('n');
+[el.width, el.height] = n === null ? [1480, 2580] : [1920, 1080];
+const c = el.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, el.width, el.height);
+const 컷 = 긴장면(c, 붓(c, rough.canvas(el)));
+if (n !== null) { c.scale(4, 4); 컷[+n][1](); }
+else 컷.forEach(([이름, 그림], i) => { const x = 13 + (i % 2) * 734, y = 22 + Math.floor(i / 2) * 428;
+  c.save(); c.translate(x, y); c.scale(1.5, 1.5); c.beginPath(); c.rect(0, 0, 480, 270); c.clip(); 그림(); c.restore();
+  c.strokeRect(x, y, 720, 405); c.fillStyle = '#000'; c.textAlign = 'left'; c.font = '15px sans-serif'; c.fillText(이름, x, y - 5); });
+window.done = 1;
+</script></body></html>
