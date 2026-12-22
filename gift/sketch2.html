@@ -10,9 +10,12 @@
 import rough from '../sock/vendor/rough.esm.js';
 import { 붓 } from './draw.mjs';
 import * as M from './more.mjs';
-const el = document.getElementById('c'), c = el.getContext('2d'), D = 붓(c, rough.canvas(el));
+import { 썰매수 } from './group.mjs';
+const el = document.getElementById('c'), 줄 = innerWidth < 700 ? 1 : 2; // 폰은 한 줄로
+[el.width, el.height] = 줄 === 1 ? [350, 2080] : [720, 1040];
+const c = el.getContext('2d'), D = 붓(c, rough.canvas(el));
 const 천 = (n) => Math.round(n).toLocaleString('en-US');
-const 칸 = (i, 제목, 값, 그림) => { c.save(); c.translate(i % 2 ? 380 : 20, 10 + Math.floor(i / 2) * 260); 그림();
+const 칸 = (i, 제목, 값, 그림) => { c.save(); c.translate(줄 === 1 ? 15 : i % 2 ? 380 : 20, 10 + Math.floor(i / 줄) * 260); 그림();
   c.fillStyle = '#000'; c.font = '600 17px sans-serif'; c.fillText(`${i + 7}. ${제목}`, 0, 20); c.font = '15px sans-serif'; c.fillText(값, 0, 41); c.restore(); };
 const 뒤집어 = (x, y, 각, f) => { c.save(); c.translate(x, y); c.rotate(각); f(); c.restore(); };
 
@@ -52,7 +55,7 @@ const 뒤집어 = (x, y, 각, f) => { c.save(); c.translate(x, y); c.rotate(각)
   D.달(228, 172, 40); D.펜([[222, 148], [217, 134]], 0.7); D.상자(290, 70, 15, -0.3); D.펜([[308, 92], [308, 88], [318, 84], [316, 112]], 1.2);
   for (const [x, y] of [[120, 90], [170, 210], [288, 200], [60, 100]]) D.별(x, y); });
 
-칸(7, `${천(M.편한산타() / 1000)},000 Santas`, 'A delivery company', () => { // 산타 여럿 = 택배
+칸(7, `${천(썰매수() / 1000)},000 Santas`, 'A delivery company', () => { // 산타 여럿 = 택배
   D.언덕(222); D.땅(222); for (const [x, s] of [[30, 0.6], [110, 0.6], [190, 0.6], [270, 0.6]]) D.집(x, 222, s, false);
   for (let r = 0; r < 4; r++) for (let i = 0; i < 4 + (r < 2 ? 1 : 0); i++) { const s = 0.24 + r * 0.05; D.산타(18 + (r % 2) * 22 + i * (r < 2 ? 60 : 74), 72 + r * 28, s, i + r); } });
 </script>
