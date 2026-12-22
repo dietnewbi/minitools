@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Santa, taken literally · part 3 sketch</title>
-<!-- 롱폼 뒤쪽 장면 스케치 · 그림은 long_draw.mjs · ?n=0~10 이면 그 컷 하나를 1920×1080 으로 -->
+<!-- 롱폼 뒤쪽 장면 스케치 · 그림은 long_draw.mjs · ?n=0~15 이면 그 컷 하나를 1920×1080 으로 -->
 <style>body{margin:0;background:#fff}canvas{display:block;max-width:100%}</style>
 </head><body><canvas id="c"></canvas>
 <script type="module">
@@ -10,7 +10,7 @@ import rough from '../sock/vendor/rough.esm.js';
 import { 붓 } from './draw.mjs';
 import { 긴장면 } from './long_draw.mjs';
 const el = document.getElementById('c'), q = new URLSearchParams(location.search), n = q.get('n'); // ?t=0 이면 글자 없이
-[el.width, el.height] = n === null ? [1480, 2580] : [1920, 1080];
+[el.width, el.height] = n === null ? [1480, 3440] : [1920, 1080];
 const c = el.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, el.width, el.height);
 const 컷 = 긴장면(c, 붓(c, rough.canvas(el)), q.get('t') !== '0');
 if (n !== null) { c.scale(4, 4); 컷[+n][1](); }
