@@ -3,8 +3,8 @@
 import { 데움 } from './gift.mjs';
 import { 편한산타 } from './more.mjs';
 
-export function 긴장면(c, b) {
-  const 글 = (s, x, y, 크 = 14, 맞춤 = 'left') => { c.fillStyle = '#000'; c.textAlign = 맞춤; c.font = `600 ${크}px sans-serif`; c.fillText(s, x, y); };
+export function 긴장면(c, b, 글자 = true) { // 글자 = false 면 숫자 · 글 없이 그림만
+  const 글 = (s, x, y, 크 = 14, 맞춤 = 'left') => { if (!글자) return; c.fillStyle = '#000'; c.textAlign = 맞춤; c.font = `600 ${크}px sans-serif`; c.fillText(s, x, y); };
   const 틀 = (x, y, s, 각, f) => { c.save(); c.translate(x, y); c.rotate(각); c.scale(s, s); f(); c.restore(); };
   const 땅 = (y) => b.굽(Array.from({ length: 13 }, (_, i) => [i * 40, y + (i % 2) * 2]), 1.4);
   const 결 = (y) => { for (let i = 0; i < 12; i++) { const x = 150 + ((i * 97) % 310), v = y + 6 + ((i * 37) % 11); b.펜([[x, v], [x + 7 + (i % 4) * 2, v]], 0.6); } };
@@ -70,7 +70,7 @@ export function 긴장면(c, b) {
       for (const [x, y] of [[96, 60], [70, 110], [96, 150], [250, 222], [312, 236], [400, 180]]) b.굽([[x, y], [x + 6, y - 3], [x + 12, y], [x + 18, y - 3], [x + 24, y]], 0.7);
       const [ax, ay] = 지도(-3.7, 40.4), [zx, zy] = 지도(37.6, 55.75), 각 = Math.atan2(zy - ay, zx - ax);
       for (let i = 0; i < 19; i++) { const u = (i + 2) / 20.5; 틀(ax + (zx - ax) * u, ay + (zy - ay) * u, 0.36, 각, () => b.사슴(0, 0, 1, i)); } 틀(ax, ay, 0.5, 각, () => b.썰매(0, 0, 1));
-      b.펜([[ax + 26, ay + 22], [zx + 14, zy + 24]], 1); b.펜([[ax + 22, ay + 16], [ax + 30, ay + 28]], 1.4); b.펜([[zx + 10, zy + 18], [zx + 18, zy + 30]], 1.4); b.지움([[284, 118], [364, 118], [364, 142], [284, 142]]); 글('3,500 km', 324, 135, 14, 'center'); }],
+      b.펜([[ax + 26, ay + 22], [zx + 14, zy + 24]], 1); b.펜([[ax + 22, ay + 16], [ax + 30, ay + 28]], 1.4); b.펜([[zx + 10, zy + 18], [zx + 18, zy + 30]], 1.4); if (글자) b.지움([[284, 118], [364, 118], [364, 142], [284, 142]]); 글('3,500 km', 324, 135, 14, 'center'); }],
     ['4a', () => { // 이끼 산
       땅(214); 결(214); b.지움([[150, 214], [220, 110], [290, 44], [360, 110], [440, 214]]);
       b.굽([[136, 214], [170, 176], [204, 140], [232, 96], [268, 62], [292, 46], [318, 66], [350, 98], [380, 142], [416, 174], [452, 214]], 1.6);
