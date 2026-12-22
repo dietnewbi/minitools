@@ -7,8 +7,8 @@
 <style>
 body{font:14px sans-serif;margin:12px;max-width:900px;color:#222}
 .줄{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
-canvas{border:1px solid #ccc;display:block}
-body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0}
+canvas{border:1px solid #ccc;display:block;box-sizing:border-box;max-width:100%;height:auto}
+body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec canvas{border:0;max-width:none}
 </style></head><body>
 <h2>A swimmer's year: what wears out first?</h2>
 <p>You walk every day and swim a few times a week. Which do you replace first?</p>
@@ -16,7 +16,7 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <label>Swims / week <input id="n" type="range" min="1" max="7" value="3"> <b id="nv"></b></label>
 <label>Pool chlorine <input id="p" type="range" min="0.5" max="5" step="0.1" value="1.5"> <b id="pv"></b> ppm</label>
 <label>Swimsuit <select id="s"><option value="나일론 스판">Nylon / elastane</option><option value="PBT 폴리">PBT / polyester</option></select></label>
-<label>Suit washing <select id="w"><option value="섬세|">Gentle cold, after every swim</option><option value="섬세|1">Gentle cold, once a week (rinse other days)</option><option value="막빨기|">40 °C + hot dryer, after every swim</option><option value="막빨기|1">40 °C + hot dryer, once a week</option></select></label>
+<label>Suit washing <select id="w"><option value="섬세|">Gentle cold, after every swim</option><option value="섬세|1">Gentle cold, once a week (rinse other days)</option><option value="막빨기|">104°F (40°C) + hot dryer, after every swim</option><option value="막빨기|1">104°F (40°C) + hot dryer, once a week</option></select></label>
 <label>Cap <select id="c"><option value="실리콘">Silicone</option><option value="라텍스">Latex</option></select></label>
 <label>Day <input id="d" type="range" min="0" max="400" step="1" value="400"> <b id="dv"></b></label>
 </div>

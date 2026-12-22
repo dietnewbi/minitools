@@ -5,7 +5,7 @@
 <!-- gal-w3wtp · 글 위주(사용자 «디자인 적인 요소는 뺀다») · 화면 글은 영어(사용자 «모든 건 베이스가 영어»). 숫자는 wash.mjs 한 곳에서 · 코드 키는 한글 그대로. -->
 <style>body{margin:16px;max-width:720px;font-family:sans-serif;line-height:1.6;color:#000;background:#fff}
 table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #ccc;padding:4px 8px;text-align:left}
-label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}small{color:#555}</style>
+label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}small{color:#555}@media(max-width:480px){table{display:block;overflow-x:auto}}</style>
 </head><body>
 <h1>How much does each wash wear a garment?</h1>
 <p><a href="tshirt.html">See one T-shirt through wash, spin and drying →</a></p>
@@ -13,7 +13,7 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p><a href="world.html">What a sock touches in the tub, and how wash and sock link →</a></p>
 <p><small>Typical settings: top-loading washer · Normal course · Medium spin · 100% cotton T-shirt · regular detergent and softener.</small></p>
 <p>
-<label>Water <select id="온도"><option>30</option><option>40</option><option>60</option></select>℃</label>
+<label>Water <select id="온도"><option value="30">86°F (30°C)</option><option value="40">104°F (40°C)</option><option value="60">140°F (60°C)</option></select></label>
 <label>Course <select id="코스"><option value="울">Delicate</option><option value="표준" selected>Normal</option><option value="강력">Heavy</option></select></label>
 <label>Spin <select id="rpm"><option value="400">Low</option><option value="600" selected>Medium</option><option value="740">High</option><option value="950">Max</option></select></label>
 <label>Sock material <select id="재질"></select></label>
@@ -23,7 +23,7 @@ label{display:inline-block;margin:0 14px 8px 0}input[type=range]{width:100%}smal
 <p><input type="range" id="n" min="0" max="200" value="50"><br><b id="nl"></b></p>
 <table id="t"></table>
 <h2>Sock: first hole by zone with these settings</h2>
-<p><small>Same model as the <a href="../sock/life.html">sock life page</a> (worn every week of seven pairs, washed after each wear). The wash settings above speed up or slow down the strength loss and pilling from washing; the rubbing inside the shoe is unchanged. Baseline = cold water · Normal · Medium spin · line dry. The water setting here starts at 30 ℃, so the baseline row is shown for comparison.</small></p>
+<p><small>Same model as the <a href="../sock/life.html">sock life page</a> (worn every week of seven pairs, washed after each wear). The wash settings above speed up or slow down the strength loss and pilling from washing; the rubbing inside the shoe is unchanged. Baseline = cold water · Normal · Medium spin · line dry. The water setting here starts at 86°F (30°C), so the baseline row is shown for comparison.</small></p>
 <table id="s"></table>
 <h2>Swimsuit: how many swims until it loses 40% of its stretch</h2>
 <p><small>Each swim (1 hour in pool water, est.) is followed by one wash with the settings above. Chlorine breaks the fibres slowly, then fast: after 200 hours of chlorinated water a swimsuit knit loses 12% of its strength, after 300 hours 66% [sourced, Polymers 2024]. A suit is worn out once it has lost 40% of its stretch force [sourced, patent test]. Lab hours are matched to real use: a chlorine-resistant nylon/elastane suit lasts 6–8 weeks at 5–6 swims a week [forum report]. Washing adds its own loss of stretch (hot dryer is worst).</small></p>

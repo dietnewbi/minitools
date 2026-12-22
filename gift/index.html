@@ -84,7 +84,7 @@ const 장면 = [
     if (u < 1) { const a = t * 5; const X = x + 70 * Math.cos(a), Y = y + 70 * Math.sin(a) * 0.35; if (Math.sin(a) > 0 || Math.abs(X - x) > 60) { b.굽(Array.from({ length: 6 }, (_, i) => [x + 70 * Math.cos(a - 0.9 + i * 0.16), y + 24.5 * Math.sin(a - 0.9 + i * 0.16)]), 1.4); b.상자(X - 4, Y - 5, 8); } }
     b.눈사람(228, 214, 1 - 매끈(0.05, 0.85, u));
     b.온도계(296, 200, 76, 0.12 + 0.8 * u);
-    k.글(this.이름, `+${Math.round(도)} °C everywhere`, `hour ${Math.round(31 * u)} of 31`); } },
+    k.글(this.이름, `+${Math.round(도 * 1.8)}°F (${Math.round(도)}°C) everywhere`, `hour ${Math.round(31 * u)} of 31`); } },
   { 이름: 'Miss one house', 초: 8, 그림(k, b, t, c) { // 달까지 6.1분 → 은하 밖 8백만 년
     k.도장('별', 320, 240, (b) => { for (const [x, y, r] of [[112, 88, 5], [148, 205, 4], [238, 128, 5], [310, 104, 4], [128, 180, 3], [306, 226, 4], [24, 92, 4], [66, 76, 3], [206, 200, 3], [188, 66, 3], [112, 222, 4]]) b.별(x, y, r); });
     const 둘 = 매끈(4.1, 4.7, t), 분 = Math.max(0, (t - 0.7) / 1.9) * G.달까지분; // 땅 → 달 높이 1.9초
@@ -106,8 +106,8 @@ const 장면 = [
     for (let i = 0; i < 100; i++) { const x = 13 + (i % 20) * 15.5, y = 145 + Math.floor(i / 20) * 14, 순 = (i * 37 + 11) % 100; k.도장('집', 14, 13, (b) => b.작은집(7, 12), x - 7, y - 12); if (순 >= 남) k.도장('엑', 14, 13, (b) => { b.펜([[1.5, 2], [12.5, 12]], 1.5); b.펜([[12.5, 2], [1.5, 12]], 1.5); }, x - 7, y - 12); }
     k.도장('자', 320, 24, (b) => { b.펜([[14, 12], [306, 12]], 2); for (let i = 0; i <= 21; i++) b.펜([[14 + (i * 292) / 21, 17], [14 + (i * 292) / 21, i % 3 ? 20 : 23]], 0.8); }, 0, 214);
     const x = 14 + (292 * p) / 7; b.원지움(x, 226, 18); b.원(x, 226, 18, 2.2); b.원(x, 226, 6, 1.2);
-    const 자릿 = Math.max(0, Math.ceil(p - 1e-6) - 2), 뺌 = (Math.floor((1 - 몫) * 100 * 10 ** 자릿 + 1e-6) / 10 ** 자릿).toFixed(자릿), 온 = 값.데움 >= 1 ? 값.데움.toFixed(0) : 값.데움 >= 0.005 ? 값.데움.toFixed(2) : '0';
-    k.글(this.이름, `${뺌}% cut: +${온} °C`, 느림 ? `${Math.round(값.집)} homes left: finally slower than sound` : `${값.속도 >= 1e4 ? 수(값.속도 / 1000) : (값.속도 / 1000).toFixed(1)} km/s, ${수(값.음속배)}× the speed of sound`); } },
+    const 자릿 = Math.max(0, Math.ceil(p - 1e-6) - 2), 뺌 = (Math.floor((1 - 몫) * 100 * 10 ** 자릿 + 1e-6) / 10 ** 자릿).toFixed(자릿), 온 = (v) => v >= 1 ? v.toFixed(0) : v >= 0.005 ? v.toFixed(2) : '0';
+    k.글(this.이름, `${뺌}% cut: +${온(값.데움 * 1.8)}°F (${온(값.데움)}°C)`, 느림 ? `${Math.round(값.집)} homes left: finally slower than sound` : `${값.속도 >= 1e4 ? 수(값.속도 / 1000) : (값.속도 / 1000).toFixed(1)} km/s, ${수(값.음속배)}× the speed of sound`); } },
 ];
 
 const 칸들 = 장면.map((_, i) => new 칸(i)), 집합 = document.getElementById('판'), 단추 = document.getElementById('멈춤');

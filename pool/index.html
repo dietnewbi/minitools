@@ -16,23 +16,24 @@ body.rec{margin:0;max-width:none}body.rec>*:not(canvas){display:none}body.rec ca
 <p>Same swimsuit, different pool. Stronger chlorine and warmer water both eat the stretch faster.</p>
 <canvas id="c" width="500" height="200" aria-label="Top view of an 8-lane 25 m pool"></canvas>
 <div class="줄"><label>Free chlorine <input id="p" type="range" min="0.5" max="5" step="0.1" value="1.5"> <b id="pv"></b> ppm</label>
-<label>Water <input id="t" type="range" min="24" max="34" step="0.5" value="27"> <b id="tv"></b> °C</label></div>
+<label>Water <input id="t" type="range" min="24" max="34" step="0.5" value="27"> <b id="tv"></b></label></div>
 <div class="줄"><label>Swimmers in the pool <input id="m" type="range" min="0" max="200" step="4" value="60"> <b id="mv"></b></label>
 <label>Pace <input id="k" type="range" min="80" max="200" step="5" value="120"> <b id="kv"></b> per 100 m</label></div>
 <p id="lane"></p>
 <table id="w"><tr><th>Swimsuit</th><th>Chlorine dose vs a typical pool</th><th>Swims until 40 % stretch lost</th><th>Months at 3 swims / week</th></tr></table>
 <h3>How it works</h3>
 <ul>
-<li>The swimsuit's chlorine-loss curve and its 40 % end point come from the washing page (Polymers 2024 lab soak; a patent's 40 % limit). A "typical pool" (1.5 ppm, 27 °C) is where that suit lasts about 38 swims.</li>
-<li>Here we only scale the chlorine dose per swim: proportional to free chlorine, and doubling for every 10 °C warmer. Both scalings are our guesses, not measured on swimsuits.</li>
+<li>The swimsuit's chlorine-loss curve and its 40 % end point come from the washing page (Polymers 2024 lab soak; a patent's 40 % limit). A "typical pool" (1.5 ppm, 81°F (27°C)) is where that suit lasts about 38 swims.</li>
+<li>Here we only scale the chlorine dose per swim: proportional to free chlorine, and doubling for every 18°F (10°C) warmer. Both scalings are our guesses, not measured on swimsuits.</li>
 <li>Lane space: swimmers circle one way, about 5 seconds apart (our guess). A round trip of the 25 m lane divided by that gap is how many fit without waiting.</li>
-<li>Public pools run about 1–3 ppm free chlorine (CDC minimum 1, WHO 2006 maximum 3) and competition pools 25–28 °C (World Aquatics).</li>
+<li>Public pools run about 1–3 ppm free chlorine (CDC minimum 1, WHO 2006 maximum 3) and competition pools 77–82°F (25–28°C) (World Aquatics).</li>
 </ul>
 <script type="module">
 import { 염소배, 물수명, 레인, 레인정원, 붐빔, 간격초 } from './pool.mjs';
 import { 수영복재질 } from '../wash/wash.mjs';
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d');
 const q = new URLSearchParams(location.search), REC = q.get('rec') === '1';
+const 화씨 = (c) => `${Math.round(c * 1.8 + 32)}°F (${c}°C)`;
 const W = 500, H = 200, S = REC ? 1600 / W : 1, 빠름 = +(q.get('speed') ?? 4);
 const 단 = q.has('step') ? Math.max(0, Math.min(4, Math.floor(+q.get('step')) || 0)) : 4; // 0 빈 물 · 1 레인 줄 · 2 사람 점 · 3 물 색 · 4 글
 if (REC) { document.body.classList.add('rec'); cv.width = 1600; cv.height = Math.round(H * S); }
@@ -65,7 +66,7 @@ function 판() {
   const 물 = 지금물, 사람 = +$('m').value, 페 = +$('k').value, b = 붐빔(사람, 페);
   그림(물); 점들(사람, 페, b > 1);
   if (단 >= 4) {
-    const 글 = `${레인.길이} m × ${레인.수} lanes · ${물.ppm.toFixed(1)} ppm · ${물.온도} °C`;
+    const 글 = `${레인.길이} m × ${레인.수} lanes · ${물.ppm.toFixed(1)} ppm · ${화씨(물.온도)}`;
     g.font = '12px sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(4, H - 22, g.measureText(글).width + 8, 18);
     g.fillStyle = '#1b3a5c'; g.fillText(글, 8, H - 8);
   }
@@ -73,7 +74,7 @@ function 판() {
 }
 function 셈() {
   const 물 = { ppm: +$('p').value, 온도: +$('t').value }; 지금물 = 물;
-  $('pv').textContent = 물.ppm.toFixed(1); $('tv').textContent = 물.온도;
+  $('pv').textContent = 물.ppm.toFixed(1); $('tv').textContent = 화씨(물.온도);
   const 사람 = +$('m').value, 페 = +$('k').value, 정 = 레인정원(페), b = 붐빔(사람, 페);
   $('mv').textContent = 사람; $('kv').textContent = `${Math.floor(페 / 60)}:${String(페 % 60).padStart(2, '0')}`;
   판();
