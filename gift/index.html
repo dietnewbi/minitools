@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa, taken literally</title>
+<!-- 선물 폭격(gal-x4bqr): 6칸이 따로 되풀이 · 칸을 누르면 크게. 녹화 쿼리: ?rec=1 1600×1200 한 칸 · ?scene=1..6 (없으면 1→6 이어 감) · ?at=초 그 시각에 멈춤. 숫자 = gift.mjs · 선 = draw.mjs · 근거 = 고증.md -->
+<style>
+body{margin:16px auto;padding:0 16px;max-width:1000px;font-family:sans-serif;color:#000;background:#fff}
+#판{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+canvas{display:block;width:100%;aspect-ratio:4/3;cursor:pointer}
+canvas:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:4px}
+.큼 canvas{display:none}.큼 canvas.나{display:block;grid-column:1/-1}
+button{font:inherit;min-height:44px;padding:0 18px;border:1.5px solid #000;border-radius:6px;background:#fff;color:#000;cursor:pointer;margin-bottom:16px}
+@media(max-width:620px){#판{grid-template-columns:minmax(0,1fr)}}
+body.rec{margin:0;padding:0;max-width:none}body.rec button{display:none}body.rec #판{display:block}body.rec canvas{width:1600px;height:1200px;display:none}body.rec canvas.나{display:block}
+</style></head><body>
+<button id="멈춤" type="button">Pause</button>
+<main id="판"></main>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import * as G from './gift.mjs';
+import { 붓 } from './draw.mjs';
+const q = new URLSearchParams(location.search), REC = q.get('rec') === '1', 고정 = q.has('at') ? +q.get('at') : null, 첫칸 = q.has('scene') ? Math.min(6, Math.max(1, +q.get('scene') || 1)) - 1 : null;
+const 매끈 = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+const 수 = (n) => Math.round(n).toLocaleString('en-US');
+const 판 = G.쏟기(), 줄별 = Array.from({ length: G.동네.줄 }, () => []); for (const b of 판.들) 줄별[b.r].push(b);
+
+// 한 칸 = 화면 하나. 안 움직이는 그림은 3벌 미리 떠서 번갈아 찍음(손그림 떨림)
+const CPU = { willReadFrequently: true }; // CPU 로 그림: 도장을 픽셀 그대로 찍으면 상자 3천 개도 한 장 6~8 ms
+class 칸 {
+  constructor(i) { this.i = i; this.el = document.createElement('canvas'); this.el.tabIndex = 0; this.el.setAttribute('role', 'img'); this.t = 0; }
+  맞춤(w) { const W = Math.round(w); if (W === this.el.width || !W) return; this.el.width = W; this.el.height = Math.round(W * 0.75); this.k = W / 320; this.c = this.el.getContext('2d', CPU); this.b = 붓(this.c, rough.canvas(this.el)); this.찍 = new Map(); }
+  도장(이름, w, h, 그림, x = 0, y = 0, 딱 = true) {
+    const 열쇠 = 이름 + this.벌; let s = this.찍.get(열쇠);
+    if (!s) { s = document.createElement('canvas'); s.width = Math.ceil(w * this.k); s.height = Math.ceil(h * this.k); const c = s.getContext('2d', CPU); c.scale(this.k, this.k); const b = 붓(c, rough.canvas(s)); b.씨 = 1 + this.벌 * 5003; 그림(b, c); this.찍.set(열쇠, s); }
+    if (딱) { const T = this.c; T.setTransform(1, 0, 0, 1, 0, 0); T.drawImage(s, Math.round(x * this.k), Math.round(y * this.k)); T.setTransform(this.k, 0, 0, this.k, 0, 0); } else this.c.drawImage(s, x, y, s.width / this.k, s.height / this.k); // 딱 = 늘리기 없이 픽셀 그대로(빠름)
+  }
+  글(a, b, 작 = '') { const c = this.c, 폭 = (글, f) => { c.font = f; return c.measureText(글).width; }, F = ['600 17px sans-serif', '15px sans-serif', '12px sans-serif'];
+    [[a, 20, F[0], 17], [b, 41, F[1], 15], [작, 58, F[2], 12]].forEach(([글, y, f, h]) => { if (!글) return; const w = 폭(글, f); c.fillStyle = '#fff'; c.fillRect(0, y - h, w + 6, h + 5); c.fillStyle = '#000'; c.fillText(글, 1, y); });
+    if (this.말 !== a) { this.말 = a; this.el.setAttribute('aria-label', `${a}. ${b}`); } }
+  그리기(t) { const c = this.c; if (!c) return; this.t = t; this.벌 = Math.floor(t * 6) % 3; c.setTransform(this.k, 0, 0, this.k, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, 320, 240); this.b.씨 = 1 + this.벌 * 7001; 장면[this.i].그림(this, this.b, t, c); }
+}
+const m = 1 / 1.4; // 장면 2 · 3: 화면 1칸 = 1.4 m
+const 마을 = [[22, 0.5], [58, 0.55], [92, 0.5], [128, 0.55], [166, 0.6], [202, 0.55], [238, 0.5], [270, 0.55], [302, 0.5]];
+const 연기 = (b, x, y, t) => { for (const d of [-5, 6]) 굽이(b, x + d, y, t + d); }, 굽이 = (b, x, y, t) => b.굽(Array.from({ length: 5 }, (_, i) => [x + Math.sin(i * 1.9 - t * 3) * 3, y - 4 - i * 8]), 0.8);
+const 조각들 = (b, x, y, u) => { if (u <= 0 || u > 1.6) return; for (let i = 0; i < 7; i++) { const vx = ((i * 37) % 11 - 5) * 9, vy = -38 - ((i * 23) % 9) * 5, X = x + vx * u, Y = y - 8 + vy * u + 52 * u * u; if (Y < y) b.펜([[X, Y], [X + 5 * Math.cos(u * 9 + i), Y + 5 * Math.sin(u * 9 + i)]], 1.2); } };
+
+const 장면 = [
+  { 이름: 'Just drop it', 초: 6.5, 그림(k, b, t, c) { // 실제 빠르기 · 1초치 3,387개
+    k.도장('뒤', 320, 240, (b) => { b.언덕(204); b.땅(198, false); b.나무(18, 206); b.나무(126, 204, 0.8); b.나무(302, 206, 1.1); });
+    const { s, 땅, 집들 } = G.동네, 크 = 11;
+    for (let r = 0; r < G.동네.줄; r++) {
+      for (const [x, R, z] of 집들) if (R === r) k.도장('집' + x, 90, 105, (b) => b.집(45, 104, z), x - 45, 땅(r) - 104);
+      for (const o of 줄별[r]) { const p = G.자리(o, t); if (p && p[1] > -2) k.도장('상' + o.꼴, 크, 크, (b) => b.상자(2, 4.2, s, (o.꼴 - 3.5) * 0.09, 0.5), p[0] - 4.5, p[1] - 4 - s); }
+    }
+    k.글(this.이름, `${Math.round(G.끝속도 * 3.6)} km/h`, `one second of gifts: ${수(판.들.length)}`); } },
+  { 이름: 'Throw it', 초: 7, 그림(k, b, t, c) { // 폭발은 8배 느리게
+    const X = 166, Y = 118, 땅y = 222, T = (t - 1) / 8, R = G.폭풍m(T) * m, 불 = Math.min(36, R * 0.62) * (1 - 매끈(4.6, 7, t) * 0.25);
+    k.도장('뒤', 320, 240, (b) => { b.언덕(222); b.땅(222); });
+    for (const [x, z] of 마을) { const d = Math.hypot(x - X, 땅y - Y), 맞 = R >= d && d < G.무너짐m * m; if (맞) { k.도장('폐' + x, 60, 60, (b) => b.폐허(30, 58, z), x - 30, 땅y - 58); const u = (R - d) * 0.02 + 매끈(3.5, 6, t); 조각들(b, x, 땅y, u); if (t > 3.2) 연기(b, x, 땅y - 6, t); } else k.도장('집' + x, 60, 60, (b) => b.집(30, 58, z), x - 30, 땅y - 58); }
+    if (t > 0.92 && t < 1.25) for (const d of [-5, 0, 5]) b.펜([[X + 82 + d, 6], [X + d * 0.4, Y]], d ? 0.8 : 1.9);
+    if (T > 0) { c.save(); c.beginPath(); c.rect(0, 0, 320, 땅y); c.clip();
+      if (R < 195) { const n = 40; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; b.굽([0, 0.08, 0.15].map((e) => [X + R * Math.cos(a + e), Y + R * Math.sin(a + e)]), 1.5); if (i % 2) b.펜([[X + R * 0.86 * Math.cos(a), Y + R * 0.86 * Math.sin(a)], [X + R * 0.95 * Math.cos(a), Y + R * 0.95 * Math.sin(a)]], 0.8); } }
+      const 뜸 = 매끈(2, 7, t) * 14; b.원지움(X, Y - 뜸, 불 * 2.5); b.뭉게(X, Y - 뜸, 불, 11);
+      if (t < 5) { const z = 1 - 매끈(3, 5, t); b.톱(X, Y - 뜸, 불 * 0.36 * z, 불 * 0.78 * z, 11, 1.6, t); b.톱(X, Y - 뜸, 불 * 0.14 * z, 불 * 0.33 * z, 8, 1.1, -t); } else b.뭉게(X, Y - 뜸, 불 * 0.45, 7, 0.9);
+      c.restore(); }
+    k.글(this.이름, `${Math.round(G.선물TNT)} t of TNT each`, 'slowed 8×'); } },
+  { 이름: 'The sleigh is worse', 초: 7, 그림(k, b, t, c) { // 지나갈 때 3천 배, 그 뒤 30배 느리게
+    const Y = 112, 땅y = 222, 앞 = -50 + (t - 0.4) * 205, 지남 = 0.4 + 400 / 205, 배1 = (205 * 1.4) / G.전제.속도, 배2 = 1 / 30;
+    const 폭 = (x) => { const τ = (t < 지남 ? (t - 0.4) : 지남 - 0.4) * 배1 - ((x + 50) * 1.4) / G.전제.속도 + Math.max(0, t - 지남) * 배2 * 매끈(지남, 지남 + 1, t); return G.길폭풍m(τ) * m; };
+    k.도장('뒤', 320, 240, (b) => { b.언덕(222); b.땅(222); });
+    for (const [x, z] of 마을) { const R = 폭(x), d = 땅y - 12 - Y; if (R > d) { k.도장('폐' + x, 60, 60, (b) => b.폐허(30, 58, z), x - 30, 땅y - 58); 조각들(b, x, 땅y, (R - d) * 0.012); if (R > d * 1.6) 연기(b, x, 땅y - 6, t); } else k.도장('집' + x, 60, 60, (b) => b.집(30, 58, z), x - 30, 땅y - 58); }
+    c.save(); c.beginPath(); c.rect(0, 0, 320, 땅y); c.clip();
+    const 끝 = Math.min(330, 앞 - 22), 점 = []; for (let x = -10; x <= 끝; x += 10) 점.push([x, 폭(x)]);
+    if (점.length > 2) { const 옅 = 매끈(지남 + 1.8, 지남 + 3, t);
+      for (const s of [-1, 1]) b.굽([...점, [끝, 폭(끝)]].map(([x, r]) => [x, Y + s * r]), 1.7);
+      for (let x = 0; x < 끝; x += 24) { const r = 폭(x); for (const s of [-1, 1]) if (r > 3 && r < 125) b.펜([[x, Y + s * (r + 4)], [x - 5, Y + s * (r + 12)]], 0.8); if (r > 2.5) { const z = Math.min(r * 0.72, 30) * (1 - 옅 * 0.5); b.뭉게(x + 6, Y + Math.sin(x) * Math.min(6, r * 0.2), z, 7, 1); } } }
+    if (앞 < 400) b.산타(앞, Y + 8, 0.7, t * 14);
+    c.restore();
+    k.글(this.이름, `${Math.round(G.썰매TNT)} t of TNT per metre`, t < 지남 ? `slowed ${수(Math.round(1 / 배1 / 100) * 100)}×` : 'slowed 30×'); } },
+  { 이름: 'Christmas morning', 초: 7.5, 그림(k, b, t) { // 31시간을 5초로
+    const u = Math.min(1, Math.max(0, (t - 0.6) / 5)), 도 = G.데움() * u, x = 92, y = 146;
+    k.도장('지구', 140, 140, (b) => b.지구(70, 70, 120), x - 70, y - 70);
+    const n = Math.round(16 * u); for (let i = 0; i < n; i++) { const a = (i * 7 % 16 / 16) * 6.283, K = Math.cos(a), N = Math.sin(a), 밀 = (t * 9 + i * 5) % 9, p = (r, s) => [x + (r + 밀) * K - s * N, y + (r + 밀) * N + s * K]; b.굽([p(65, 0), p(70, 4), p(75, -4), p(80, 1)], 1.1); }
+    if (u < 1) { const a = t * 5; const X = x + 70 * Math.cos(a), Y = y + 70 * Math.sin(a) * 0.35; if (Math.sin(a) > 0 || Math.abs(X - x) > 60) { b.굽(Array.from({ length: 6 }, (_, i) => [x + 70 * Math.cos(a - 0.9 + i * 0.16), y + 24.5 * Math.sin(a - 0.9 + i * 0.16)]), 1.4); b.상자(X - 4, Y - 5, 8); } }
+    b.눈사람(228, 214, 1 - 매끈(0.05, 0.85, u));
+    b.온도계(296, 200, 76, 0.12 + 0.8 * u);
+    k.글(this.이름, `+${Math.round(도)} °C everywhere`, `hour ${Math.round(31 * u)} of 31`); } },
+  { 이름: 'Miss one house', 초: 8, 그림(k, b, t, c) { // 달까지 6.1분 → 은하 밖 8백만 년
+    k.도장('별', 320, 240, (b) => { for (const [x, y, r] of [[112, 88, 5], [148, 205, 4], [238, 128, 5], [310, 104, 4], [128, 180, 3], [306, 226, 4], [24, 92, 4], [66, 76, 3], [206, 200, 3], [188, 66, 3], [112, 222, 4]]) b.별(x, y, r); });
+    const 둘 = 매끈(4.1, 4.7, t), 분 = Math.max(0, (t - 0.7) / 1.9) * G.달까지분; // 땅 → 달 높이 1.9초
+    if (둘 < 1) { const z = 1 - 둘, u = Math.max(0, (t - 0.7) / 1.9), X = 48 + 150 * u, Y = 172 - 68 * u;
+      c.save(); c.translate(80 * 둘, 130 * 둘); c.scale(Math.max(0.01, z), Math.max(0.01, z));
+      if (u > 0.05) { b.펜([[48, 172], [X, Y]], 1.4); if (u > 0.3) for (const d of [-6, 6]) b.펜([[X - 44, Y + 20 + d], [X - 8, Y + 4 + d]], 0.8); }
+      k.도장('지구', 100, 100, (b) => b.지구(50, 50, 88), -2, 126, false); k.도장('달', 44, 44, (b) => b.달(22, 22), 180, 112, false);
+      if (u > 0) b.상자(X - 8, Y - 9, 15, t * 5); else b.상자(66, 116, 15, -0.3);
+      c.restore(); }
+    if (둘 > 0.5) { const z = 매끈(4.4, 5, t), u = 매끈(4.7, 7.6, t); k.도장('은하', 200, 120, (b) => b.은하(100, 60, 1.9), 18, 114);
+      if (z >= 1 || u > 0) { const X = 165 + 125 * u, Y = 158 - 88 * u; b.펜([[165, 158], [X, Y]], 1.4); b.상자(X - 7, Y - 8, 14, t * 3); } else b.원(165, 158, 5, 1.6); }
+    k.글(this.이름, `Moon in ${Math.round(G.달까지분)} minutes`, t < 4.4 ? `minute ${분.toFixed(1)}` : `out of the galaxy in ${Math.round(G.은하밖년 / 1e6)} million years`); } },
+  { 이름: 'Skip crying kids', 초: 10, 그림(k, b, t) { // p = 9 의 개수. 남은 몫 = 10^-p
+    const p = k.손 ?? 매끈(0.8, 3.4, t) * 2 + 매끈(5, 7.6, t) * 5, 몫 = 10 ** -p, 값 = G.빼기(몫), 남 = Math.max(1, Math.round(100 * 몫)), 느림 = 값.음속배 < 1; k.p = p;
+    const 세 = 몫 ** 0.25, n = Math.round(12 * 세); // 뒤 자국: 폭발 반지름 ∝ √속도
+    for (let i = 0; i < n; i++) { const L = 40 + ((i * 29) % 50), s = ((t * 260 + i * 41) % 60); b.펜([[150 - s - L, 72 + i * 4], [150 - s, 72 + i * 4]], i % 3 ? 0.7 : 1.3); }
+    if (세 > 0.25) for (let i = 0; i < 4; i++) b.뭉게(128 - i * 30, 96, (7 + i * 5) * 세, 7);
+    const 흔 = Math.sin(t * (느림 ? 3 : 24)) * (느림 ? 2 : 1); b.산타(182, 108 + 흔, 0.75, t * (느림 ? 4 : 16));
+    for (let i = 0; i < 100; i++) { const x = 13 + (i % 20) * 15.5, y = 145 + Math.floor(i / 20) * 14, 순 = (i * 37 + 11) % 100; k.도장('집', 14, 13, (b) => b.작은집(7, 12), x - 7, y - 12); if (순 >= 남) k.도장('엑', 14, 13, (b) => { b.펜([[1.5, 2], [12.5, 12]], 1.5); b.펜([[12.5, 2], [1.5, 12]], 1.5); }, x - 7, y - 12); }
+    k.도장('자', 320, 24, (b) => { b.펜([[14, 12], [306, 12]], 2); for (let i = 0; i <= 21; i++) b.펜([[14 + (i * 292) / 21, 17], [14 + (i * 292) / 21, i % 3 ? 20 : 23]], 0.8); }, 0, 214);
+    const x = 14 + (292 * p) / 7; b.원지움(x, 226, 18); b.원(x, 226, 18, 2.2); b.원(x, 226, 6, 1.2);
+    const 자릿 = Math.max(0, Math.ceil(p - 1e-6) - 2), 뺌 = (Math.floor((1 - 몫) * 100 * 10 ** 자릿 + 1e-6) / 10 ** 자릿).toFixed(자릿), 온 = 값.데움 >= 1 ? 값.데움.toFixed(0) : 값.데움 >= 0.005 ? 값.데움.toFixed(2) : '0';
+    k.글(this.이름, `${뺌}% cut: +${온} °C`, 느림 ? `${Math.round(값.집)} homes left: finally slower than sound` : `${값.속도 >= 1e4 ? 수(값.속도 / 1000) : (값.속도 / 1000).toFixed(1)} km/s, ${수(값.음속배)}× the speed of sound`); } },
+];
+
+const 칸들 = 장면.map((_, i) => new 칸(i)), 집합 = document.getElementById('판'), 단추 = document.getElementById('멈춤');
+let 크게 = REC ? 첫칸 ?? 0 : 첫칸, 돌 = !matchMedia('(prefers-reduced-motion: reduce)').matches || REC;
+const 고르기 = (i) => { 크게 = i; 집합.classList.toggle('큼', i !== null); 칸들.forEach((k) => k.el.classList.toggle('나', k.i === i)); 재기(); 다시(); };
+const 재기 = () => 칸들.forEach((k) => { if (REC) k.맞춤(k.i === 크게 ? 1600 : 0); else k.맞춤(k.el.clientWidth * Math.min(2, devicePixelRatio || 1)); });
+const 다시 = () => 칸들.forEach((k) => (크게 === null || k.i === 크게) && k.그리기(고정 ?? k.t));
+if (REC) document.body.classList.add('rec');
+for (const k of 칸들) {
+  집합.append(k.el); if (!돌) k.t = 장면[k.i].초 * 0.6;
+  let 끎 = false; const 막대 = (e) => { const r = k.el.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 320, ((e.clientY - r.top) / r.height) * 240]; };
+  const 옮김 = (e) => { k.손 = Math.min(7, Math.max(0, ((막대(e)[0] - 14) / 292) * 7)); if (!돌) k.그리기(k.t); };
+  if (k.i === 5) { k.el.style.touchAction = 'pan-y'; k.el.addEventListener('pointerdown', (e) => { if (막대(e)[1] > 208) { 끎 = true; k.el.setPointerCapture(e.pointerId); 옮김(e); } }); k.el.addEventListener('pointermove', (e) => 끎 && 옮김(e)); }
+  k.el.addEventListener('click', () => { if (끎) { 끎 = false; return; } if (!REC) 고르기(크게 === null ? k.i : null); });
+  k.el.addEventListener('pointercancel', () => { 끎 = false; });
+  k.el.addEventListener('keydown', (e) => { if (e.key === 'Enter') k.el.click(); if (k.i === 5 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); k.손 = Math.min(7, Math.max(0, (k.p ?? 0) + (e.key === 'ArrowRight' ? 0.25 : -0.25))); if (!돌) k.그리기(k.t); } });
+}
+const 표시 = () => { 단추.textContent = 돌 ? 'Pause' : 'Play'; }; 단추.addEventListener('click', () => { 돌 = !돌; 표시(); }); 표시();
+new ResizeObserver(() => { 재기(); 다시(); }).observe(집합);
+고르기(크게);
+let 앞 = null; const 잰 = [];
+const 돌림 = (now) => {
+  const dt = 앞 === null ? 0 : Math.min(0.1, (now - 앞) / 1000); if (앞 !== null) { 잰.push(now - 앞); if (잰.length > 120) 잰.shift(); } 앞 = now;
+  if (돌 && 고정 === null) for (const k of 칸들) if (크게 === null || k.i === 크게) { k.t += dt; if (k.t >= 장면[k.i].초) { k.t = 0; if (REC && 첫칸 === null && k.i < 5) { 고르기(k.i + 1); break; } } const r = 크게 === null && !REC ? k.el.getBoundingClientRect() : null; if (!r || (r.bottom > 0 && r.top < innerHeight)) k.그리기(k.t); }
+  const 몇 = 칸들[크게 ?? 0]; window.__rec = { scene: (크게 ?? 0) + 1, t: +몇.t.toFixed(2), fps: 잰.length ? +(1000 / (잰.reduce((a, b) => a + b, 0) / 잰.length)).toFixed(1) : null, nums: { gifts: 판.들.length, dropKmh: +(G.끝속도 * 3.6).toFixed(1), giftTnt: +G.선물TNT.toFixed(1), sleighTntPerM: +G.썰매TNT.toFixed(1), warmC: +G.데움().toFixed(1), moonMin: +G.달까지분.toFixed(2), galaxyMyr: +(G.은하밖년 / 1e6).toFixed(1) } };
+  requestAnimationFrame(돌림);
+};
+window.__그리기 = (i, t) => { const k = 칸들[i - 1], a = performance.now(); k.그리기(t); return performance.now() - a; }; // 시험용
+requestAnimationFrame(돌림);
+</script>
+</body></html>

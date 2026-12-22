@@ -1,0 +1,13 @@
+{
+  "_": "gift «Santa, taken literally» 클립 목록 — rec.py CLIPS 꼴. ?rec=1 이면 canvas 1600×1200 한 칸 → 자르기 'canvas.나' 통째. 숫자 = window.__rec.nums. 칸마다 되풀이하므로 acts 의 w = 그 장면 길이(초).",
+  "select": "canvas.나",
+  "clips": [
+    { "name": "g0_all", "page": "gift/index.html?rec=1", "acts": [["w", 46]], "nums": ["gifts", "dropKmh", "giftTnt", "sleighTntPerM", "warmC", "moonMin", "galaxyMyr"], "note": "1 → 6 이어 감 · 46초" },
+    { "name": "g1_drop", "page": "gift/index.html?rec=1&scene=1", "acts": [["w", 6.5]], "nums": ["gifts", "dropKmh"], "note": "1초치 선물 3,387개 · 70 km/h" },
+    { "name": "g2_throw", "page": "gift/index.html?rec=1&scene=2", "acts": [["w", 7]], "nums": ["giftTnt"], "note": "하나가 TNT 132 t · 8배 느리게" },
+    { "name": "g3_sleigh", "page": "gift/index.html?rec=1&scene=3", "acts": [["w", 7]], "nums": ["sleighTntPerM"], "note": "1 m 마다 646 t" },
+    { "name": "g4_morning", "page": "gift/index.html?rec=1&scene=4", "acts": [["w", 7.5]], "nums": ["warmC"], "note": "31시간 뒤 +61 °C · 눈사람 녹음" },
+    { "name": "g5_miss", "page": "gift/index.html?rec=1&scene=5", "acts": [["w", 8]], "nums": ["moonMin", "galaxyMyr"], "note": "6분에 달 → 은하 밖" },
+    { "name": "g6_crying", "page": "gift/index.html?rec=1&scene=6", "acts": [["w", 10]], "note": "99 % 빼도 소리의 309배 → 9집 남아야 소리보다 느림" }
+  ]
+}
