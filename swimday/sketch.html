@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>One month of swimming: a pencil sketch</title>
+<!-- 수영 다니는 사람의 한 달 2D 스케치(gal-fi5ne) — 흰 종이 · 검은 선 · 칠 없음. 펜 = gift/draw.mjs · 숫자 = sketch.mjs(한달() 그대로).
+     ?scene=1~5 · ?rec=1 이면 장면이 저절로 넘어감. 닳음 표시 = 연필 자국 하나가 1 %. 수영복 · 수모는 계산에 자리가 없어 천 전체에 고루 흩음. -->
+<style>
+body{margin:0;background:#fff;color:#000;font-family:sans-serif}
+main{box-sizing:border-box;max-width:900px;height:100vh;height:100dvh;min-height:600px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:600;min-height:2.6em}
+#num{margin:0;font-size:14px;line-height:1.35;min-height:5em}#num b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+#box{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+nav{display:flex;gap:8px;align-items:center}button{font:600 15px sans-serif;min-height:44px;padding:0 14px;background:#fff;color:#000;border:1.5px solid #000;border-radius:3px 9px 4px 8px;cursor:pointer}
+button:disabled{border-color:#aaa;color:#767676;cursor:default}button:focus-visible{outline:3px solid #000;outline-offset:2px}#at{min-width:3em;text-align:center;font-size:14px}
+@media(min-width:700px){h1{font-size:25px;min-height:1.3em}#num{min-height:4em}#num b{font-size:30px}}
+</style>
+</head><body><main>
+<h1 id="line" aria-live="polite"></h1>
+<p id="num"><b id="n"></b><span id="unit"></span></p>
+<div id="box"><canvas id="c" role="img"></canvas></div>
+<nav><button id="prev">Back</button><span id="at"></span><button id="next">Next</button></nav>
+</main>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+import { 붓 } from '../gift/draw.mjs';
+import { 하루 } from '../sock/life.mjs';
+import { 수영복끝 } from '../wash/wash.mjs';
+import { 받아적기, 숫자, 퍼센트, 수영날, 날수 } from './sketch.mjs';
+
+const LINES = [
+  'A swim day: walk, rest, swim, shower, wash.',
+  'Walking is every day. Swimming is three days a week.',
+  'Socks wear daily. The suit and cap wear only on swim days.',
+  'After a month, the sock is worn at the toe. The suit and cap wear all over.',
+  'Buy socks first. Then the suit, and much later the cap.',
+];
+const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), rec = q.get('rec') === '1';
+const el = $('c'), c = el.getContext('2d'), D = 붓(c, rough.canvas(el)), 가만 = matchMedia('(prefers-reduced-motion: reduce)').matches && !rec;
+const o = 받아적기(), 끝초 = [6, 5, 6, 4, 4]; // 장면마다 움직이는 초
+let 장면 = Math.min(4, Math.max(0, (Math.floor(+q.get('scene')) || 1) - 1)), W, H, 넓, 벌 = 0, 시작 = 0, 돌고 = 0;
+const 사이 = (u) => Math.min(1, Math.max(0, u)), 날 = (t, 초) => Math.min(날수, Math.floor(사이(t / 초) * 날수 + 1e-9));
+const 씨앗 = (n) => { D.씨 = 1 + n * 977 + 벌 * 7001; }; // 같은 물건 = 같은 떨림
+const 글 = (s, x, y, 맞춤 = 'center', 크 = 14) => { c.font = `600 ${크}px sans-serif`; c.textAlign = 맞춤; const w = c.measureText(s).width, 왼 = 맞춤 === 'center' ? w / 2 : 맞춤 === 'right' ? w : 0;
+  x = Math.max(2 + 왼, Math.min(W - 2 - w + 왼, x)); c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(s, x, y); c.fillStyle = '#000'; c.fillText(s, x, y); };
+const 자 = (x, y, s) => ([a, b]) => [x + a * s, y + b * s];
+
+// ── 물건 셋. 좌표 = 가운데 0, 높이 약 60
+const 양말변 = [[-10, -30], [-10, -4], [-11, 13], [-5, 23], [8, 26], [27, 26], [33, 19], [28, 12], [15, 8], [8, -1], [8, -16], [8, -30]];
+const 복오 = [[7, -30], [15, -30], [15, -20], [19, -11], [15, 3], [20, 19], [10, 23], [4, 30]]; // 오른쪽 어깨끈 → 옆 → 다리 구멍 → 밑
+const 뒤집 = (l) => l.map(([a, b]) => [-a, b]);
+const 복변 = [...복오, ...뒤집(복오).reverse(), [-7, -18], [0, -13], [7, -18]];
+const 모변 = [[-24, 6], [-24, -6], [-17, -21], [0, -28], [17, -21], [24, -6], [24, 6], [0, 1]];
+const 안 = (l, x, y) => { let r = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) r = !r; return r; };
+const 칸수 = 100; // 자국 자리 100 개 = 100 %
+function 자리(변, 칸) { // 구역 안에 고르게 흩은 100 자리
+  const l = [], [x0, y0, x1, y1] = 칸; for (let i = 1; l.length < 칸수 && i < 9000; i++) { const x = x0 + (x1 - x0) * (i * 0.7548776662 % 1), y = y0 + (y1 - y0) * (i * 0.5698402910 % 1);
+    if ([[-1.6, 1.6], [1.6, -1.6], [0, 0]].every(([a, b]) => 안(변, x + a, y + b))) l.push([x, y]); } return l; }
+const 자국 = { 양말: 자리(양말변, [21, 10, 33, 26]), 앞: 자리(양말변, [6, 15, 20, 26]), 뒤: 자리(양말변, [-11, 9, 0, 24]), 수영복: 자리(복변, [-20, -30, 20, 30]), 수모: 자리(모변, [-24, -28, 24, 5]) };
+const 닳음 = (k, d, p, s, n) => { 씨앗(n); 자국[k].slice(0, Math.round(o[k][d] * 100)).forEach(([a, b]) => D.펜([[a - 1.3, b + 1.3], [a + 1.3, b - 1.3]].map(p), Math.min(1.3, 0.55 + s * 0.15))); };
+
+function 양말(x, y, s, n, d = 0, 자국도 = true) { const p = 자(x, y, s), w = Math.min(2, 1 + s * 0.25); 씨앗(n); D.지움(양말변.map(p)); D.굽(양말변.map(p), w); D.펜([[-10, -30], [8, -30]].map(p), w); D.펜([[-10, -23], [8, -23]].map(p), 0.8);
+  for (const a of [-6, -1, 4]) D.펜([[a, -29], [a, -24]].map(p), 0.6); D.굽([[-10, 7], [-3, 11], [-2, 22]].map(p), 0.8); D.굽([[24, 12], [20, 18], [22, 26]].map(p), 0.8); if (자국도) { 닳음('양말', d, p, s, n + 1); 닳음('앞', d, p, s, n + 2); 닳음('뒤', d, p, s, n + 3); } }
+function 수영복(x, y, s, n, d = 0) { const p = 자(x, y, s), w = Math.min(2, 1 + s * 0.25); 씨앗(n); D.지움(복변.map(p));
+  for (const f of [(l) => l, 뒤집]) { const g = (l, v = w) => D.굽(f(l).map(p), v), h = (l, v = w) => D.펜(f(l).map(p), v); h([[7, -30], [15, -30]]); g([[15, -30], [15, -20], [19, -11]]); g([[19, -11], [15, 3], [20, 19]]); g([[20, 19], [10, 23], [4, 30]]); g([[17.5, 17.5], [8, 21], [2, 28]], 0.7); }
+  D.펜([[-4, 30], [4, 30]].map(p), w); D.굽([[-7, -30], [-7, -18], [0, -13], [7, -18], [7, -30]].map(p), w); D.굽([[-7, -29], [0, -24], [7, -29]].map(p), 0.8); 닳음('수영복', d, p, s, n + 1); }
+function 수모(x, y, s, n, d = 0) { // 머리에 쓴 모자 + 물안경
+  const p = 자(x, y, s), w = Math.min(2, 1 + s * 0.25), 눈 = (a) => D.굽([[a - 6, 11], [a, 7.5], [a + 6, 11], [a, 15], [a - 6, 11]].map(p), w); 씨앗(n);
+  D.굽([[-21, 4], [-20, 16], [-11, 28], [0, 31], [11, 28], [20, 16], [21, 4]].map(p), 0.8); D.지움(모변.map(p)); D.굽([[-24, 6], [-24, -6], [-17, -21], [0, -28], [17, -21], [24, -6], [24, 6]].map(p), w); D.굽([[-24, 6], [-12, 2], [0, 1], [12, 2], [24, 6]].map(p), w);
+  눈(-8); 눈(8); D.펜([[-2, 11], [2, 11]].map(p), w); D.펜([[-14, 11], [-21, 9]].map(p), w); D.펜([[14, 11], [21, 9]].map(p), w); D.굽([[-5, 23], [0, 25], [5, 23]].map(p), 0.8); 닳음('수모', d, p, s, n + 1); }
+
+// ── 하루에 하는 일. (x, y) = 발밑 가운데, 높이 약 40
+const 일그림 = {
+  walk(p, s, 발) { const k = Math.sin(발) * 7; D.원(...p([0, -35]), 8 * s); D.펜([[0, -31], [0, -15]].map(p), 1.4); D.펜([[0, -15], [k, 0], [k + 3, 0]].map(p), 1.3); D.펜([[0, -15], [-k, 0], [3 - k, 0]].map(p), 1.3); D.펜([[0, -28], [-k * 0.9, -19]].map(p)); D.펜([[0, -28], [k * 0.9, -19]].map(p)); },
+  rest(p, s) { D.원(...p([-3, -32]), 8 * s); D.펜([[-3, -28], [-4, -13], [7, -13], [8, 0], [11, 0]].map(p), 1.4); D.펜([[-3, -24], [5, -17]].map(p)); D.펜([[-9, -27], [-9, 0]].map(p)); D.펜([[-9, -11], [5, -11], [5, 0]].map(p)); },
+  swim(p, s) { D.원(...p([9, -17]), 9 * s, 1.3); D.굽([[4.8, -18], [9, -22], [13.4, -18]].map(p), 1.6); D.펜([[4, -13], [-6, -23], [3, -31], [15, -25]].map(p), 1.5); D.굽([[4, -13], [-8, -12], [-19, -9]].map(p), 1.3); for (const [y, a] of [[-7, -22], [-1, -18]]) D.굽([0, 1, 2, 3, 4, 5, 6].map((i) => p([a + i * 7, y + (i % 2 ? -2.2 : 1.5)])), 1); },
+  shower(p, s) { D.펜([[-12, 0], [-12, -44], [0, -44], [0, -41]].map(p), 1.3); D.펜([[-5, -38], [-3, -41], [3, -41], [5, -38], [-5, -38]].map(p), 1.2); D.원(...p([0, -26]), 7 * s); D.펜([[0, -23], [0, -11], [-4, 0]].map(p), 1.3); D.펜([[0, -11], [4, 0]].map(p), 1.3); D.펜([[-7, -24], [0, -19], [7, -24]].map(p)); for (const [a, b] of [[-7, -35], [7, -35], [-10, -28], [10, -28], [-9, -14], [9, -14]]) D.펜([[a, b], [a, b + 4]].map(p), 0.8); },
+  wash(p) { D.펜([[-14, 0], [-14, -28], [14, -28], [14, 0], [-14, 0]].map(p), 1.4); D.펜([[-14, -28], [-12, -37], [12, -37], [14, -28]].map(p), 1.2); for (const a of [-7, 0, 7]) D.원(...p([a, -32.5]), 2.5); D.굽([[-9, -13], [-3, -17], [3, -11], [9, -15]].map(p)); D.굽([[-9, -7], [-3, -11], [3, -5], [9, -9]].map(p)); },
+};
+const 영 = { 걷기: 'walk', 쉼: 'rest', 세탁: 'wash' }, 마지막쉼 = 하루.map((x) => x.일).lastIndexOf('쉼'), 온분 = 하루.reduce((s, x) => s + x.분, 0);
+const 하루줄 = []; { let m = 0; 하루.forEach((x, i) => { // 마지막 쉼 안에 수영 · 샤워(차례만, 분은 계산에 없음)
+  if (i === 마지막쉼) 하루줄.push({ k: 'swim', a: m, b: m + x.분 / 2, 말: 'swim' }, { k: 'shower', a: m + x.분 / 2, b: m + x.분, 말: 'shower' }); else 하루줄.push({ k: 영[x.일], a: m, b: m + x.분, 말: `${영[x.일]} ${x.분} min`, 젖: i === 마지막쉼 + 1 }); m += x.분; }); }
+
+const 셋 = [['양말', 양말, 'socks'], ['수영복', 수영복, 'suit'], ['수모', 수모, 'cap']];
+const 그림 = [
+  (t) => { const 지금 = 온분 * 사이(t / 끝초[0]), 여백 = 넓 ? 22 : 16, 길 = (넓 ? W : H) - 여백 * 2, P = (m) => 여백 + 길 * m / 온분, 밑 = H * 0.62, 왼 = 30; // 1 하루 한 줄: 넓으면 가로, 폰은 세로
+    const s = 넓 ? Math.min(1.75, 길 / 온분 * 30 / 36) : Math.min(1.3, 길 / 온분 * 30 / 46), 점 = (m) => (넓 ? [P(m), 밑] : [왼, P(m)]);
+    씨앗(1); D.펜([점(0), 점(지금)], 2.2);
+    하루줄.forEach((x, i) => { if (지금 < x.a || (지금 === x.a && i)) return; const 가 = (x.a + x.b) / 2, [px, py] = 점(가), 하는중 = 지금 < x.b;
+      씨앗(2 + i); D.펜(넓 ? [[P(x.a), 밑 - 6], [P(x.a), 밑 + 6]] : [[왼 - 6, P(x.a)], [왼 + 6, P(x.a)]], 1.3);
+      const [ix, iy] = 넓 ? [px, 밑 - 12] : [왼 + 58, py + 19 * s]; 씨앗(20 + i); const z = x.k === 'swim' ? s * 0.8 : s; 일그림[x.k](자(ix - (x.k === 'swim' ? 3 * s : 0), iy - (넓 || x.k !== 'swim' ? 0 : 3 * s), z), z, 하는중 ? t * 9 : 1.2);
+      if (넓) { const [a, ...b] = x.말.split(' '); 글(a, px, 밑 + 26); if (b.length) 글(b.join(' '), px, 밑 + 44); } else 글(x.말, 왼 + 104, py + 5, 'left', 15);
+      if (x.젖) { 씨앗(40); for (let j = 0; j < 5; j++) { const m = x.a + o.젖은분 * (j + 0.5) / 5; if (m > 지금) break; const [a, b] = 점(m); D.펜(넓 ? [[a, b + 5], [a, b + 10]] : [[a - 14, b], [a - 7, b]], 1.1); }
+        if (넓) { D.펜([[P(x.a + o.젖은분 / 2), 밑 + 52], [P(x.a + o.젖은분 / 2), 밑 + 64]], 0.9); 글(`first ${o.젖은분} min on wet feet`, px, 밑 + 80); } else 글(`${o.젖은분} min of it on wet feet`, 왼 + 104, py + 22, 'left', 13); } });
+    씨앗(60); if (지금 >= 온분) D.펜(넓 ? [[P(온분), 밑 - 6], [P(온분), 밑 + 6]] : [[왼 - 6, P(온분)], [왼 + 6, P(온분)]], 1.3); },
+  (t) => { const d = 날(t, 끝초[1]), 머 = 24, cw = (W - 8) / 7, ch = Math.min((H - 머 - 6) / 5, cw * 1.6), x0 = 4, y0 = 머 + (H - 머 - ch * 5) / 2; // 2 달력: 일요일 먼저, 1 일 = 월요일
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((s, i) => 글(s, x0 + (i + 0.5) * cw, y0 - 8, 'center', 13)); 씨앗(1);
+    for (let r = 0; r <= 5; r++) D.펜([[x0, y0 + r * ch], [x0 + 7 * cw, y0 + r * ch]], r % 5 ? 0.8 : 1.5); for (let i = 0; i <= 7; i++) D.펜([[x0 + i * cw, y0], [x0 + i * cw, y0 + 5 * ch]], i % 7 ? 0.8 : 1.5);
+    for (let i = 1; i <= 날수; i++) { const x = x0 + (i % 7) * cw, y = y0 + Math.floor(i / 7) * ch; 글(String(i), x + 5, y + 16, 'left', 13); if (i > d) continue; 씨앗(20 + i);
+      const 발 = (a, b) => { D.굽([[a - 2, b], [a - 2.6, b - 6], [a, b - 9], [a + 2.6, b - 6], [a + 2, b], [a - 2, b]], 0.9); D.원(a, b + 3.5, 3.4, 0.9); };
+      발(x + cw - 17, y + 15); 발(x + cw - 9, y + 12); // 걷기 = 발자국, 날마다
+      if (수영날(i)) { const s = Math.min((cw - 8) / 44, (ch - 24) / 34, 2); 일그림.swim(자(x + cw / 2, y + ch - 4 - (ch - 22 - 32 * s) / 2, s), s); } } },
+  (t) => { const d = 날(t, 끝초[2]), 폭 = 넓 ? 130 : 76, x0 = 폭 + 6, x1 = W - 8, 단 = (H - 24) / 3, X = (i) => x0 + (x1 - x0) * i / 날수; // 3 닳는 세 줄: 날마다 연필 한 칸, 점선 = 새로 살 때
+    셋.forEach(([k, 그리기, 이름], r) => { const 밑 = (r + 1) * 단 - 8, 높 = 단 - 40, s = Math.min((단 - 46) / 62, (폭 - 14) / 50); 그리기(폭 / 2 - (k === '양말' ? 10 * s : 0), 밑 - 31 * s, s, 100 + r * 10, d);
+      글(이름, 폭 / 2, 밑 - 61 * s - 9, 'center', 15); 씨앗(200 + r); D.펜([[x0, 밑], [x1, 밑]], 1.4); for (let a = x0; a < x1 - 4; a += 12) D.펜([[a, 밑 - 높], [a + 6, 밑 - 높]], 0.8); 글(r ? `replace: ${퍼센트(수영복끝)} of strength lost` : 'replace: first hole', x1, 밑 - 높 - 8, 'right', 13);
+      for (let i = 1; i <= d; i++) { 씨앗(300 + r * 40 + i); const y = 밑 - 높 * o[k][i], a = X(i - 1) + 1; D.펜([[a, 밑 - 높 * o[k][i - 1]], [a, y], [X(i), y]], 1.5); if (o[k][i] > o[k][i - 1]) for (let b = 밑 - 2; b > y + 3; b -= 6) D.펜([[a, b], [X(i) - 1, b - 3]], 0.6); }
+      if (d) 글(퍼센트(o[k][d]), Math.max(X(d), x0 + 34), 밑 - 높 * o[k][d] - 7, 'right', 16); });
+    for (const i of [1, 10, 20, 30]) 글(i === 1 ? 'day 1' : String(i), X(i - 0.5), H - 6, 'center', 13); },
+  (t) => { const d = 날(t, 끝초[3] * 0.85); // 4 한 달 끝의 셋: 자국 하나 = 1 %
+    const 자들 = 넓 ? [[W * 0.18, H * 0.45, Math.min(W / 3 / 62, (H - 90) / 66)], [W * 0.56, H * 0.45, Math.min(W / 3 / 62, (H - 90) / 66)], [W * 0.85, H * 0.45, Math.min(W / 3 / 62, (H - 90) / 66)]] : [[W * 0.36, H * 0.25, Math.min(W / 95, (H * 0.5 - 40) / 62)], [W * 0.25, H * 0.72, Math.min(W / 2 / 56, (H * 0.5 - 70) / 64)], [W * 0.75, H * 0.72, Math.min(W / 2 / 56, (H * 0.5 - 70) / 64)]];
+    셋.forEach(([k, 그리기], r) => { const [x, y, s] = 자들[r]; 그리기(x, y, s, 100 + r * 10, d); });
+    const [x, y, s] = 자들[0], p = 자(x, y, s), 줄 = (a, b, n) => { 씨앗(n); D.펜([p(a), p(b)], 0.9); };
+    줄([30, 11], [32, 2], 150); 글(`toe ${퍼센트(o.양말[d])}`, p([32, 0])[0], p([32, 0])[1] - 3, 'center', 16); 줄([13, 26], [13, 31], 151); 글(`ball ${퍼센트(o.앞[d])}`, p([15, 0])[0], p([0, 31])[1] + 15, 'center'); 줄([-7, 21], [-9, 31], 152); 글(`heel ${퍼센트(o.뒤[d])}`, p([-9, 0])[0], p([0, 31])[1] + 15, 'center');
+    [[1, 'suit', '수영복'], [2, 'cap', '수모']].forEach(([i, n, k]) => { const [x, y, s] = 자들[i]; 글(`${n} ${퍼센트(o[k][d])}`, x, y + 31 * s + 19, 'center', 16); });
+    글('One pencil mark = 1% of the way to replacing it', W / 2, H - 6, 'center', 13); },
+  (t) => { const 끝 = 400, 지금 = 끝 * 사이(t / 끝초[4]), x0 = 10, x1 = W - 12, X = (d) => x0 + (x1 - x0) * d / 끝, 단 = (H - 22) / 3; // 5 새로 살 날까지의 세 줄
+    씨앗(1); for (let y = 16; y < H - 24; y += 12) D.펜([[X(날수), y], [X(날수), y + 6]], 0.8); 글('month ends', X(날수), 12, 'left', 13);
+    셋.forEach(([k, 그리기, 이름], r) => { const 밑 = (r + 1) * 단, 날끝 = o.끝날[k], s = Math.min((단 - 30) / 62, W / 200), 됨 = 지금 >= 날끝; 씨앗(20 + r); D.펜([[x0, 밑], [X(Math.min(지금, 날끝)), 밑]], 2.2); if (!됨) return;
+      D.펜([[X(날끝), 밑 - 8], [X(날끝), 밑 + 6]], 2); const 뒤 = r === 2, 물 = 뒤 ? X(날끝) - 32 * s : X(날끝) + (r ? 26 : 16) * s, my = 밑 - 6 - 31 * s; 그리기(물, my, s, 100 + r * 10, 0, false);
+      if (!r) { const [a, b] = 자(물, my, s)([27, 18]); 씨앗(150); D.원지움(a, b, 8 * s); D.원(a, b, 8 * s, 1.8); for (let i = 0; i < 6; i++) { const g = i * 1.05; D.펜([[a + Math.cos(g) * 4 * s, b + Math.sin(g) * 4 * s], [a + Math.cos(g + 0.3) * 6 * s, b + Math.sin(g + 0.3) * 6 * s]], 0.8); } }
+      const tx = 뒤 ? 물 - 32 * s : 물 + (r ? 28 : 42) * s, 맞 = 뒤 ? 'right' : 'left'; 글(`${r + 1}. ${이름}`, tx, my, 맞, 18); 글(`day ${날끝}`, tx, my + 20, 맞, 15); }); },
+];
+
+function 그려(t) {
+  벌 = t < 끝초[장면] ? Math.floor(t * 5) % 3 : 0; c.clearRect(0, 0, W, H); 그림[장면](t);
+  const [n, u] = 숫자(o, 장면, 장면 === 1 || 장면 === 2 ? 날(t, 끝초[장면]) : 날수); $('n').textContent = n; $('unit').textContent = `${u}. Model value, not a measurement.`;
+}
+function 크기() { const r = $('box').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; 넓 = W >= 640; el.width = Math.round(W * d); el.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0); }
+function 틱(이제) { const t = Math.max(0, 이제 - 시작) / 1000; 그려(Math.min(t, 끝초[장면]));
+  if (t < 끝초[장면] || (rec && t < 끝초[장면] + 1.5)) 돌고 = requestAnimationFrame(틱); else { 돌고 = 0; if (rec && 장면 < 4) 가기(장면 + 1); } }
+function 가기(i) { cancelAnimationFrame(돌고); 돌고 = 0; 장면 = i; $('line').textContent = LINES[i]; $('at').textContent = `${i + 1} / 5`; $('prev').disabled = i === 0; $('next').disabled = i === 4; el.setAttribute('aria-label', `Pencil sketch: ${LINES[i]}`);
+  크기(); if (가만) return 그려(끝초[i]); 시작 = performance.now(); 틱(시작); }
+$('prev').onclick = () => 장면 > 0 && 가기(장면 - 1); $('next').onclick = () => 장면 < 4 && 가기(장면 + 1);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); });
+addEventListener('resize', () => { 크기(); if (!돌고) 그려(끝초[장면]); });
+window.__sketch = { get idle() { return !돌고; } }; // 헤드리스 확인용
+가기(장면);
+</script>
+</body></html>
