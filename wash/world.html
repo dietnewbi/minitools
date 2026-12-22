@@ -1,26 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wash meets sock — where a sock sits in the tub</title>
+<title>Wash meets sock — what a sock touches in the tub</title>
 <!-- 세계 합침(gal-cse6z) — 사용자 12-21 «세탁이 2번째로해서 디벨롭하고 양말이랑 세계합칠거임 옵시디언 개념잇듯이» · 12-22 «모든 그림은 … 형태만».
      그림 규칙: 선 · 단색 하나(검정)만 — 색 · 꾸밈 렌더링 없음. 짐 = laundry.mjs 양말자리 · 수명 = sock/life.mjs 수명(자리배). -->
-<style>body{margin:12px;font-family:sans-serif;color:#000;background:#fff;max-width:1100px}.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}canvas,svg{border:1px solid #000;max-width:100%;height:auto}td,th{padding:1px 8px;text-align:right}small{color:#333}a{color:#000}</style>
+<style>body{margin:12px;font-family:sans-serif;color:#000;background:#fff;max-width:1100px}.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}canvas,svg{border:1px solid #000;max-width:100%;height:auto;display:block}td,th{padding:1px 6px;text-align:right}small{color:#333}a{color:#000}</style>
 </head><body>
-<h3>Where a sock sits in the tub decides how hard the wash rubs it</h3>
+<h3>What a sock touches in the tub decides how hard the wash rubs it</h3>
 <p><button id="new">New random load</button> <b id="r"></b></p>
 <div class="row">
-<canvas id="cv" width="520" height="520"></canvas>
-<div style="flex:1;min-width:300px"><table id="t"></table>
-<p><small>Rub time = how often the sock touches other clothes or the turning pulsator, per point, per step [reasoning — wash damage grows with rubbing, TFT §11.5]. «Wash factor» = this sock ÷ the average sock in the same load, so the average stays 1 and the sock life calibration (first hole ≈ 49 wears) is not changed. The wash part goes into the sock life model as it is. Toes barely move — the shoe wears the toe out long before washing does; the gap shows on the leg, which lives longer. One load is one sample; the spread between socks is what this model gives, not a measurement.</small></p></div>
+<div><canvas id="cv" width="520" height="460"></canvas><small>Faint: tops and bottoms · bold: single socks (numbered)</small></div>
+<div style="flex:1;min-width:280px"><table id="t"></table>
+<p><small>Depth: 0 top · 1 bottom. Rub time = touches with other clothes or the pulsator, per point, per step [reasoning, TFT §11.5]. Wash factor = this sock ÷ the load's average sock, so the average stays 1 and the sock life calibration is unchanged. Toes barely change: the shoe wears them out first. Model values from one load, not measurements.</small></p></div>
 </div>
 <h3>How the two worlds link</h3>
 <svg id="map" width="1000" height="340" viewBox="0 0 1000 340"></svg>
-<p><small>Each box is a page; each line is a value both sides read from one place. Click a box to open it. <a href="index.html">wash table</a> · <a href="laundry.html">mixed load</a></small></p>
+<p><small>Box = page (click to open) · line = a value both pages read from one place.</small></p>
 <script type="module">
 import { 통 } from './cloth.mjs';
 import { 양말자리 } from './laundry.mjs';
 import { 수명 } from '../sock/life.mjs';
-const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 360 / (통[2] - 통[0]), OX = 80, OY = 100;
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), S = 360 / (통[2] - 통[0]), OX = 80, OY = 40;
 const X = (x) => OX + (x - 통[0]) * S, Y = (y) => OY + (y - 통[1]) * S;
 let 씨 = +(new URLSearchParams(location.search).get('seed') || 1);
 function 테(c, 굵기) { // 천 칸 테두리만
@@ -38,12 +38,11 @@ function 그림(o) {
     const x = X(sx / k.n), y = Y(sy / k.n); g.fillStyle = '#fff'; g.fillRect(x - 9, y - 9, 18, 18); g.lineWidth = 1; g.strokeRect(x - 9, y - 9, 18, 18);
     g.fillStyle = '#000'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillText(i + 1, x, y + 4); g.textAlign = 'left';
   });
-  g.font = '12px sans-serif'; g.fillText('faint lines: tops and bottoms · bold: single socks (numbered)', 10, 20);
 }
 function 표(o) {
   const 날 = (b) => { const m = 수명('보통', 1500, 50, 1, undefined, undefined, undefined, undefined, undefined, b); return { 발가락: m.발가락.날, 발: m.발.날, 다리: m.다리.날 }; };
   const 줄 = o.양말.map((s) => ({ ...s, ...날(s.자리배) }));
-  let h = '<tr><th>Sock</th><th>Depth (0 top · 1 bottom)</th><th>Rub time</th><th>Wash factor</th><th>First hole: toe</th><th>foot</th><th>leg (wears)</th></tr>';
+  let h = '<tr><th rowspan="2">Sock</th><th rowspan="2">Depth</th><th rowspan="2">Rub time</th><th rowspan="2">Wash factor</th><th colspan="3" style="text-align:center">First hole (wears)</th></tr><tr><th>Toe</th><th>Foot</th><th>Leg</th></tr>';
   for (const s of 줄) h += `<tr><td>${s.짝}</td><td>${s.깊이}</td><td>${s.마찰}</td><td>×${s.자리배}</td><td>${s.발가락}</td><td>${s.발}</td><td>${s.다리}</td></tr>`;
   document.getElementById('t').innerHTML = h;
   window.__world = { seed: 씨, socks: 줄 };
@@ -54,25 +53,39 @@ function 돌리기() {
 }
 document.getElementById('new').onclick = () => { 씨 = (씨 * 7 + 3) % 9973; 돌리기(); };
 // 개념 지도 — 상자 = 쪽 · 선 = 두 쪽이 한 곳에서 읽는 값
-const 쪽 = {
-  wash: [90, 60, 'Wash table', 'index.html'], tee: [90, 170, 'One T-shirt', 'tshirt.html'], load: [90, 280, 'Mixed load', 'laundry.html'],
-  world: [500, 280, 'This page', 'world.html'],
-  yarn: [900, 30, 'Sock yarn', '../sock/yarn.html'], swatch: [900, 110, 'Sock fabrics', '../sock/swatch.html'], wear: [900, 190, 'Sock wear', '../sock/wear.html'], life: [900, 280, 'Sock life', '../sock/life.html'],
+const 넓 = { // [x, y] 넓은 판 · viewBox 1000×340
+  wash: [90, 60], tee: [90, 170], load: [90, 280], world: [500, 280],
+  yarn: [900, 30], swatch: [900, 110], wear: [900, 190], life: [900, 280],
 };
+const 좁 = { // [x, y] 좁은 판(폰) · viewBox 360×560 — 1:1 로 보여 글 · 상자가 안 작아짐
+  wash: [70, 30], tee: [70, 330], load: [70, 430], world: [290, 520],
+  yarn: [290, 100], swatch: [290, 200], wear: [290, 300], life: [290, 400],
+};
+const 쪽 = { wash: ['Wash table', 'index.html'], tee: ['One T-shirt', 'tshirt.html'], load: ['Mixed load', 'laundry.html'], world: ['This page', 'world.html'],
+  yarn: ['Sock yarn', '../sock/yarn.html'], swatch: ['Sock fabrics', '../sock/swatch.html'], wear: ['Sock wear', '../sock/wear.html'], life: ['Sock life', '../sock/life.html'] };
 const 선 = [
   ['wash', 'yarn', 'yarn blend'], ['wash', 'swatch', '4 fabric families'], ['wash', 'wear', 'fibre toughness'],
-  ['wash', 'life', 'one-wash wear · pilling · shrink'], ['tee', 'load', 'cloth model'], ['load', 'world', 'rub time per sock'], ['world', 'life', 'wash factor'],
+  ['wash', 'life', 'one-wash wear ·\npilling · shrink'], ['tee', 'load', 'cloth model'], ['load', 'world', 'rub time per sock'], ['world', 'life', 'wash factor'],
 ];
 const ns = 'http://www.w3.org/2000/svg', map = document.getElementById('map'), el = (n, a, p = map) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
-for (const [u, v, 글] of 선) {
-  const [x1, y1] = 쪽[u], [x2, y2] = 쪽[v]; el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 1 });
-  const t = el('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 4, 'font-size': 13, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 5 }); t.textContent = 글;
+let 판 = '';
+function 지도() {
+  const 폰 = map.parentElement.clientWidth < 700; if (판 === (폰 ? 'n' : 'w')) return; 판 = 폰 ? 'n' : 'w';
+  const 자리 = 폰 ? 좁 : 넓, [vw, vh, bw, fs] = 폰 ? [360, 560, 120, 12] : [1000, 340, 150, 13];
+  map.replaceChildren(); map.setAttribute('viewBox', `0 0 ${vw} ${vh}`); map.setAttribute('width', vw); map.setAttribute('height', vh);
+  for (const [u, v, 글] of 선) {
+    const [ux, y1] = 자리[u], [vx, y2] = 자리[v], d = vx > ux ? bw / 2 : 0, x1 = ux + d, x2 = vx - d; // 선 끝 = 상자 옆 테두리 — 다른 상자 뒤로 안 지나감
+    el('line', { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 1 });
+    const 줄 = 폰 ? 글.split('\n') : [글.replace('\n', ' ')], y0 = (y1 + y2) / 2 - 4 - (줄.length - 1) * fs / 2;
+    줄.forEach((s, i) => { const t = el('text', { x: (x1 + x2) / 2, y: y0 + i * (fs + 3), 'font-size': fs, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 5 }); t.textContent = s; });
+  }
+  for (const k in 쪽) {
+    const [x, y] = 자리[k], [글, href] = 쪽[k], a = el('a', { href });
+    el('rect', { x: x - bw / 2, y: y - 16, width: bw, height: 32, fill: '#fff', stroke: '#000', 'stroke-width': k === 'world' ? 2.5 : 1 }, a);
+    const t = el('text', { x, y: y + 5, 'font-size': 14, 'text-anchor': 'middle' }, a); t.textContent = 글;
+  }
 }
-for (const k in 쪽) {
-  const [x, y, 글, href] = 쪽[k], a = el('a', { href });
-  el('rect', { x: x - 75, y: y - 16, width: 150, height: 32, fill: '#fff', stroke: '#000', 'stroke-width': k === 'world' ? 2.5 : 1 }, a);
-  const t = el('text', { x, y: y + 5, 'font-size': 14, 'text-anchor': 'middle' }, a); t.textContent = 글;
-}
+지도(); addEventListener('resize', 지도);
 돌리기();
 </script>
 </body></html>
