@@ -64,6 +64,23 @@ function 천그림(k, p, 자, 굵 = 0) {
   씨앗(20 + k); D.지움(겉); D.굽(겉, w); 속.forEach((l) => D.굽(l, 굵 ? 굵 * 0.5 : 0.6 * K));
 }
 const 차례 = () => [...o.꼴.keys()].filter((k) => k !== o.주).sort((a, b) => (o.꼴[a].종류 === '양말') - (o.꼴[b].종류 === '양말')).concat(o.주);
+// ── 장면 2 · 3 의 옷: 변마다 따로 그어 모서리를 살리고, 그은 선과 똑같은 테두리를 흰색으로 먼저 메워 뒤 선을 가림
+const 옷변 = {
+  양말: [[[-10, -34], [8, -34]], [[8, -34], [8, -20], [8, -5], [15, 4], [28, 8], [33, 15], [27, 22], [8, 22], [-5, 19], [-11, 9], [-10, -8], [-10, -34]]].map(양말uv),
+  상의: [[[0.36, 0.08], [0.41, 0.17], [0.5, 0.2], [0.59, 0.17], [0.64, 0.08]], [[0.64, 0.08], [0.76, 0.12]], [[0.76, 0.12], [0.88, 0.2], [0.99, 0.32]], [[0.99, 0.32], [0.87, 0.45]], [[0.87, 0.45], [0.75, 0.34]], [[0.75, 0.34], [0.74, 0.65], [0.75, 1]], [[0.75, 1], [0.5, 1.01], [0.25, 1]], [[0.25, 1], [0.26, 0.65], [0.25, 0.34]], [[0.25, 0.34], [0.13, 0.45]], [[0.13, 0.45], [0.01, 0.32]], [[0.01, 0.32], [0.12, 0.2], [0.24, 0.12]], [[0.24, 0.12], [0.36, 0.08]]],
+  하의: [[[0.14, 0], [0.5, 0.01], [0.86, 0]], [[0.86, 0], [0.88, 0.3], [0.9, 0.65], [0.91, 1]], [[0.91, 1], [0.58, 1]], [[0.58, 1], [0.55, 0.65], [0.5, 0.36]], [[0.5, 0.36], [0.45, 0.65], [0.42, 1]], [[0.42, 1], [0.09, 1]], [[0.09, 1], [0.1, 0.65], [0.12, 0.3], [0.14, 0]]],
+};
+const 옷속 = {
+  양말: 윤곽.양말.slice(1),
+  상의: [[[0.32, 0.09], [0.39, 0.21], [0.5, 0.245], [0.61, 0.21], [0.68, 0.09]], [[0.95, 0.285], [0.835, 0.415]], [[0.05, 0.285], [0.165, 0.415]], [[0.25, 0.95], [0.5, 0.96], [0.75, 0.95]]], // 목 띠 · 소매 단 · 밑단
+  하의: [[[0.135, 0.075], [0.5, 0.085], [0.865, 0.075]], [[0.5, 0.08], [0.5, 0.36]], [[0.5, 0.25], [0.55, 0.22], [0.56, 0.085]], [[0.34, 0.08], [0.29, 0.17], [0.13, 0.2]], [[0.66, 0.08], [0.71, 0.17], [0.87, 0.2]], [[0.09, 0.955], [0.42, 0.955]], [[0.58, 0.955], [0.91, 0.955]], ...[0.25, 0.75].map((u) => [[u, 0], [u, 0.08]])], // 허리 띠 · 앞 여밈 · 주머니 · 밑단 · 고리
+};
+const 잘게 = (l) => l.slice(1).flatMap(([u, v], i) => [1, 2, 3, 4].map((j) => [l[i][0] + (u - l[i][0]) * j / 4, l[i][1] + (v - l[i][1]) * j / 4])), 잇기 = (l) => [l[0], ...잘게(l)];
+function 옷그림(k, p, 자, 굵, 속굵 = 굵 * 0.55) {
+  const 꼴 = o.꼴[k], 옮 = 입히기(꼴.uv, p), 점 = (a) => { const [x, y] = 옮(a); return 자(Math.min(통[2], Math.max(통[0], x)), Math.min(통[3], y)); }, 변 = 옷변[꼴.종류].map((l) => 잇기(l).map(점));
+  그린.push([k, 변.flat()]); 씨앗(20 + k); D.지움(변.flat()); 변.forEach((l) => D.굽(l, 굵)); 옷속[꼴.종류].forEach((l) => D.굽(잇기(l).map(점), 속굵));
+}
+const 옷차례 = () => { const 급 = { 하의: 0, 상의: 1, 양말: 2 }; return [...o.꼴.keys()].filter((k) => k !== o.주).sort((a, b) => 급[o.꼴[a].종류] - 급[o.꼴[b].종류]).concat(o.주); }; // 큰 것이 뒤
 
 function 날개그림(s, 자, 척) { // 옆에서 본 회전판 — 도는 만큼 날개가 옆으로 지나감
   let 각 = 0; for (let i = 0; i < s; i++) 각 += 날개(i / 60) * 0.07;
@@ -82,6 +99,32 @@ function 통그림(s, 물) { // 뚜껑 없는 통 단면 + 물 선 몇 개
 }
 const 이름표 = (s) => { const p = 통자리(...o.길[s]); 글('our sock', p[0], p[1] - 0.2 * S); };
 
+// 이름표 — 큰 옷은 안 가려진 자기 천 안, 아니면 빈 자리에 놓고 가는 줄로 이음. 앞 걸음 자리를 되도록 지켜 안 튐
+let 그린 = [], 놓던 = new Map(); // 이번 그림의 옷 테두리(뒤 → 앞) · 이름표가 있던 자리
+const 안쪽 = (l, x, y) => { let r = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) r = !r; return r; };
+const 맨앞 = (x, y) => { for (let i = 그린.length - 1; i >= 0; i--) if (안쪽(그린[i][1], x, y)) return 그린[i][0]; return -2; }; // 그 자리에 보이는 천(-2 = 빈 자리)
+function 이름들(s, 자, 줄) {
+  const 크 = 14, 놓음 = [], 왼 = 자(통[0], 0)[0] + 4, 오 = 자(통[2], 0)[0] - 4, 위 = Math.max(크, 자(0, 통[1])[1] + 30), 밑 = Math.min(H - 6, 자(0, 통[3])[1] - 4);
+  c.font = `600 ${크}px sans-serif`;
+  for (const [k, 말] of 줄) { const w = c.measureText(말).width + 6, 후보 = [], 넣 = (x, y, 줄끝, 몸) => 후보.push([Math.max(왼 + w / 2, Math.min(오 - w / 2, x)), y, 줄끝, 몸]);
+    if (k < 0) { const [x, y] = 자(0.5, 통[3] + 0.1); 글(말, x, y, 'center', 크); continue; }
+    const p = o.자리[s][k], 점 = []; for (let i = 0; i < p.length; i += 2) { const a = 자(p[i], p[i + 1]); if (맨앞(...a) === k) 점.push(a); } if (!점.length) continue;
+    const xs = 점.map((a) => a[0]), ys = 점.map((a) => a[1]), 가 = Math.min(...xs), 나 = Math.max(...xs), 다 = Math.min(...ys), 라 = Math.max(...ys);
+    if (k === o.주) { 넣((가 + 나) / 2, 다 - 12); 넣((가 + 나) / 2, 라 + 24); 넣(가 - w / 2 - 9, (다 + 라) / 2 + 5); 넣(나 + w / 2 + 9, (다 + 라) / 2 + 5); }
+    else if (o.꼴[k].종류 !== '양말') { const 옮 = 입히기(o.꼴[k].uv, p); for (const a of o.꼴[k].종류 === '상의' ? [[0.5, 0.6], [0.5, 0.45], [0.5, 0.8]] : [[0.27, 0.6], [0.73, 0.6], [0.27, 0.8], [0.73, 0.8], [0.5, 0.25]]) { const [x, y] = 자(...옮(a)); 넣(x, y + 5, null, true); } }
+    const 깊 = (a) => [[7, 0], [-7, 0], [0, 7], [0, -7]].filter(([x, y]) => 맨앞(a[0] + x, a[1] + y) === k).length, 속 = 점.map((a) => [a, 깊(a)]), 최 = Math.max(...속.map((a) => a[1])), 끝들 = 속.filter((a) => a[1] === 최).map((a) => a[0]); // 줄 끝 = 테두리에서 떨어진 보이는 점
+    for (let i = 0; i < 9; i++) for (let y = 위; y < 밑; y += 24) { const x = 왼 + w / 2 + (오 - 왼 - w) * i / 8, 끝 = 끝들.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? b : a)); 넣(x, y, 끝); }
+    const 전 = 놓던.get(k), 값 = ([x, y, 끝, 몸]) => { let v = 끝 ? 30 + Math.hypot(끝[0] - x, 끝[1] - y) : 0;
+      for (const a of [-0.5, -0.25, 0, 0.25, 0.5]) for (const b of [2, -5, -13]) if (맨앞(x + a * w, y + b) !== (몸 ? k : -2)) v += 몸 ? 60 : 45;
+      if (끝) for (let u = 0.1; u < 0.95; u += 0.1) { const m = 맨앞(x + (끝[0] - x) * u, y - 5 + (끝[1] - y + 5) * u); if (m !== k && m !== -2) v += m === o.주 ? 60 : 12; if (놓음.some((q) => Math.abs(q[0] - x - (끝[0] - x) * u) < q[2] / 2 + 3 && Math.abs(q[1] - 5 - (y - 5 + (끝[1] - y + 5) * u)) < 크)) v += 200; }
+      for (const q of 놓음) if (Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 && Math.abs(q[1] - y) < 크 + 8) v += 900;
+      if (y < 크 || y > H - 4) v += 900; return v - (전 && Math.hypot(전[0] - x, 전[1] - y) < 14 ? 45 : 0); };
+    let 고 = 후보[0], 싼 = 값(고); for (const a of 후보) { const v = 값(a); if (v < 싼) { 고 = a; 싼 = v; } }
+    const [x, y, 끝] = 고; 놓던.set(k, [x, y]); 놓음.push([x, y, w]);
+    if (끝) { const a = Math.max(x - w / 2, Math.min(x + w / 2, 끝[0])), b = 끝[1] > y ? y + 5 : 끝[1] < y - 크 ? y - 크 : y - 5; c.strokeStyle = c.fillStyle = '#000'; c.lineWidth = 0.9 * K; c.beginPath(); c.moveTo(a, b); c.lineTo(...끝); c.stroke(); c.beginPath(); c.arc(...끝, 2.2 * K, 0, 7); c.fill(); }
+    글(말, x, y, 'center', 크); } }
+const 이름 = { 상의: 'shirt', 하의: 'jeans', 양말: 'another sock' };
+
 // ── 접힌 데 없이 편 양말(장면 4 · 5). 가운데 (x, y), 크기 s
 function 편양말(x, y, s, n, 굵 = 1.4) { const p = ([a, b]) => [x + a * s, y + b * s], l = (pts, w) => D.펜(pts.map(p), w), g = (pts, w) => D.굽(pts.map(p), w); 씨앗(n); D.지움(편꼴.map(p)); l([[-10, -34], [8, -34]], 굵); g(편꼴, 굵);
   l([[-10, -28], [8, -28]], 0.7); for (const a of [-7, -3, 1, 5]) l([[a, -33], [a, -29]], 0.6); g([[-10, 4], [-3, 7], [-2, 19]], 0.7); g([[24, 8], [21, 14], [24, 21]], 0.7); return p; }
@@ -95,15 +138,18 @@ const 그림 = [
     const 줄 = 차례(), 폭 = (끝초[0] - 0.9) / Math.max(1, 줄.length - 1);
     줄.forEach((k, i) => { const u = 매끈((t - i * 폭) / 0.8), dy = (u - 1) * (H + S * 0.6); if (u > 0) 천그림(k, o.자리[0][k], (x, y) => { const p = 통자리(x, y); return [p[0], p[1] + dy]; }, k === o.주 ? 2.4 * K : 0); });
     if (t >= 끝초[0]) 이름표(0); },
-  (t) => { const s = Math.min(걸음수, Math.floor(t * 60)); 통그림(s, true); 날개그림(s, 통자리, K); 차례().forEach((k) => 천그림(k, o.자리[s][k], 통자리, k === o.주 ? 2.4 * K : 0)); // 2 통 단면 + 지나온 길
+  (t) => { const s = Math.min(걸음수, Math.floor(t * 60)); 통그림(s, true); // 2 통 단면 + 지나온 길(점선은 옷 뒤로)
     if (s > 20) { const 길 = []; for (let i = 0; i < s; i += 10) 길.push(통자리(...o.길[i])); 길.push(통자리(...o.길[s])); c.save(); c.setLineDash([3, 5]); 씨앗(12); D.굽(길, K); c.restore(); }
-    if (s === 걸음수) 이름표(s); return s; },
-  (t) => { const s = 느린걸음(t); let x = 0, y = 0, n = 0; for (let i = Math.max(0, s - 12); i <= Math.min(걸음수, s + 12); i++) { x += o.길[i][0]; y += o.길[i][1]; n++; } // 3 따라가며 크게
-    const Z = Math.min(W, H) / 0.7, 자 = (a, b) => [W / 2 + (a - x / n) * Z, H / 2 + (b - y / n) * Z], p = o.자리[s][o.주];
-    씨앗(1); for (const a of [통[0] - 0.02, 통[2] + 0.02]) D.펜([자(a, 통[1] - 0.2), 자(a, 통[3] + 0.2)], 2.4 * K); 날개그림(s, 자, 1.6 * K);
-    차례().forEach((k) => 천그림(k, o.자리[s][k], 자, k === o.주 ? 3 * K : 1.1 * K));
-    const 본 = o.닿은점[s], 간 = Math.max(1, Math.ceil(본.length / 9)); // 닿은 자리에 긁음 표시
-    본.filter((_, i) => i % 간 === 0).forEach((i, j) => { const [mx, my] = o.길[s], [a, b] = 자(p[2 * i] + (mx - p[2 * i]) * 0.18, p[2 * i + 1] + (my - p[2 * i + 1]) * 0.18), r = 9 * K; 씨앗(60 + j); D.펜([[a - r, b + r * 0.5], [a - r * 0.3, b - r * 0.7], [a, b + r * 0.6], [a + r * 0.5, b - r * 0.6], [a + r, b + r * 0.4]], 1.7 * K); });
+    날개그림(s, 통자리, K); 옷차례().forEach((k) => 옷그림(k, o.자리[s][k], 통자리, (k === o.주 ? 2.4 : 1.2) * K));
+    if (s === 걸음수) 이름들(s, 통자리, [[o.주, 'our sock'], ...옷차례().filter((k) => o.꼴[k].종류 !== '양말').map((k) => [k, 이름[o.꼴[k].종류]])]); return s; },
+  (t) => { const s = 느린걸음(t), Z = Math.min(W / 1.6, H / 1.95), 자 = (a, b) => [W / 2 + (a - 0.5) * Z, H / 2 + (b - 0.56) * Z], p = o.자리[s][o.주]; // 3 통 안을 통째로 크게 — 닿은 상대가 다 보이게
+    const 몫 = new Map(); for (let i = Math.max(데움, s - 12); i <= s; i++) o.상대[i].forEach((n, k) => 몫.set(k, (몫.get(k) || 0) + n)); // 방금 0.2 초 동안 닿은 상대
+    const 닿 = [...몫].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]), 앞 = 닿.filter((k) => k >= 0).reverse(), 줄 = 옷차례().filter((k) => k !== o.주 && !앞.includes(k));
+    씨앗(1); D.펜([자(통[0] - 0.02, 통[1]), 자(통[0] - 0.02, 통[3] + 0.12), 자(통[2] + 0.02, 통[3] + 0.12), 자(통[2] + 0.02, 통[1])], 0.8 * K); 날개그림(s, 자, (닿.includes(-1) ? 2 : 1.1) * K);
+    줄.forEach((k) => 옷그림(k, o.자리[s][k], 자, 0.7 * K)); 앞.forEach((k) => 옷그림(k, o.자리[s][k], 자, 1.6 * K)); 옷그림(o.주, p, 자, 2.8 * K, 1 * K);
+    const 본 = o.닿은점[s]; // 닿은 자리에 긁음 표시(서로 겹치면 뺌)
+    const 그은 = []; 본.forEach((i, j) => { const [mx, my] = o.길[s], [a, b] = 자(p[2 * i] + (mx - p[2 * i]) * 0.18, p[2 * i + 1] + (my - p[2 * i + 1]) * 0.18), r = 5 * K; if (그은.some((q) => Math.hypot(q[0] - a, q[1] - b) < 3 * r)) return; 그은.push([a, b]); 씨앗(60 + j); D.펜([[a - r, b + r * 0.5], [a - r * 0.3, b - r * 0.7], [a, b + r * 0.6], [a + r * 0.5, b - r * 0.6], [a + r, b + r * 0.4]], 1.3 * K); });
+    이름들(s, 자, [[o.주, 'our sock'], ...[...닿].sort((a, b) => (o.꼴[a]?.종류 === '양말') - (o.꼴[b]?.종류 === '양말')).map((k) => [k, k < 0 ? 'pulsator' : 이름[o.꼴[k].종류]])]); 글('tub wall: not counted', 자(통[0], 0)[0] + 5, 자(0, 통[1])[1] + 12, 'left', 13);
     return s; },
   (t) => { const l = [...o.양말].sort((a, b) => a.자리배 - b.자리배), 열 = W < 560 && l.length > 3 ? Math.ceil(l.length / 2) : l.length, 줄수 = Math.ceil(l.length / 열), 칸h = H / 줄수, s = Math.min(W / 열 / 58, (칸h - 62) / 60, 3.6); // 4 빨랫줄
     for (let r = 0; r < 줄수; r++) { const y = r * 칸h + Math.max(8, (칸h - 60 * s - 40) / 2); 씨앗(5 + r); D.굽([[-4, y - 4], [W * 0.3, y + 3], [W * 0.7, y + 3], [W + 4, y - 4]], 1.2 * K);
@@ -121,12 +167,12 @@ const 그림 = [
 ];
 
 function 그려(t) {
-  벌 = t < 끝초[장면] ? Math.floor(t * 5) % 3 : 0; c.clearRect(0, 0, W, H);
+  벌 = t < 끝초[장면] ? Math.floor(t * 5) % 3 : 0; c.clearRect(0, 0, W, H); 그린 = [];
   const s = 그림[장면](t), [n, u] = 숫자(o, 장면, s); $('n').textContent = n; $('unit').textContent = `${u}. Model value, not a measurement.`;
 }
 function 틱(이제) { const t = Math.max(0, 이제 - 시작) / 1000; 그려(Math.min(t, 끝초[장면]));
   if (t < 끝초[장면] || (rec && t < 끝초[장면] + 1.5)) 돌고 = requestAnimationFrame(틱); else { 돌고 = 0; if (rec && 장면 < 4) 가기(장면 + 1); } }
-function 가기(i) { cancelAnimationFrame(돌고); 돌고 = 0; 장면 = i; $('line').textContent = LINES[i]; $('at').textContent = `${i + 1} / 5`; $('prev').disabled = i === 0; $('next').disabled = i === 4; el.setAttribute('aria-label', `Pencil sketch: ${LINES[i]}`);
+function 가기(i) { cancelAnimationFrame(돌고); 돌고 = 0; 장면 = i; 놓던.clear(); $('line').textContent = LINES[i]; $('at').textContent = `${i + 1} / 5`; $('prev').disabled = i === 0; $('next').disabled = i === 4; el.setAttribute('aria-label', `Pencil sketch: ${LINES[i]}`);
   크기(); if (가만) return 그려(끝초[i]); 시작 = performance.now(); 틱(시작); }
 function 새짐(n) { 씨 = n; o = 받아적기(씨); 가기(장면); }
 $('prev').onclick = () => 장면 > 0 && 가기(장면 - 1); $('next').onclick = () => 장면 < 4 && 가기(장면 + 1); $('new').onclick = () => 새짐((씨 * 7 + 3) % 9973);

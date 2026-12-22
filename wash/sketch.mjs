@@ -28,10 +28,10 @@ export function 입히기(uv, p) {
 export function 받아적기(씨 = 1) {
   const 전체 = 짐(씨), 천들 = 넣기(단면(전체.목록, 0.35, 씨 + 6), 씨 + 2), 값 = 양말자리(씨).양말;
   const 양 = 천들.filter((c) => c.종류 === '양말'), 자리 = [천들.map((c) => Float32Array.from(c.p))], 쌓임 = 양.map(() => new Float64Array(걸음수 + 1));
-  const 주인 = 값.reduce((a, x, i) => (x.마찰 > 값[a].마찰 ? i : a), 0), 주 = 천들.indexOf(양[주인]), 닿은점 = [[]];
+  const 주인 = 값.reduce((a, x, i) => (x.마찰 > 값[a].마찰 ? i : a), 0), 주 = 천들.indexOf(양[주인]), 닿은점 = [[]], 상대 = [new Map()]; // 상대 = 걸음마다 우리 양말이 닿은 천 번호(날개 = -1) → 점 수. 벽은 문지름 셈에 없어서 안 적음
   for (let s = 0; s < 걸음수; s++) {
-    const h = 천들[주], 점 = [], r2 = 0.03 ** 2; // 문지름 표시 자리(그림용): 밀기 전 다른 천 점이 0.03 안 — 숫자는 아래 c.닿음 이 셈
-    const 가까움 = (x, y) => 천들.some((d) => { if (d !== h) for (let j = 0; j < d.n; j++) if ((d.p[2 * j] - x) ** 2 + (d.p[2 * j + 1] - y) ** 2 < r2) return true; return false; });
+    const h = 천들[주], 점 = [], 누구 = new Map(), r2 = 0.03 ** 2; // 문지름 표시 자리(그림용): 밀기 전 다른 천 점이 0.03 안 — 숫자는 아래 c.닿음 이 셈
+    const 가까움 = (x, y) => 천들.filter((d, m) => { if (d !== h) for (let j = 0; j < d.n; j++) if ((d.p[2 * j] - x) ** 2 + (d.p[2 * j + 1] - y) ** 2 < r2) { 누구.set(m, (누구.get(m) || 0) + 1); return true; } return false; }).length > 0;
     for (let i = 0; i < h.n; i++) if (가까움(h.p[2 * i], h.p[2 * i + 1])) 점.push(i);
     const 앞 = 양.map((c) => c.닿음 || 0);
     돌림(천들, s / 60);
@@ -39,11 +39,11 @@ export function 받아적기(씨 = 1) {
       let n = 0;
       if (s >= 데움) {
         n = (c.닿음 || 0) - 앞[k];
-        if (날개(s / 60)) for (let i = 0; i < c.n; i++) if (c.p[2 * i + 1] > 통[3] - 0.03) { n++; if (k === 주인 && !점.includes(i)) 점.push(i); }
+        if (날개(s / 60)) for (let i = 0; i < c.n; i++) if (c.p[2 * i + 1] > 통[3] - 0.03) { n++; if (k === 주인) { 누구.set(-1, (누구.get(-1) || 0) + 1); if (!점.includes(i)) 점.push(i); } }
       }
       쌓임[k][s + 1] = 쌓임[k][s] + n;
     });
-    닿은점.push(점); 자리.push(천들.map((c) => Float32Array.from(c.p)));
+    닿은점.push(점); 상대.push(누구); 자리.push(천들.map((c) => Float32Array.from(c.p)));
   }
   쌓임.forEach((l, k) => l.forEach((v, s) => (l[s] = v / (양[k].n * (걸음수 - 데움)))));
   const 가운데 = (s, k) => { const p = 자리[s][k]; let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; } return [2 * x / p.length, 2 * y / p.length]; };
@@ -51,7 +51,7 @@ export function 받아적기(씨 = 1) {
   for (let s = 1; s <= 걸음수; s++) { 길.push(가운데(s, 주)); 간길.push(간길[s - 1] + Math.hypot(길[s][0] - 길[s - 1][0], 길[s][1] - 길[s - 1][1]) * 피트); }
   let 절정 = 데움 + 30; for (let s = 절정; s < 걸음수 - 30; s++) if (닿은점[s].length > 닿은점[절정].length) 절정 = s;
   const 양말 = 값.map((x) => { const m = 수명('보통', 1500, 50, 1, undefined, undefined, undefined, undefined, undefined, x.자리배); return { ...x, 발가락: m.발가락.날, 다리: m.다리.날 }; });
-  return { 씨, 파운드: 전체.kg * 파운드, 전체수: 전체.목록.length, 양말, 주인, 주, 자리, 쌓임, 닿은점, 길, 간길, 절정, 꼴: 천들.map((c) => ({ 종류: c.종류, uv: 편자리(c.종류) })) };
+  return { 씨, 파운드: 전체.kg * 파운드, 전체수: 전체.목록.length, 양말, 주인, 주, 자리, 쌓임, 닿은점, 상대, 길, 간길, 절정, 꼴: 천들.map((c) => ({ 종류: c.종류, uv: 편자리(c.종류) })) };
 }
 
 /** 짐에서 가장 덜 문질린 짝. */
