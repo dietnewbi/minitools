@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santa, taken literally · stage 1 sketch</title>
+<!-- 선물 폭격 1단계 스케치(자리만) · 숫자 근거 game/data/game/tft/답/9a76f734.md · 펜 = rough.js 한 겹(sock/vendor 재사용) -->
+<style>body{margin:16px;max-width:760px;font-family:sans-serif;color:#000;background:#fff}canvas{display:block;max-width:100%}</style>
+</head><body>
+<canvas id="c" width="720" height="780"></canvas>
+<script type="module">
+import rough from '../sock/vendor/rough.esm.js';
+const el = document.getElementById('c'), c = el.getContext('2d'), rc = rough.canvas(el);
+let 씨 = 1;
+const 펜 = (pts, w = 1.3) => rc.linearPath(pts, { stroke: '#000', strokeWidth: w, roughness: 1.1, bowing: 1.2, disableMultiStroke: true, seed: 씨++ });
+const 원 = (x, y, d, w = 1.3) => rc.circle(x, y, d, { stroke: '#000', strokeWidth: w, roughness: 1.1, disableMultiStroke: true, seed: 씨++ });
+const 난수 = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const 집 = (x, y, s = 1) => { // x = 가운데, y = 땅
+  펜([[x - 22 * s, y], [x - 22 * s, y - 26 * s], [x + 22 * s, y - 26 * s], [x + 22 * s, y]]);
+  펜([[x - 28 * s, y - 26 * s], [x, y - 50 * s], [x + 28 * s, y - 26 * s]]);
+};
+const 상자 = (x, y, s = 12) => { 펜([[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]], 1); 펜([[x + s / 2, y], [x + s / 2, y + s]], 0.8); };
+const 썰매 = (x, y) => { 펜([[x - 26, y - 14], [x - 20, y], [x + 18, y], [x + 26, y - 12]], 2); 펜([[x - 28, y + 7], [x + 24, y + 7], [x + 32, y - 2]], 1.4); 원(x - 6, y - 14, 20); };
+const 땅 = (x, y, w = 320) => 펜([[x, y], [x + w / 2, y + 2], [x + w, y]], 1);
+const 글 = (n, a, b, x, y) => { c.fillStyle = '#000'; c.font = '600 17px sans-serif'; c.fillText(`${n}. ${a}`, x, y + 20); c.font = '15px sans-serif'; c.fillText(b, x, y + 41); };
+const 칸 = [[20, 10], [380, 10], [20, 270], [380, 270], [20, 530], [380, 530]];
+
+{ const [x, y] = 칸[0]; 글(1, 'Just drop it', '70 km/h', x, y); // 그냥 떨굼
+  땅(x, y + 225); 집(x + 90, y + 224); 집(x + 170, y + 224, 1.2); 집(x + 255, y + 224);
+  for (let i = 0; i < 26; i++) 상자(x + 20 + 난수() * 275, y + 55 + 난수() * 95, 9); }
+
+{ const [x, y] = 칸[1]; 글(2, 'Throw it', '132 t of TNT each', x, y); // 썰매 속도로 던짐 → 공중에서 터짐
+  땅(x, y + 225); 집(x + 60, y + 224); 집(x + 270, y + 224); 펜([[x + 145, y + 224], [x + 158, y + 214], [x + 170, y + 222], [x + 186, y + 212], [x + 198, y + 224]]);
+  펜([[x + 172, y + 58], [x + 172, y + 104]], 2); 원(x + 172, y + 142, 34);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; 펜([[x + 172 + 26 * Math.cos(a), y + 142 + 26 * Math.sin(a)], [x + 172 + 46 * Math.cos(a), y + 142 + 46 * Math.sin(a)]], 1.5); } }
+
+{ const [x, y] = 칸[2]; 글(3, 'The sleigh is worse', '646 t of TNT per metre', x, y); // 지나간 길 전체가 터짐
+  땅(x, y + 225); 썰매(x + 272, y + 100); 펜([[x + 238, y + 92], [x + 10, y + 62]], 1.5); 펜([[x + 238, y + 104], [x + 10, y + 136]], 1.5);
+  for (let i = 0; i < 9; i++) { const u = x + 22 + i * 23, h = 32 - i * 3; 펜([[u, y + 99 - h], [u + 9, y + 99], [u, y + 99 + h]], 1); }
+  for (const u of [60, 150, 240]) 펜([[x + u - 26, y + 224], [x + u - 12, y + 212], [x + u, y + 221], [x + u + 14, y + 210], [x + u + 26, y + 224]]); }
+
+{ const [x, y] = 칸[3]; 글(4, 'Christmas morning', '+61 °C everywhere', x, y); // 대기 데움
+  원(x + 130, y + 150, 128, 1.8); 펜([[x + 92, y + 120], [x + 118, y + 112], [x + 128, y + 138], [x + 104, y + 158], [x + 92, y + 120]]); 펜([[x + 140, y + 160], [x + 168, y + 150], [x + 160, y + 186], [x + 140, y + 160]]);
+  for (const [a, b] of [[40, 90], [28, 150], [44, 208], [214, 90], [226, 150], [212, 208]]) 펜([[x + a, y + b], [x + a + 6, y + b - 8], [x + a - 2, y + b - 16], [x + a + 5, y + b - 24]], 1.4);
+  펜([[x + 284, y + 200], [x + 284, y + 80], [x + 296, y + 80], [x + 296, y + 200]]); 원(x + 290, y + 210, 26); 펜([[x + 290, y + 202], [x + 290, y + 88]], 4); }
+
+{ const [x, y] = 칸[4]; 글(5, 'Miss one house', 'Moon in 6 minutes', x, y); // 빗나간 선물은 은하 밖
+  원(x + 50, y + 178, 84, 1.8); 원(x + 212, y + 116, 32); 상자(x + 282, y + 72, 15);
+  펜([[x + 88, y + 158], [x + 184, y + 119]], 1.2); 펜([[x + 236, y + 98], [x + 274, y + 83]], 1.2);
+  for (const [a, b] of [[120, 90], [160, 200], [250, 170], [300, 130], [130, 140], [302, 205]]) { 펜([[x + a - 4, y + b], [x + a + 4, y + b]], 1); 펜([[x + a, y + b - 4], [x + a, y + b + 4]], 1); } }
+
+{ const [x, y] = 칸[5]; 글(6, 'Skip crying kids', '99% cut: +0.06 °C', x, y); // 막대
+  펜([[x + 20, y + 205], [x + 300, y + 205]], 1.5); 원(x + 282, y + 205, 24, 2.2); 썰매(x + 226, y + 100);
+  for (let i = 0; i < 4; i++) 펜([[x + 60 + i * 10, y + 80 + i * 12], [x + 180, y + 80 + i * 12]], 1);
+  땅(x, y + 168); 집(x + 60, y + 167, 0.6); }
+</script>
+</body></html>
